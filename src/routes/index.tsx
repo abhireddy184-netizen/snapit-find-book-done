@@ -14,7 +14,8 @@ import { OutcomeComposer } from "@/components/getpros/OutcomeComposer";
 import {
   ShowGpbBand, BrowseFallback, HowGpbWorksDetails,
 } from "@/components/getpros/V2Sections";
-import { ServiceShowcase } from "@/components/getpros/ServiceShowcase";
+import { HomeHeroCarousel } from "@/components/getpros/HomeHeroCarousel";
+import { CategoryGrid } from "@/components/getpros/CategoryGrid";
 
 
 
@@ -45,82 +46,24 @@ export const Route = createFileRoute("/")({
 function Landing() {
   return (
     <AppShell>
-      {/* Hero — outcome-first composer. One clean surface: no gradient orbs,
-          no mesh. The composer is the single action on phones. */}
-      <section
-        className="gpb-bleed relative -mt-4 overflow-hidden border-b border-border/50 py-10 sm:py-14 lg:py-20 xl:py-24 md:-mt-6"
-        style={{ backgroundColor: "color-mix(in oklab, var(--card) 92%, var(--background))" }}
-      >
-        <div className="gpb-shell relative grid items-center gap-8 lg:grid-cols-[1fr_1fr] lg:gap-14 xl:gap-20">
-          <div className="min-w-0">
-            {/* Branding lives in the header only — repeating the wordmark here
-                pushed the headline below the fold on phones. */}
-            <h1 className="max-w-[14ch] text-[clamp(2.25rem,5.6vw,4.25rem)] font-extrabold leading-[1.02] tracking-[-0.04em] text-foreground">
-              What do you <span className="text-gradient-hero">need?</span>
-            </h1>
-            <p className="mt-3 max-w-[36ch] text-[clamp(1rem,1.15vw,1.15rem)] leading-relaxed text-muted-foreground">
-              Show it. Get matched. Start without an account — sign in when you book.
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <Link
-                to="/register"
-                search={{ redirect: undefined, role: "provider" }}
-                id="hero-provider-interest-cta"
-                data-analytics-id="provider_signup_cta"
-                data-analytics-location="hero"
-                className="gp-cta-prism inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full px-6 py-3 text-base font-extrabold tracking-tight"
-              >
-                <Briefcase className="h-5 w-5" aria-hidden="true" /> Join as a Pro
-                <span className="gp-sparkle-loop right-2.5 top-1.5 h-3 w-3" aria-hidden="true"><Sparkles className="block h-full w-full" /></span>
-                <span className="gp-sparkle-loop bottom-1.5 left-3 h-2.5 w-2.5" style={{ animationDelay: "-0.95s" }} aria-hidden="true"><Sparkles className="block h-full w-full" /></span>
-                <span className="gp-sparkle-loop right-8 bottom-1 h-2 w-2" style={{ animationDelay: "-1.9s" }} aria-hidden="true"><Sparkles className="block h-full w-full" /></span>
-              </Link>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" /> No lead fees. Keep 85% of every job.
-              </span>
-            </div>
-
-
-            {/* Camera-first: primary photo CTA on every screen size. */}
-            <Link
-              to="/snap"
-              id="hero-show-gpb-cta"
-              data-analytics-id="show_gpb_cta"
-              data-analytics-location="hero_primary"
-              className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-base font-bold text-white shadow-elevated transition-transform duration-200 hover:scale-[1.01] sm:w-auto sm:text-sm"
-              style={{ background: "var(--gradient-primary)" }}
-            >
-              <Camera className="h-5 w-5" /> Show GP the problem
-            </Link>
-
-            <div className="mt-5 lg:hidden">
-              <OutcomeComposer />
-            </div>
-
-
-
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-muted-foreground">
-              <a
-                href="#early-access"
-                id="hero-early-access-cta"
-                data-analytics-id="early_access_cta"
-                data-analytics-location="hero"
-                className="text-primary hover:underline"
-              >
-                Get early access
-              </a>
-            </div>
-          </div>
-
-
-          {/* Composer sits beside the headline on large screens */}
-          <div className="hidden min-w-0 lg:block">
+      <section className="gpb-bleed relative -mt-4 pb-2 pt-3 md:-mt-6 md:pt-6" style={{ backgroundImage: "var(--gradient-mesh)" }}>
+        <div className="gpb-shell">
+          <HomeHeroCarousel />
+          <div className="relative z-10 mx-auto -mt-7 max-w-3xl px-1 sm:px-4 md:-mt-9">
             <OutcomeComposer />
           </div>
+          <ul className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-2 text-xs font-semibold text-foreground sm:text-sm">
+            {["Verified, approved pros", "Typical price before you book", "English & Español"].map((t) => (
+              <li key={t} className="glass-card inline-flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5">
+                <span className="grid h-6 w-6 place-items-center rounded-full text-white" style={{ background: "linear-gradient(135deg,#1b387b,#006199 55%,#00959b)" }}><CheckCircle2 className="h-3.5 w-3.5" /></span>
+                {t}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <ServiceShowcase />
+      <CategoryGrid />
       <ShowGpbBand />
       <BrowseFallback />
       <HowGpbWorksDetails />
