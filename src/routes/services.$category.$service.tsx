@@ -27,7 +27,7 @@ export const Route = createFileRoute("/services/$category/$service")({
     return {
       meta: [
         { title },
-        { name: "description", content: `${loaderData.blurb} See typical GetPros pricing for ${loaderData.name.toLowerCase()} and get matched with a vetted local professional.` },
+        { name: "description", content: `${loaderData.blurb} See typical GetPros pricing for ${loaderData.name.toLowerCase()} and get matched with an approved local professional.` },
         { property: "og:title", content: title },
         { property: "og:description", content: loaderData.blurb },
         { property: "og:type", content: "website" },

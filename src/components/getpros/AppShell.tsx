@@ -107,7 +107,7 @@ function TopBar() {
             data-analytics-location="header"
             className={cn("gp-btn gp-btn-brand gp-btn-sm sm:min-h-[44px] sm:px-5", user && "hidden lg:inline-flex")}
           >
-            Become a Pro
+            Join as a Pro
           </Link>
           <MobileMenu />
         </div>
@@ -203,7 +203,7 @@ function MobileMenu() {
           <SheetTitle asChild><div><Logo /></div></SheetTitle>
         </SheetHeader>
         <HeaderSearch />
-        <nav aria-label="Mobile" className="flex flex-col">
+        <nav aria-label="Menu" className="flex flex-col">
           {NAV.map((n) => (
             <SheetClose asChild key={n.label}>
               <Link to={n.to as "/"} {...(n.params ? { params: n.params as never } : {})} className={cn(row, n.match(pathname) && "bg-muted text-primary")}>
@@ -287,7 +287,7 @@ function BottomNav() {
   ];
   const right: Array<{ key: string; to: "/bookings" | "/profile" | "/login"; label: string; icon: typeof Home }> = [
     { key: "bookings", to: "/bookings", label: "Bookings", icon: CalendarDays },
-    user ? { key: "profile", to: "/profile", label: "Profile", icon: User } : { key: "login", to: "/login", label: "Profile", icon: User },
+    user ? { key: "profile", to: "/profile", label: "Profile", icon: User } : { key: "login", to: "/login", label: "Log in", icon: User },
   ];
   const Tab = ({ it }: { it: { key: string; to: string; label: string; icon: typeof Home } }) => {
     const active = it.key === "home" ? pathname === "/" : pathname.startsWith(it.to) || (it.key === "login" && pathname.startsWith("/register"));
@@ -306,7 +306,7 @@ function BottomNav() {
   };
   return (
     <nav
-      aria-label="Mobile"
+      aria-label="Main"
       aria-hidden={keyboardOpen}
       className={cn(
         "fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card/95 px-1 pt-1.5 backdrop-blur-md transition-all duration-200 md:hidden",

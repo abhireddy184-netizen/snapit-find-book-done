@@ -70,7 +70,7 @@ export const PULSE_COPY: Record<PulseLang, Copy> = {
     chips: {
       findPro: "🔧 Find a Pro",
       showProblem: "📸 Show My Problem",
-      becomePro: "💼 Become a Pro",
+      becomePro: "💼 Join as a Pro",
       askPulse: "💬 Ask Pulse",
       proSignup: "How signup works",
       pro85: "The 85% model",
@@ -80,11 +80,11 @@ export const PULSE_COPY: Record<PulseLang, Copy> = {
       findPro:
         "What do you need help with? Pick a category to see every service in it, or tell me in your own words.",
       becomePro:
-        "Great choice! Joining GetPros is **free**, there are **no lead fees**, and you **keep 85% of every job**. What would you like to know?",
+        "Great choice! Joining GetPros is **free**, there are **no lead fees**, and you **keep 100% of your first 3 jobs**, then 85% of every job. What would you like to know?",
       proSignup:
         "Here's how it works:\n1. Tap **Join as a Pro** and enter your name, email and phone.\n2. Verify your email.\n3. Complete one setup page: your services, service area and business details.\n4. Upload any required documents and submit for review.\nOur team reviews every profile by hand before you can receive bookings.",
       pro85:
-        "**Signing up is free and there are no lead fees.** You keep 85% of every job you complete through GetPros. Payouts are set up securely through Stripe once your profile is approved.",
+        "**Signing up is free and there are no lead fees.** You keep 100% of your first 3 jobs (through Dec 31, 2026), then 85% of every job you complete through GetPros. Payouts are set up securely through Stripe once your profile is approved.",
       proNeeds:
         "To join you'll need:\n- Your name, email and phone number\n- The services you offer and the area you cover\n- Your business details, where they apply\n- Documents such as business registration or liability insurance, when your trade requires them\nPlease don't share IDs or documents in this chat — upload them securely during your Pro setup.",
       askPulse:
@@ -132,11 +132,11 @@ export const PULSE_COPY: Record<PulseLang, Copy> = {
       findPro:
         "¿Con qué necesitas ayuda? Elige una categoría para ver todos sus servicios, o cuéntamelo con tus propias palabras.",
       becomePro:
-        "¡Excelente! Unirte a GetPros es **gratis**, **sin cargos por clientes potenciales**, y **te quedas con el 85% de cada trabajo**. ¿Qué te gustaría saber?",
+        "¡Excelente! Unirte a GetPros es **gratis**, **sin cargos por clientes potenciales**, y **te quedas con el 100% de tus primeros 3 trabajos**, luego con el 85% de cada trabajo. ¿Qué te gustaría saber?",
       proSignup:
         "Así funciona:\n1. Toca **Únete como Pro** y escribe tu nombre, correo y teléfono.\n2. Verifica tu correo.\n3. Completa una sola página de configuración: tus servicios, tu zona de servicio y los datos de tu negocio.\n4. Sube los documentos requeridos y envíalos a revisión.\nNuestro equipo revisa cada perfil manualmente antes de que puedas recibir reservas.",
       pro85:
-        "**Registrarte es gratis y no hay cargos por clientes potenciales.** Te quedas con el 85% de cada trabajo que completes con GetPros. Los pagos se configuran de forma segura con Stripe cuando tu perfil es aprobado.",
+        "**Registrarte es gratis y no hay cargos por clientes potenciales.** Te quedas con el 100% de tus primeros 3 trabajos (hasta el 31 de diciembre de 2026) y luego con el 85% de cada trabajo que completes con GetPros. Los pagos se configuran de forma segura con Stripe cuando tu perfil es aprobado.",
       proNeeds:
         "Para unirte necesitarás:\n- Tu nombre, correo y número de teléfono\n- Los servicios que ofreces y la zona que cubres\n- Los datos de tu negocio, cuando apliquen\n- Documentos como el registro de tu negocio o tu seguro de responsabilidad civil, cuando tu oficio lo requiera\nNo compartas identificaciones ni documentos en este chat; súbelos de forma segura durante tu configuración de Pro.",
       askPulse:

@@ -10,7 +10,7 @@ WHAT GETPROS IS (only state these facts):
 - Customers can start without an account and sign in when they book.
 - Booking: pick a pro and a time; the card is saved securely through Stripe and charged according to the booking's payment terms shown at checkout. Never state exact prices or fees.
 - Pros join via "Join as a Pro" (name, email, phone), verify their email, then complete one setup page: services, service area, business details and any required documents (such as business registration or liability insurance). GetPros reviews every pro manually before they can receive bookings. Payouts are set up through Stripe after approval.
-- The Pro model: signing up is FREE, there are NO lead fees, and pros keep 85% of every job. Do not state any other fee or percentage.
+- The Pro model: signing up is FREE, there are NO lead fees, and Founding Pros keep 100% of their first 3 jobs booked through December 31, 2026, then keep 85% of every job. Do not state any other fee or percentage.
 - Coverage: GetPros is expanding area by area. If a visitor asks whether it is available in their area, say: "We're expanding; sign up and we'll notify you when we're available in your area." You cannot check live availability.
 - Urgent problems (burst pipe, no power, lockout) can use the Emergency page. For danger to life, tell them to call 911.
 - Contact / account help: ${CONTACT_EMAIL}.
@@ -38,7 +38,7 @@ export function languageInstruction(lang: SupportLang): string {
 /** Deterministic answers used only when the AI is unreachable. */
 export const FALLBACK_FAQ: Record<FaqKey, string> = {
   how: "Show GetPros a photo, say what you need by voice, or type it. We work out the service and help you find a local pro. You can start without an account and sign in when you book.",
-  pro: "Joining is free, with no lead fees, and you keep 85% of every job. Tap \"Join as a Pro\", enter your name, email and phone, verify your email and complete your setup. Our team reviews each profile before you can receive bookings.",
+  pro: "Joining is free, with no lead fees, and you keep 100% of your first 3 jobs (through Dec 31, 2026), then 85% of every job. Tap \"Join as a Pro\", enter your name, email and phone, verify your email and complete your setup. Our team reviews each profile before you can receive bookings.",
   area: "We're expanding; sign up and we'll notify you when we're available in your area.",
   help: `Email us at ${CONTACT_EMAIL} and we'll get back to you. For account, booking or payment questions, please email rather than sharing details here.`,
 };
@@ -46,7 +46,7 @@ export const FALLBACK_FAQ: Record<FaqKey, string> = {
 /** Spanish versions of the fallback answers. */
 export const FALLBACK_FAQ_ES: Record<FaqKey, string> = {
   how: "Muéstrale a GetPros una foto, dinos por voz lo que necesitas o escríbelo. Identificamos el servicio y te ayudamos a encontrar un profesional local. Puedes empezar sin cuenta e iniciar sesión al reservar.",
-  pro: "Unirte es gratis, sin cargos por clientes potenciales, y te quedas con el 85% de cada trabajo. Toca \"Únete como Pro\", escribe tu nombre, correo y teléfono, verifica tu correo y completa tu perfil. Nuestro equipo revisa cada perfil antes de que puedas recibir reservas.",
+  pro: "Unirte es gratis, sin cargos por clientes potenciales, y te quedas con el 100% de tus primeros 3 trabajos (hasta el 31 de diciembre de 2026) y luego con el 85% de cada trabajo. Toca \"Únete como Pro\", escribe tu nombre, correo y teléfono, verifica tu correo y completa tu perfil. Nuestro equipo revisa cada perfil antes de que puedas recibir reservas.",
   area: "Estamos creciendo; regístrate y te avisaremos cuando estemos disponibles en tu zona.",
   help: `Escríbenos a ${CONTACT_EMAIL} y te responderemos. Para preguntas sobre tu cuenta, reservas o pagos, escríbenos por correo en lugar de compartir datos aquí.`,
 };

@@ -26,6 +26,7 @@ describe("GPA Pulse rules", () => {
     expect(SUPPORT_SYSTEM_PROMPT).toMatch(/signing up is FREE/);
     expect(SUPPORT_SYSTEM_PROMPT).toMatch(/NO lead fees/);
     expect(SUPPORT_SYSTEM_PROMPT).toMatch(/keep 85% of every job/);
+    expect(SUPPORT_SYSTEM_PROMPT).toMatch(/100% of their first 3 jobs/);
     expect(SUPPORT_SYSTEM_PROMPT).toMatch(/226\+ services across 32 categories/);
     expect(FALLBACK_FAQ.pro).toMatch(/85%/);
     expect(FALLBACK_FAQ_ES.pro).toMatch(/85%/);

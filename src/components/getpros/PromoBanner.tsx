@@ -163,7 +163,7 @@ function CinematicBanner({ label, countdown, hydrated, onDismiss }: BannerProps)
           <p className="mt-1 text-sm font-semibold text-promo-foreground/90 sm:text-base md:text-lg">
             No Lead Fees. Free Sign-Up. More Opportunities.
           </p>
-          <p className="mt-1 text-xs text-promo-foreground/60 sm:text-sm">Offer valid through December 31, 2026.</p>
+          <p className="mt-1 text-xs text-promo-foreground/60 sm:text-sm">Ends December 31, 2026.</p>
 
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 md:mt-7">
             <div role="timer" aria-label="Time left in offer" className="grid grid-cols-4 gap-2 sm:flex">

@@ -74,11 +74,11 @@ export const Route = createFileRoute("/snap")({
       { title: "Snap a photo — GetPros.ai" },
       { name: "description", content: "Snap a photo or video of any problem. GetPros's AI explains what it likely needs, builds a standardized job scope and helps you compare quotes from service pros." },
       { property: "og:title", content: "Snap a photo — GetPros.ai" },
-      { property: "og:description", content: "Point your camera. Get an instant diagnosis, estimate and matched pros." },
+      { property: "og:description", content: "Snap a photo. GP identifies the problem and suggests the right service." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Snap a photo — GetPros.ai" },
-      { name: "twitter:description", content: "Point your camera. Get an instant diagnosis, estimate and matched pros." },
+      { name: "twitter:description", content: "Snap a photo. GP identifies the problem and suggests the right service." },
     ],
   }),
   component: SnapPage,
@@ -1431,7 +1431,7 @@ function AnalysisView({
         <div className="rounded-3xl border border-primary/30 bg-card p-5 shadow-sm">
           <div className="text-sm font-black">What's your ZIP code?</div>
           <p className="mt-1 text-xs text-muted-foreground">
-            We need a service ZIP before we can tell you who's available nearby.
+            We need a service ZIP before we can tell you who's available in your area.
           </p>
           <form
             onSubmit={(e) => {

@@ -168,7 +168,7 @@ const PROS: Pro[] = [
   {
     id: "beauty",
     label: "Beauty Pro",
-    bubble: "Need a pedicure → Beauty Pro nearby",
+    bubble: "Need a pedicure → approved Beauty Pro",
     skin: "#e0ac86",
     outfit: "#f6e7ee",
     outfitDark: "#3a1f3d",
@@ -240,7 +240,7 @@ export function ProsOnTheMove({ slim = false }: { slim?: boolean } = {}) {
             <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             GetPros pros on the move
           </span>
-          <span className="hidden text-xs text-muted-foreground sm:inline">Matched in minutes, near you</span>
+          <span className="hidden text-xs text-muted-foreground sm:inline">We match you with an approved pro</span>
         </div>
 
         {/* stage */}

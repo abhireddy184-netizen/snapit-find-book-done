@@ -251,7 +251,7 @@ export function RoomStory() {
 const VERTICALS = [
   { name: "Beauty at Home", who: "Stylists, nail & lash techs", slug: "beauty-at-home", icon: Scissors, tint: "var(--primary)" },
   { name: "Electrical", who: "Qualified electricians", slug: "electrical", icon: Zap, tint: "var(--sky-ink)" },
-  { name: "Home Cleaning", who: "Vetted cleaning teams", slug: "cleaning", icon: SprayCan, tint: "var(--mint-ink)" },
+  { name: "Home Cleaning", who: "Approved cleaning pros", slug: "cleaning", icon: SprayCan, tint: "var(--mint-ink)" },
   { name: "Lawn & Outdoor", who: "Grounds & garden crews", slug: "lawn-outdoor", icon: Leaf, tint: "var(--success)" },
   { name: "Handyman", who: "Multi-trade fixers", slug: "handyman", icon: Hammer, tint: "var(--lavender)" },
   { name: "Auto & Mobile", who: "They come to your driveway", slug: "auto-mobile", icon: Car, tint: "var(--secondary)" },

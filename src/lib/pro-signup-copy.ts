@@ -98,7 +98,7 @@ export const SIGNUP_COPY: Record<SignupLang, SignupCopy> = {
   es: {
     langGroupLabel: "Idioma del formulario",
     langNames: { en: "English", es: "Español" },
-    tagline: "No pagas por clientes potenciales. Quédate con el 85% de cada trabajo.",
+    tagline: "Quédate con el 100% de tus primeros 3 trabajos. Después, el 85%.",
     title: "Únete a GetPros como Pro",
     customerAccount:
       "Iniciaste sesión con una cuenta de cliente. Cierra sesión y usa tu cuenta de Pro para continuar.",

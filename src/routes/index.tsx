@@ -275,7 +275,7 @@ function Landing() {
             <h2 className="gp-section-title text-white">Grow Your Business With <span className="text-[#b8f84e]">GetPros.ai</span></h2>
             <p className="text-[14.5px] text-white/80 md:text-base">Requests arrive with photos, scope and location attached. No lead fees. Your area, hours and prices.</p>
             <ul className="grid grid-cols-2 gap-2">
-              {["Better-matched jobs", "No lead fees", "Your hours & radius", "Secure payouts"].map((t) => (
+              {["100% of first 3 jobs", "Better-matched jobs", "No lead fees", "Your hours & radius", "Secure payouts"].map((t) => (
                 <li key={t} className="flex items-center gap-2 rounded-[12px] bg-white/[.08] px-3 py-2.5 text-[13px] font-semibold md:px-4 md:py-3 md:text-sm"><Check className="h-4 w-4 shrink-0 text-[#b8f84e]" />{t}</li>
               ))}
             </ul>
