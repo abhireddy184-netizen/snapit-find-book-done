@@ -104,10 +104,6 @@ function Landing() {
   const popular = popularServices();
   return (
     <AppShell>
-      <div role="note" className="mb-3 flex flex-col gap-1 rounded-[18px] border border-secondary/25 bg-secondary/10 px-4 py-3 text-center sm:flex-row sm:items-center sm:justify-center sm:gap-2">
-        <span className="text-xs font-extrabold uppercase tracking-wider text-secondary-strong">Early access · Nationwide</span>
-        <p className="text-[13px] font-medium text-foreground">We’re welcoming skilled Pros across the US. Customer booking is coming area by area.</p>
-      </div>
       {/* HERO */}
       <section className="relative pb-2 pt-1 md:pt-2">
         <div className="mb-2.5 lg:hidden"><LocationSelect /></div>

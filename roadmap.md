@@ -1,5 +1,6 @@
 # Roadmap
 
+- [x] Refine Early Access homepage hero: restore rich Pro recruitment design, single prominent Join as a Pro CTA, approved imagery/offer, responsive tests; do not publish.
 - [x] Early Access Launch Mode: nationwide prelaunch default, Pro-first homepage, labeled photo/voice demo, and every customer booking/payment entry gated.
 - [x] Waitlist: validated consented persistence, city/state resolution, durable abuse protection, duplicate handling, and admin demand filters/counts.
 - [x] Admin-only launch controls for global mode and future ZIP/service activation; preserve existing payments, bookings, providers, and webhooks.
