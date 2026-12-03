@@ -32,6 +32,7 @@ const emptyDraft: SetupDraft = {
   bio: "",
   trade_license_required: false,
   other_service_description: "",
+  starting_price: null,
 };
 
 export function ProviderSetup() {
@@ -82,6 +83,7 @@ export function ProviderSetup() {
       bio: p?.bio || "",
       trade_license_required: s?.trade_license_required || false,
       other_service_description: s?.other_service_description || "",
+      starting_price: p?.starting_price != null ? Number(p.starting_price) : null,
     });
     setOtherSelected(Boolean(s?.other_service_description?.trim()));
     void welcome({ data: undefined }).catch(() => {});
@@ -353,6 +355,34 @@ export function ProviderSetup() {
               location; GetPros will review applicable documents.
             </span>
           </label>
+        </SetupSection>
+        <SetupSection title="Your price" open>
+          <p className="text-sm text-muted-foreground">Optional. You can add this later in your dashboard.</p>
+          <label className="mt-4 block text-sm font-semibold">
+            Starting price ($)
+            <input
+              type="text"
+              inputMode="decimal"
+              value={draft.starting_price != null ? String(draft.starting_price) : ""}
+              onChange={(e) => {
+                const raw = e.target.value.replace(/[^0-9.]/g, "");
+                const n = Number(raw);
+                set("starting_price", raw && Number.isFinite(n) && n > 0 ? n : null);
+              }}
+              placeholder="e.g. 75"
+              className="mt-2 min-h-12 w-full rounded-md border border-input bg-background px-3 text-base font-normal outline-none focus:ring-2 focus:ring-ring"
+            />
+          </label>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Customers pay a 5% service fee on top. You keep 100% of your first 3 jobs through Dec 31, 2026, then 85%.
+          </p>
+          <button
+            type="button"
+            className="mt-4 inline-flex min-h-12 items-center text-sm font-bold text-primary"
+            onClick={() => set("starting_price", null)}
+          >
+            Skip for now
+          </button>
         </SetupSection>
         <SetupSection title="Optional private documents · Documentos privados opcionales">
           <p className="mb-4 text-sm text-muted-foreground">

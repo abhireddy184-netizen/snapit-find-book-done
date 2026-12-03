@@ -6,6 +6,8 @@ export type SetupDraft = {
   service_radius_miles: number | null; bio: string; trade_license_required: boolean;
   /** Free-text service not in the catalog ("Other services"). */
   other_service_description?: string;
+  /** Optional starting price in dollars. Skip is allowed. */
+  starting_price?: number | null;
 };
 
 export function requiredSetupDocuments(_draft: Pick<SetupDraft, 'business_type' | 'trade_license_required'>): string[] {

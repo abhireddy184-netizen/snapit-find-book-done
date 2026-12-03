@@ -192,6 +192,22 @@ describe("setup schema Other Services", () => {
   });
 });
 
+describe("optional starting price at sign-up", () => {
+  it("does not require a starting price to submit", () => {
+    expect(missingSetupItems(draft, [])).toEqual([]);
+    expect(missingSetupItems({ ...draft, starting_price: null }, [])).toEqual([]);
+    expect(missingSetupItems({ ...draft, starting_price: 75 }, [])).toEqual([]);
+  });
+  it("accepts an omitted, null, or positive starting price and rejects invalid amounts", async () => {
+    const { providerSetupSchema } = await import("../provider-setup-schema");
+    expect(providerSetupSchema.parse(draft).starting_price).toBeUndefined();
+    expect(providerSetupSchema.parse({ ...draft, starting_price: null }).starting_price).toBeNull();
+    expect(providerSetupSchema.parse({ ...draft, starting_price: 75 }).starting_price).toBe(75);
+    expect(() => providerSetupSchema.parse({ ...draft, starting_price: 0 })).toThrow();
+    expect(() => providerSetupSchema.parse({ ...draft, starting_price: 1_000_001 })).toThrow();
+  });
+});
+
 describe('Resume & Complete Setup visibility', () => {
   it('shows for an unreviewed pro still in pending setup', () => expect(isProviderSetupIncomplete('pending_setup', 'unverified')).toBe(true));
   it('shows for an unreviewed pro with no setup row yet', () => expect(isProviderSetupIncomplete(null, null)).toBe(true));

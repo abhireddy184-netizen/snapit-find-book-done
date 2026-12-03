@@ -189,6 +189,19 @@ export function formatSlot(minutes: number): string {
 /* --------------------------------------------------------------- slot rules */
 
 export type WeeklyHours = { weekday: number; startMinute: number; endMinute: number };
+
+/** New providers start Mon–Sat, 9:00 AM–6:00 PM. Editable later in the dashboard. */
+export const SIGNUP_DEFAULT_START_MINUTE = 9 * 60;
+export const SIGNUP_DEFAULT_END_MINUTE = 18 * 60;
+
+export function signupDefaultWeeklyHours(): WeeklyHours[] {
+  return [1, 2, 3, 4, 5, 6].map((weekday) => ({
+    weekday,
+    startMinute: SIGNUP_DEFAULT_START_MINUTE,
+    endMinute: SIGNUP_DEFAULT_END_MINUTE,
+  }));
+}
+
 export type TimeOff = { startsAt: string; endsAt: string };
 
 export type SlotOptions = {

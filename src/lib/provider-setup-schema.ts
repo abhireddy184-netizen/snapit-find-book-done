@@ -15,6 +15,8 @@ export const providerSetupSchema = z
     service_radius_miles: z.number().int().min(1).max(200).nullable(),
     bio: z.string().max(4000),
     trade_license_required: z.boolean(),
+    /** Optional. Omitted or null means the pro skipped this at sign-up. */
+    starting_price: z.number().min(1).max(1_000_000).nullable().optional(),
   })
   .strict()
   .refine(

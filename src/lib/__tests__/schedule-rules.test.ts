@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   SERVICE_WINDOW_END_MINUTE,
   SERVICE_WINDOW_START_MINUTE,
+  SIGNUP_DEFAULT_END_MINUTE,
+  SIGNUP_DEFAULT_START_MINUTE,
+  signupDefaultWeeklyHours,
   slotsForDate,
   zoneForPlace,
   zonedTimeToUtc,
@@ -112,5 +115,15 @@ describe("timezone resolution", () => {
     const az = "America/Phoenix";
     expect(zonedTimeToUtc("2026-01-12", 9 * 60, az).toISOString()).toBe("2026-01-12T16:00:00.000Z");
     expect(zonedTimeToUtc("2026-07-13", 9 * 60, az).toISOString()).toBe("2026-07-13T16:00:00.000Z");
+  });
+});
+
+describe("signup default hours", () => {
+  it("is Mon–Sat, 9:00 AM–6:00 PM", () => {
+    const hours = signupDefaultWeeklyHours();
+    expect(hours.map((h) => h.weekday)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(hours.every((h) => h.startMinute === SIGNUP_DEFAULT_START_MINUTE && h.endMinute === SIGNUP_DEFAULT_END_MINUTE)).toBe(true);
+    expect(SIGNUP_DEFAULT_START_MINUTE).toBe(9 * 60);
+    expect(SIGNUP_DEFAULT_END_MINUTE).toBe(18 * 60);
   });
 });

@@ -67,6 +67,9 @@ const tabs = [
 function ProviderDashboard() {
   const { tab: initialTab } = Route.useSearch();
   const [tab, setTab] = useState(initialTab ?? "requests");
+  useEffect(() => {
+    if (initialTab) setTab(initialTab);
+  }, [initialTab]);
   const { user, profile } = useAuth();
   const ensureOnboarding = useServerFn(ensureProviderOnboardingEmail);
   useEffect(() => {
@@ -402,11 +405,20 @@ function BusinessProfile() {
           priceCents = svc?.price_cents ?? null;
         }
       }
-      return { profile, priceCents };
+      let hoursCount = 0;
+      if (user?.id) {
+        const { count } = await supabase
+          .from("provider_availability")
+          .select("id", { count: "exact", head: true })
+          .eq("provider_id", user.id);
+        hoursCount = count ?? 0;
+      }
+      return { profile, priceCents, hoursCount };
     },
     enabled: Boolean(user?.id),
   });
   const profileData = data?.profile ?? null;
+  const needsPriceOrHours = Boolean(profileData) && (profileData?.starting_price == null || (data?.hoursCount ?? 0) === 0);
 
   const [form, setForm] = useState({
     business_name: "",
@@ -523,6 +535,15 @@ function BusinessProfile() {
             <p className="text-sm text-muted-foreground">This is what customers will see once provider listings go live.</p>
           </div>
         </div>
+        {needsPriceOrHours && (
+          <div className="mt-4 rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3">
+            <p className="text-sm font-semibold text-foreground">Add your price and hours so customers can book you</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a href="#starting-price" className="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground">Add a price</a>
+              <Link to="/provider-dashboard" search={{ tab: "work" }} className="inline-flex min-h-11 items-center rounded-full border border-primary/40 px-4 text-sm font-bold text-primary">Set hours</Link>
+            </div>
+          </div>
+        )}
         {prefillNote && (
           <p className="mt-4 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2 text-xs font-medium text-primary">
             {prefillNote}
@@ -562,7 +583,9 @@ function BusinessProfile() {
             placeholder="25"
           />
           <Input label="Service area (description)" value={form.service_area} onChange={(v) => setForm({ ...form, service_area: v })} placeholder="Frisco, Plano & north Dallas" />
-          <Input label="Starting price ($)" value={form.starting_price} onChange={(v) => setForm({ ...form, starting_price: v.replace(/[^0-9.]/g, "") })} placeholder="89" />
+          <div id="starting-price">
+            <Input label="Starting price ($)" value={form.starting_price} onChange={(v) => setForm({ ...form, starting_price: v.replace(/[^0-9.]/g, "") })} placeholder="e.g. 75" />
+          </div>
           <Input
             label="Fixed job price ($)"
             value={form.fixed_price}
@@ -570,7 +593,7 @@ function BusinessProfile() {
               setFixedPriceEdited(true);
               setForm({ ...form, fixed_price: v.replace(/[^0-9.]/g, "") });
             }}
-            placeholder="120"
+            placeholder="e.g. 75"
           />
           <Input label="Availability" value={form.availability} onChange={(v) => setForm({ ...form, availability: v })} placeholder="Mon–Fri, 8am–6pm" />
           <Input label="Contact phone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v.slice(0, 40) })} placeholder="(214) 555-0142" />

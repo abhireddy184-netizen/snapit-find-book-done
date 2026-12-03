@@ -9,7 +9,7 @@ import { changeBookingStatus } from "./booking-actions.functions";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import type { TimeOff, WeeklyHours } from "@/lib/service-hours";
-import { SERVICE_WINDOW_END_MINUTE, SERVICE_WINDOW_START_MINUTE } from "@/lib/service-hours";
+import { SERVICE_WINDOW_END_MINUTE, SERVICE_WINDOW_START_MINUTE, signupDefaultWeeklyHours } from "@/lib/service-hours";
 
 export type AvailabilityRow = Database["public"]["Tables"]["provider_availability"]["Row"];
 export type TimeOffRow = Database["public"]["Tables"]["provider_time_off"]["Row"];
@@ -17,13 +17,9 @@ export type BookingStatus = Database["public"]["Enums"]["booking_status"];
 
 export const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** Weekdays a new provider starts with: Mon–Sat, full platform window. */
+/** Weekdays a new provider starts with: Mon–Sat, 9:00 AM–6:00 PM. */
 export function defaultWeeklyHours(): WeeklyHours[] {
-  return [1, 2, 3, 4, 5, 6].map((weekday) => ({
-    weekday,
-    startMinute: SERVICE_WINDOW_START_MINUTE,
-    endMinute: SERVICE_WINDOW_END_MINUTE,
-  }));
+  return signupDefaultWeeklyHours();
 }
 
 export async function fetchAvailability(providerId: string): Promise<WeeklyHours[]> {
