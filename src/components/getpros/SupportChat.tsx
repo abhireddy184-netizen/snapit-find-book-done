@@ -78,6 +78,45 @@ export function SupportChat() {
   const menuRef = useRef<HTMLDivElement>(null);
   // Launcher fades in gently once per page load only; never replays on navigation.
   const [launcherEnter] = useState(() => !launcherEntered);
+  // Draggable launcher: offset from its default corner, remembered per browser.
+  const [pos, setPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragRef = useRef<{ sx: number; sy: number; ox: number; oy: number; moved: boolean; base: DOMRect } | null>(null);
+  const suppressClickRef = useRef(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("gp:pulse-pos");
+      if (raw) { const p = JSON.parse(raw); if (typeof p?.x === "number" && typeof p?.y === "number") setPos(p); }
+    } catch { /* storage unavailable */ }
+  }, []);
+  const clampPos = (x: number, y: number, base: DOMRect) => {
+    const m = 8;
+    const minX = m - base.left, maxX = window.innerWidth - m - base.right;
+    const minY = m - base.top, maxY = window.innerHeight - m - base.bottom;
+    return { x: Math.min(maxX, Math.max(minX, x)), y: Math.min(maxY, Math.max(minY, y)) };
+  };
+  const onDragStart = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    // base = where the launcher would sit with no offset
+    const base = new DOMRect(r.left - pos.x, r.top - pos.y, r.width, r.height);
+    dragRef.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, moved: false, base };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onDragMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.sx, dy = e.clientY - d.sy;
+    if (!d.moved && Math.hypot(dx, dy) < 6) return;
+    d.moved = true;
+    setPos(clampPos(d.ox + dx, d.oy + dy, d.base));
+  };
+  const onDragEnd = () => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (d?.moved) {
+      suppressClickRef.current = true;
+      setPos((p) => { try { localStorage.setItem("gp:pulse-pos", JSON.stringify(p)); } catch { /* ignore */ } return p; });
+    }
+  };
   useEffect(() => { launcherEntered = true; }, []);
   const t = PULSE_COPY[lang];
 
@@ -498,7 +537,7 @@ export function SupportChat() {
         </section>
       )}
 
-      <div className="pointer-events-none fixed right-3 z-[45] bottom-[calc(6.25rem+env(safe-area-inset-bottom))] sm:right-5 md:bottom-6 lg:right-8 lg:bottom-8">
+      <div className="pointer-events-none fixed right-3 z-[45] bottom-[calc(6.25rem+env(safe-area-inset-bottom))] sm:right-5 md:bottom-6 lg:right-8 lg:bottom-8" style={pos.x || pos.y ? { transform: `translate(${pos.x}px, ${pos.y}px)` } : undefined}>
         {!open && greeting && (
           <div lang={lang} className="pointer-events-auto absolute bottom-[4.75rem] right-0 w-[min(17rem,calc(100vw-1.5rem))] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
             <div className="relative rounded-2xl rounded-br-md border border-border/70 bg-card p-4 pr-9 shadow-[0_20px_50px_-20px_color-mix(in_oklab,var(--brand-navy)_40%,transparent)]">
@@ -520,10 +559,15 @@ export function SupportChat() {
           <button
             ref={launcherRef}
             type="button"
-            onClick={openChat}
+            onClick={() => { if (suppressClickRef.current) { suppressClickRef.current = false; return; } openChat(); }}
+            onPointerDown={onDragStart}
+            onPointerMove={onDragMove}
+            onPointerUp={onDragEnd}
+            onPointerCancel={onDragEnd}
+            title="Drag to move"
             aria-label={t.open}
             aria-expanded={false}
-            className={cn("group pointer-events-auto relative grid h-14 w-14 place-items-center rounded-full text-pulse-ink shadow-[0_14px_34px_-12px_color-mix(in_oklab,var(--brand-navy)_65%,transparent)] ring-[3px] ring-card transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-brand-teal motion-reduce:hover:scale-100 md:h-[60px] md:w-[60px]", launcherEnter && "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-500")}
+            className={cn("group pointer-events-auto relative grid touch-none cursor-grab active:cursor-grabbing h-14 w-14 place-items-center rounded-full text-pulse-ink shadow-[0_14px_34px_-12px_color-mix(in_oklab,var(--brand-navy)_65%,transparent)] ring-[3px] ring-card transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-brand-teal motion-reduce:hover:scale-100 md:h-[60px] md:w-[60px]", launcherEnter && "motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-500")}
             style={{ background: "var(--gradient-pulse)" }}
           >
             <span aria-hidden="true" className="gp-pulse-ring pointer-events-none absolute inset-0 rounded-full border-2 border-brand-teal" />
