@@ -469,7 +469,7 @@ function Messages() {
   );
 }
 
-function DeleteAccountButton() {
+export function DeleteAccountButton() {
   const navigate = useNavigate();
   const deleteAccount = useServerFn(deleteMyAccount);
   const [busy, setBusy] = useState(false);

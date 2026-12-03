@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CustomerProfile } from "@/components/getpros/CustomerProfile";
+import { AppShell } from "@/components/getpros/AppShell";
+import { AccountFrame } from "@/components/getpros/AccountFrame";
+import { ProfileHub, EditProfile } from "@/components/getpros/ProfileHub";
+import { DeleteAccountButton } from "./dashboard";
 
 export const Route = createFileRoute("/_authenticated/profile")({
+  validateSearch: (search: Record<string, unknown>): { edit?: number } =>
+    search["edit"] === 1 || search["edit"] === "1" ? { edit: 1 } : {},
   head: () => ({
     meta: [
       { title: "My profile — GetPros.ai" },
@@ -9,12 +14,18 @@ export const Route = createFileRoute("/_authenticated/profile")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): { edit?: 1 } =>
-    search["edit"] === 1 || search["edit"] === "1" ? { edit: 1 } : {},
-  component: ProfileRoute,
+  component: ProfilePage,
 });
 
-function ProfileRoute() {
+function ProfilePage() {
   const { edit } = Route.useSearch();
-  return <CustomerProfile edit={edit === 1} />;
+  return (
+    <AppShell>
+      {edit ? (
+        <AccountFrame title="Personal details"><EditProfile /></AccountFrame>
+      ) : (
+        <AccountFrame title="My profile" hub><ProfileHub extra={<DeleteAccountButton />} /></AccountFrame>
+      )}
+    </AppShell>
+  );
 }
