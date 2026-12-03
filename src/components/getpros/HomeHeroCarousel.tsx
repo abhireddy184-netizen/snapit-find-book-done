@@ -6,11 +6,11 @@ import { LaunchModal } from "./LaunchModal";
 import { catalog } from "@/lib/catalog";
 import { usePreferredLanguage } from "@/lib/language-preference";
 
-import cleaningAsset from "@/assets/scenes/cleaning.webp.asset.json";
-import plumbingAsset from "@/assets/uploaded-services/plumbing-service.webp.asset.json";
-import electricalAsset from "@/assets/uploaded-services/electrical-service.webp.asset.json";
-import beautyAsset from "@/assets/scenes/hair.webp.asset.json";
-import autoAsset from "@/assets/uploaded-services/auto-detailing.webp.asset.json";
+import cleaningAsset from "@/assets/scenes/hero-cleaning-hd.webp.asset.json";
+import plumbingAsset from "@/assets/scenes/hero-plumbing-hd.webp.asset.json";
+import electricalAsset from "@/assets/scenes/hero-electrical-hd.webp.asset.json";
+import beautyAsset from "@/assets/scenes/hero-hair-hd.webp.asset.json";
+import autoAsset from "@/assets/scenes/hero-auto-detailing-hd.webp.asset.json";
 import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 import teamSlide1Asset from "@/assets/founding-pros-team-slide1.jpg.asset.json";
 
