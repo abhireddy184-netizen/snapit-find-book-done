@@ -6,6 +6,7 @@ export const Route = createFileRoute("/register")({
   validateSearch: (search: Record<string, unknown>) => ({
     redirect: typeof search['redirect'] === "string" ? (search['redirect'] as string) : undefined,
     role: search['role'] === "provider" ? ("provider" as const) : undefined,
+    ...(search['lang'] === "es" ? { lang: "es" as const } : search['lang'] === "en" ? { lang: "en" as const } : {}),
   }),
   head: () => ({
     meta: [
@@ -24,8 +25,10 @@ export const Route = createFileRoute("/register")({
 });
 
 function RegisterPage() {
-  const { redirect, role } = Route.useSearch();
-  if (role === "provider") return <ProSignup />;
+  const search = Route.useSearch();
+  const { redirect, role } = search;
+  const lang = "lang" in search ? search.lang : undefined;
+  if (role === "provider") return <ProSignup initialLanguage={lang} />;
   return (
     <AuthForm
       mode="register"

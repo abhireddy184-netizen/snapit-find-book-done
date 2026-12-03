@@ -8,7 +8,6 @@ import { SITE_URL } from "@/lib/brand";
 import { useAuth } from "@/lib/auth";
 import { ensureProviderOnboardingEmail } from "@/lib/provider-profile.functions";
 import {
-  DEFAULT_SIGNUP_LANG,
   SIGNUP_COPY,
   SIGNUP_LANGS,
   isContactComplete,
@@ -18,17 +17,18 @@ import {
   type SignupLang,
 } from "@/lib/pro-signup-copy";
 import { cn } from "@/lib/utils";
+import { usePreferredLanguage } from "@/lib/language-preference";
 import { Logo } from "./Logo";
 import { AppShell } from "./AppShell";
 import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 import { Button } from "@/components/ui/button";
 
 /** Passwordless Pro entry. Email ownership is verified before any private setup access. */
-export function ProSignup() {
+export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | undefined }) {
   const { user, profile, loading } = useAuth();
   const ensureWelcome = useServerFn(ensureProviderOnboardingEmail);
   // Language is display-only: switching never touches the entered values below.
-  const [lang, setLang] = useState<SignupLang>(DEFAULT_SIGNUP_LANG);
+  const { language: lang, chooseLanguage } = usePreferredLanguage(initialLanguage);
   const t = SIGNUP_COPY[lang];
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -92,6 +92,13 @@ export function ProSignup() {
 
   const errorText = signupErrorText(error, lang);
 
+  function selectLanguage(next: SignupLang) {
+    chooseLanguage(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("lang", next);
+    window.history.replaceState(window.history.state, "", url);
+  }
+
   return (
     <AppShell>
     <div lang={lang} className="grid items-stretch gap-8 py-2 md:py-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
@@ -122,7 +129,7 @@ export function ProSignup() {
                 type="button"
                 lang={l}
                 aria-pressed={lang === l}
-                onClick={() => setLang(l)}
+                onClick={() => selectLanguage(l)}
                 className={cn(
                   "min-h-10 min-w-[5.5rem] rounded-full px-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   lang === l

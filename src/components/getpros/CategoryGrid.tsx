@@ -50,7 +50,7 @@ const HIGH_DEMAND: Array<{ slug: string; img: string }> = [
 export function CategoryGrid() {
   const tiles = HIGH_DEMAND.map((t) => ({ ...t, cat: catalog.find((c) => c.slug === t.slug) })).filter((t) => t.cat);
   return (
-    <section className="mt-9 md:mt-14">
+    <section id="services" className="mt-9 scroll-mt-24 md:mt-14">
       <div className="mb-5 flex items-end justify-between gap-4 md:mb-8">
         <div className="min-w-0">
           <p className="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">

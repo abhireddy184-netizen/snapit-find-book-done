@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add premium homepage Pro welcome modal: 2-second first-visit timing, accessible dismissal, 24-hour persistence, provider/route suppression, responsive tests; no publish.
+- [x] Add bilingual English/Spanish welcome content and Spanish Pro registration CTA; persist language across existing Pro signup and customer waitlist, with localized copy/errors/confirmation.
+- [x] Use licensed text-free professional photography at the top of the popup; keep official logo separate and both registration CTAs accessible on mobile.
+- [x] Keep a prominent public sticky-header Pro CTA plus compact bilingual recruitment link, without registration/admin/checkout duplication; capture popup/header previews before review.
 - [x] Refine Early Access homepage hero: restore rich Pro recruitment design, single prominent Join as a Pro CTA, approved imagery/offer, responsive tests; do not publish.
 - [x] Early Access Launch Mode: nationwide prelaunch default, Pro-first homepage, labeled photo/voice demo, and every customer booking/payment entry gated.
 - [x] Waitlist: validated consented persistence, city/state resolution, durable abuse protection, duplicate handling, and admin demand filters/counts.

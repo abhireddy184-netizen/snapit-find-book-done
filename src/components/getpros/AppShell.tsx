@@ -9,6 +9,7 @@ import { FloatingProCta } from "./FloatingProCta";
 import { LocationGate } from "./LocationPicker";
 import { ThemeToggle } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
+import { setPreferredLanguage } from "@/lib/language-preference";
 import {
   Sheet,
   SheetClose,
@@ -48,6 +49,11 @@ export function AppShell({ children, hideBottomNav = false }: { children: ReactN
   );
 }
 
+const PRO_ENTRY_HIDDEN_PREFIXES = [
+  "/register", "/provider-interest", "/provider-setup", "/provider-dashboard", "/pro",
+  "/admin", "/order", "/book", "/checkout", "/auth",
+];
+
 const NAV: Array<{ to: string; params?: Record<string, string>; label: string; match: (p: string) => boolean }> = [
   { to: "/", label: "Home", match: (p) => p === "/" },
   { to: "/services", label: "All Services", match: (p) => p === "/services" || p === "/services/" },
@@ -62,6 +68,7 @@ function TopBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, profile } = useAuth();
   const isPro = !!user && profile?.role === "provider";
+  const showProEntry = !isPro && !PRO_ENTRY_HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => setSearchOpen(false), [pathname]);
   return (
@@ -105,20 +112,37 @@ function TopBar() {
             <Link to="/provider-dashboard" search={{ tab: undefined }} className="gp-btn gp-btn-brand gp-btn-sm hidden sm:inline-flex sm:min-h-[44px] sm:px-5">
               <Briefcase className="h-4 w-4" aria-hidden /> Pro dashboard
             </Link>
-          ) : (
-          <Link
-            to="/register"
-            search={{ redirect: undefined, role: "provider" }}
-            data-analytics-id="provider_signup_cta"
-            data-analytics-location="header"
-            className={cn("gp-btn gp-btn-brand gp-btn-sm sm:min-h-[44px] sm:px-5", user && "hidden lg:inline-flex")}
-          >
-            Join as a Pro
-          </Link>
-          )}
+          ) : showProEntry ? (
+            <Link
+              to="/register"
+              search={{ redirect: undefined, role: "provider", lang: "en" }}
+              onClick={() => setPreferredLanguage("en")}
+              data-analytics-id="provider_signup_cta"
+              data-analytics-location="header"
+              className={cn("gp-btn gp-btn-cta gp-btn-sm sm:min-h-[44px] sm:px-5", user && "hidden lg:inline-flex")}
+            >
+              Join as a Pro
+            </Link>
+          ) : null}
           <MobileMenu />
         </div>
       </div>
+      {showProEntry && !user && (
+        <nav aria-label="Pro recruitment languages" className="border-t border-secondary/15 bg-secondary/10">
+          <div className="gp-wrap flex min-h-8 items-center justify-between gap-3 text-[10.5px] leading-none sm:justify-center sm:text-[11.5px]">
+            <span className="whitespace-nowrap font-semibold text-foreground">No lead fees for Pros</span>
+            <Link
+              to="/register"
+              search={{ redirect: undefined, role: "provider", lang: "es" }}
+              onClick={() => setPreferredLanguage("es")}
+              className="min-h-8 whitespace-nowrap py-2 font-extrabold text-secondary-strong hover:underline"
+              aria-label="Regístrate como profesional en español"
+            >
+              Español: regístrate
+            </Link>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

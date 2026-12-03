@@ -10,6 +10,7 @@ import { LocationPill } from "@/components/getpros/LocationPicker";
 import { AppShell } from "@/components/getpros/AppShell";
 import { AutoRail } from "@/components/getpros/AutoRail";
 import { HomeHeroCarousel } from "@/components/getpros/HomeHeroCarousel";
+import { ProWelcomeModal } from "@/components/getpros/ProWelcomeModal";
 import { CategoryGrid } from "@/components/getpros/CategoryGrid";
 
 
@@ -301,6 +302,7 @@ function Landing() {
           ))}
         </div>
       </section>
+      <ProWelcomeModal />
     </AppShell>
   );
 }
