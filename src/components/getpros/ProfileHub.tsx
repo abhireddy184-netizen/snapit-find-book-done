@@ -263,9 +263,16 @@ export function EditProfile() {
     setMsg(null);
     if (Object.keys(er).length || !user) return;
     setBusy(true);
-    const { error } = await supabase.from("profiles").update({ full_name: fullName.trim(), phone: phone || null }).eq("id", user.id);
+    const digits = phone.replace(/\D/g, "");
+    const { error } = await supabase
+      .from("profiles")
+      .update({ full_name: fullName.trim(), phone: phone || null, phone_e164: digits.length === 10 ? `+1${digits}` : null })
+      .eq("id", user.id);
     setBusy(false);
-    if (error) { setMsg({ ok: false, text: "We couldn't save your changes. Please try again." }); return; }
+    if (error) {
+      setMsg({ ok: false, text: error.code === "23505" ? "That mobile number is already used on another account." : "We couldn't save your changes. Please try again." });
+      return;
+    }
     void qc.invalidateQueries({ queryKey: ["profile-row"] });
     setMsg({ ok: true, text: "Profile saved." });
     setTimeout(() => window.location.assign("/profile"), 600);

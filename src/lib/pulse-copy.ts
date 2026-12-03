@@ -61,8 +61,8 @@ type Copy = {
 
 export const PULSE_COPY: Record<PulseLang, Copy> = {
   en: {
-    title: "GPA PULSE",
-    subtitle: "Your GetPros AI Assistant",
+    title: "GP Help",
+    subtitle: "Answers from GetPros policies",
     online: "Online • Here to help",
     connecting: "Connecting…",
     welcome:
@@ -95,7 +95,7 @@ export const PULSE_COPY: Record<PulseLang, Copy> = {
     placeholderBusy: "Pulse is replying…",
     send: "Send message",
     inputLabel: "Your message",
-    open: "Open GPA Pulse, the GetPros assistant",
+    open: "Open GP Help, the GetPros assistant",
     close: "Close chat",
     more: "More options",
     talkHuman: "Talk to a human",
@@ -113,8 +113,8 @@ export const PULSE_COPY: Record<PulseLang, Copy> = {
     langLabel: "Language",
   },
   es: {
-    title: "GPA PULSE",
-    subtitle: "Tu asistente de IA de GetPros",
+    title: "GP Help",
+    subtitle: "Respuestas de las políticas de GetPros",
     online: "En línea • Aquí para ayudarte",
     connecting: "Conectando…",
     welcome:
@@ -147,7 +147,7 @@ export const PULSE_COPY: Record<PulseLang, Copy> = {
     placeholderBusy: "Pulse está respondiendo…",
     send: "Enviar mensaje",
     inputLabel: "Tu mensaje",
-    open: "Abrir GPA Pulse, el asistente de GetPros",
+    open: "Abrir GP Help, el asistente de GetPros",
     close: "Cerrar chat",
     more: "Más opciones",
     talkHuman: "Hablar con una persona",

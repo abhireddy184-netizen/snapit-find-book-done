@@ -50,7 +50,7 @@ function PulseAvatar({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={cn("relative grid shrink-0 place-items-center rounded-full ring-1 ring-pulse-ink/20", className)}
+      className={cn("relative grid shrink-0 place-items-center rounded-full ring-2 ring-card", className)}
       style={{ background: "var(--gradient-pulse)" }}
     >
       <GpaMark className="w-[62%]" />
@@ -288,9 +288,9 @@ export function SupportChat() {
           style={sheetStyle}
           className={cn(
             "fixed inset-x-0 top-0 z-[70] flex h-[100dvh] flex-col overflow-hidden bg-card text-card-foreground",
-            "sm:inset-auto sm:right-5 sm:bottom-[calc(6.25rem+env(safe-area-inset-bottom))] sm:h-[min(560px,calc(100dvh-8.5rem))] sm:w-[380px] sm:rounded-[20px] sm:border sm:border-border/70",
-            "sm:shadow-[0_24px_60px_-20px_color-mix(in_oklab,var(--brand-navy)_40%,transparent)]",
-            "md:bottom-6 md:h-[min(560px,calc(100dvh-3rem))] lg:right-8 lg:bottom-8 lg:h-[min(560px,calc(100dvh-4rem))]",
+            "sm:inset-auto sm:right-6 sm:bottom-6 sm:h-[min(620px,calc(100dvh-48px))] sm:w-[400px] sm:rounded-[24px] sm:border sm:border-border",
+            "sm:shadow-[0_30px_70px_-30px_rgba(6,20,54,.6)]",
+            
             closing ? "gp-pulse-panel-out" : "gp-pulse-panel-in",
           )}
         >
@@ -303,10 +303,10 @@ export function SupportChat() {
             <div className="relative flex items-start gap-3">
               <PulseAvatar className="mt-0.5 h-11 w-11 ring-2" />
               <div className="min-w-0 flex-1">
-                <h2 id="pulse-title" className="brand-font text-[22px] font-extrabold leading-none tracking-[-0.02em]">{t.title}</h2>
+                <h2 id="pulse-title" className="text-[17px] font-extrabold leading-tight tracking-[-0.01em]">{t.title}</h2>
                 <p className="mt-1 text-[13px] font-medium leading-tight opacity-95">{t.subtitle}</p>
                 <p className="mt-1 flex items-center gap-1.5 text-xs opacity-90" aria-live="polite">
-                  <span className={cn("h-2 w-2 rounded-full", busy ? "bg-pulse-ink/70 motion-safe:animate-pulse" : "bg-pulse-online")} aria-hidden="true" />
+                  <span className={cn("h-2 w-2 rounded-full", busy ? "bg-pulse-ink/70 motion-safe:animate-pulse" : "bg-[#6ff2ea]")} aria-hidden="true" />
                   {busy ? t.connecting : t.online}
                 </p>
               </div>
@@ -405,7 +405,7 @@ export function SupportChat() {
             {messages.map((m) =>
               m.role === "user" ? (
                 <div key={m.id} className="gp-pulse-msg-in flex justify-end">
-                  <div className="max-w-[82%] whitespace-pre-wrap rounded-[1.25rem] rounded-br-md px-4 py-2.5 text-[15px] leading-relaxed text-pulse-ink shadow-sm" style={{ background: "var(--gradient-pulse)" }}>
+                  <div className="max-w-[86%] whitespace-pre-wrap rounded-[18px] rounded-br-[6px] px-3.5 py-2.5 text-[14.5px] leading-relaxed text-white" style={{ background: "var(--gradient-pulse)" }}>
                     {textOf(m)}
                   </div>
                 </div>
@@ -593,11 +593,11 @@ export function SupportChat() {
 
 function AssistantRow({ children, error = false }: { children: React.ReactNode; error?: boolean }) {
   return (
-    <div className="gp-pulse-msg-in flex items-end gap-2.5">
-      <PulseAvatar className="h-7 w-7" />
+    <div className="gp-pulse-msg-in flex items-start gap-2">
+      <PulseAvatar className="mt-0.5 h-[26px] w-[26px]" />
       <div
         className={cn(
-          "max-w-[85%] rounded-[1.25rem] rounded-bl-md border bg-card px-4 py-3 text-[15px] leading-relaxed shadow-sm",
+          "max-w-[86%] rounded-[18px] rounded-tl-[6px] border bg-card px-3.5 py-2.5 text-[14.5px] leading-relaxed shadow-[0_6px_16px_-12px_rgba(18,44,107,.5)]",
           error ? "border-destructive/40" : "border-border/60",
         )}
       >

@@ -7,6 +7,7 @@ import {
   Heart, Star, Plus, Search, MapPin, Check,
 } from "lucide-react";
 import { AppShell } from "@/components/getpros/AppShell";
+import { AutoRail } from "@/components/getpros/AutoRail";
 import { HomeHeroCarousel } from "@/components/getpros/HomeHeroCarousel";
 import { CategoryGrid } from "@/components/getpros/CategoryGrid";
 
@@ -171,12 +172,12 @@ function Landing() {
       {/* POPULAR */}
       <section className={sec}>
         <SectionHead eyebrow="Popular" title="Most booked services" sub="Swipe through what neighbours book most." action={<Link to="/services" className="gp-link inline-flex items-center gap-1">See all<ArrowRight className="h-4 w-4" /></Link>} />
-        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+        <AutoRail label="Most booked services" speed={30}>
           {popular.map(({ cat, sv }) => {
             const img = serviceScene(cat.slug, sv.slug) ?? categoryScene(cat.slug);
             return (
               <Link key={sv.slug} to="/services/$category/$service" params={{ category: cat.slug, service: sv.slug }}
-                className="group relative flex w-[268px] shrink-0 snap-start flex-col overflow-hidden rounded-[20px] border border-border bg-card shadow-[var(--gp-shadow-soft)] transition-transform hover:-translate-y-1 sm:w-[300px] lg:w-[340px]">
+                className="group relative flex w-[268px] shrink-0 flex-col overflow-hidden rounded-[20px] border border-border bg-card shadow-[var(--gp-shadow-soft)] transition-transform hover:-translate-y-1 sm:w-[300px] lg:w-[340px]">
                 <div className="relative aspect-[16/10] overflow-hidden bg-muted">
                   {img && <img src={img} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.07]" />}
                   <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11.5px] font-bold text-primary backdrop-blur">{cat.name}</span>
@@ -189,7 +190,16 @@ function Landing() {
               </Link>
             );
           })}
-        </div>
+        </AutoRail>
+        <p className="mb-2 mt-5 text-[13px] font-semibold text-muted-foreground md:mt-8">Quick picks</p>
+        <AutoRail label="Quick picks" speed={22} gap={8}>
+          {popular.slice(0, 6).map(({ cat, sv }) => (
+            <Link key={sv.slug} to="/services/$category/$service" params={{ category: cat.slug, service: sv.slug }}
+              className="flex items-center gap-2 whitespace-nowrap rounded-full border border-border bg-card px-3.5 py-2 text-[13.5px] font-semibold shadow-[0_1px_2px_rgba(25,35,53,.04),0_10px_28px_-16px_rgba(25,35,53,.16)] transition-colors hover:border-secondary hover:text-primary">
+              {sv.name}<span className="text-muted-foreground">from {formatPrice(sv.priceLow, sv.priceLow).split(/[–-]/)[0]}</span>
+            </Link>
+          ))}
+        </AutoRail>
         <p className="mt-3 text-xs text-muted-foreground">Typical price ranges. Your pro confirms the final price before work starts.</p>
       </section>
 
@@ -272,15 +282,15 @@ function Landing() {
       {/* TESTIMONIALS */}
       <section className={sec}>
         <SectionHead eyebrow="Customers" title="What customers say" action={<span className="rounded-full bg-[#f3ead2] px-2.5 py-1 text-[12.5px] font-semibold text-[#6b5520]">Examples</span>} />
-        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+        <AutoRail label="Customer examples" speed={26}>
           {[["I sent a video of a weird noise from my AC. GP knew it was a fan motor issue and the pro arrived with the part.", "Example · Austin, TX"], ["I had no idea who fixes a soft cabinet floor. One photo and it matched me with a plumber for a slow leak.", "Example · Dallas, TX"], ["Clear price before booking and I could see exactly why that pro was suggested. That’s what sold me.", "Example · Houston, TX"]].map(([q, who]) => (
-            <figure key={who} className="gp-panel flex w-[280px] shrink-0 snap-start flex-col gap-3 !rounded-[16px] p-5 sm:w-[340px] md:gap-4 md:p-6 lg:w-[380px]">
+            <figure key={who} className="gp-panel flex w-[280px] shrink-0 flex-col gap-3 !rounded-[16px] p-5 sm:w-[340px] md:gap-4 md:p-6 lg:w-[380px]">
               <MessageCircle className="h-5 w-5 text-secondary" />
               <blockquote className="text-[14.5px] leading-relaxed md:text-[15.5px]">“{q}”</blockquote>
               <figcaption className="mt-auto text-[13px] font-semibold text-muted-foreground">{who}</figcaption>
             </figure>
           ))}
-        </div>
+        </AutoRail>
         <p className="mt-3 text-xs text-muted-foreground">Illustrative only. Verified reviews from completed bookings replace these at launch.</p>
       </section>
 

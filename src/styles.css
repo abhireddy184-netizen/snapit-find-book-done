@@ -1238,6 +1238,7 @@
 }
 :root {
   --gp-gradient-brand: linear-gradient(135deg, #1b387b 0%, #006199 55%, #00959b 100%);
+  --gradient-pulse: linear-gradient(135deg, #1b387b 0%, #006199 55%, #00959b 100%);
   --gp-gradient-cta: linear-gradient(120deg, #2453c9 0%, #0a7fc0 50%, #00a8ad 100%);
   --gp-glass-bg: rgba(255, 255, 255, .66);
   --gp-glass-border: rgba(255, 255, 255, .75);
