@@ -12,13 +12,14 @@ import electricalAsset from "@/assets/uploaded-services/electrical-service.webp.
 import beautyAsset from "@/assets/scenes/hair.webp.asset.json";
 import autoAsset from "@/assets/uploaded-services/auto-detailing.webp.asset.json";
 import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
+import teamSlide1Asset from "@/assets/founding-pros-team-slide1.jpg.asset.json";
 
 type Cta = { label: string; to: string; params?: Record<string, string>; search?: Record<string, unknown>; kind: "cta" | "glass" | "accent"; icon?: "cam" | "arrow" };
 type Slide = { img: string; alt: string; eyebrow: string; title: string; accent: string; body: string; focus: string; ctas: Cta[]; offer?: boolean };
 
 const PRO_CTA: Cta = { label: "Join as a Pro", to: "/register", search: { redirect: undefined, role: "provider" }, kind: "cta", icon: "arrow" };
 const SLIDES: Slide[] = [
-  { img: teamAsset.url, alt: "A team of skilled GetPros professionals", focus: "50% 35%", eyebrow: "Now welcoming pros across America", title: "Your Skills. Your Business.", accent: "Your Future.",
+  { img: teamSlide1Asset.url, alt: "A team of skilled GetPros professionals", focus: "50% 35%", eyebrow: "Now welcoming pros across America", title: "Your Skills. Your Business.", accent: "Your Future.",
     body: "Set your services, hours and service area.", offer: true,
     ctas: [{ ...PRO_CTA, kind: "accent" }, { label: "Explore services", to: "/services", kind: "glass" }] },
   { img: cleaningAsset.url, alt: "A cleaner tidying a bright home", focus: "60% 40%", eyebrow: "Cleaning · Early access", title: "A spotless home,", accent: "starting with the right Pro",
@@ -143,7 +144,7 @@ export function HomeHeroCarousel() {
                   loading={k === 0 ? "eager" : "lazy"}
                   decoding="async"
                   className={isFirst
-                    ? "absolute inset-x-0 bottom-0 h-[130%] w-full object-cover [object-position:center_bottom] md:h-full md:[object-position:var(--hero-focus)]"
+                    ? "absolute inset-0 h-full w-full object-cover [object-position:45%_6%] md:[object-position:var(--hero-focus)]"
                     : "absolute inset-0 h-full w-full object-cover [object-position:var(--hero-focus)]"}
                   style={{ "--hero-focus": s.focus } as CSSProperties}
                 />
@@ -192,7 +193,7 @@ export function HomeHeroCarousel() {
                         style={c.kind === "cta" ? { background: "linear-gradient(120deg, #2453c9 0%, #0a7fc0 50%, #00a8ad 100%)" } : undefined}
                       >
                         {c.icon === "cam" && <Camera className="h-[18px] w-[18px]" />}
-                        {c.label}
+                        {c.label === PRO_CTA.label && language === "es" ? "Únete como Pro" : c.label}
                         {c.icon === "arrow" && <ArrowRight className="h-[17px] w-[17px]" />}
                       </Link>
                     ))}

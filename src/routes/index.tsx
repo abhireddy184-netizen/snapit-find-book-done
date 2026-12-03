@@ -112,8 +112,8 @@ function Landing() {
       <section className="relative pb-14 pt-1 md:pb-2 md:pt-2">
         <div className="mb-2.5 lg:hidden"><LocationSelect /></div>
         <HomeHeroCarousel />
-        <div className="relative z-10 mx-auto -mt-7 max-w-3xl px-1 sm:px-4 md:-mt-9"><HeroSearch /></div>
-        <ul className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 pr-20 [scrollbar-width:none] sm:mx-auto sm:max-w-3xl sm:flex-wrap sm:justify-center sm:overflow-visible md:mt-5 md:gap-3 md:pr-4">
+        <div data-pulse-avoid className="relative z-10 mx-auto -mt-7 max-w-3xl px-1 sm:px-4 md:-mt-9"><HeroSearch /></div>
+        <ul className="max-md:[html[data-pulse-greeting]_&]:invisible -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 pr-20 [scrollbar-width:none] sm:mx-auto sm:max-w-3xl sm:flex-wrap sm:justify-center sm:overflow-visible md:mt-5 md:gap-3 md:pr-4">
           {([[ShieldCheck, "Verified, approved pros"], [CreditCard, "Price before you book"], [MessageCircle, "English & Español"]] as const).map(([Ic, t]) => (
             <li key={t} className="gp-glass flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-3.5 text-[12.5px] font-semibold md:text-sm">
               <span className="gp-bg-brand flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white md:h-7 md:w-7"><Ic className="h-3.5 w-3.5" /></span>{t}

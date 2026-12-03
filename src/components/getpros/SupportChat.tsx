@@ -14,6 +14,7 @@ import {
   type ScriptKey,
 } from "@/lib/pulse-copy";
 import { cn } from "@/lib/utils";
+import { LANGUAGE_PREFERENCE_KEY } from "@/lib/language-preference";
 import { markPulseGreetingSeen, shouldShowPulseGreeting } from "@/lib/pulse-greeting";
 import { GpaMark } from "./GpaMark";
 
@@ -120,22 +121,37 @@ export function SupportChat() {
   useEffect(() => { launcherEntered = true; }, []);
   const t = PULSE_COPY[lang];
 
+  // While the first-visit greeting shows, the home trust chips step aside on mobile.
+  useEffect(() => {
+    const on = greeting && !open;
+    if (on) document.documentElement.dataset.pulseGreeting = "1";
+    else delete document.documentElement.dataset.pulseGreeting;
+    return () => { delete document.documentElement.dataset.pulseGreeting; };
+  }, [greeting, open]);
+
   const hidden = HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/") || pathname.startsWith(p + "."));
 
   // Language: stored choice, otherwise the browser language (read after hydration).
   useEffect(() => {
     let stored: string | null = null;
-    try { stored = localStorage.getItem(PULSE_LANG_KEY); } catch { /* storage blocked */ }
+    try { stored = localStorage.getItem(LANGUAGE_PREFERENCE_KEY) ?? localStorage.getItem(PULSE_LANG_KEY); } catch { /* storage blocked */ }
     setLang(detectPulseLang(stored, navigator.languages?.length ? navigator.languages : [navigator.language]));
   }, []);
 
   useEffect(() => {
     if (!shouldShowPulseGreeting(window.localStorage)) return;
+    // On phones, wait until the home search bar (data-pulse-avoid) has scrolled clear of the teaser.
+    const clear = () => {
+      if (!window.matchMedia("(max-width: 639px)").matches) return true;
+      const el = document.querySelector("[data-pulse-avoid]");
+      return !el || el.getBoundingClientRect().bottom < window.innerHeight - 230;
+    };
+    const show = () => { markPulseGreetingSeen(window.localStorage); setGreeting(true); };
+    const onScroll = () => { if (clear()) { window.removeEventListener("scroll", onScroll); show(); } };
     const id = window.setTimeout(() => {
-      markPulseGreetingSeen(window.localStorage);
-      setGreeting(true);
+      if (clear()) show(); else window.addEventListener("scroll", onScroll, { passive: true });
     }, 3500);
-    return () => window.clearTimeout(id);
+    return () => { window.clearTimeout(id); window.removeEventListener("scroll", onScroll); };
   }, []);
 
   useEffect(() => {
