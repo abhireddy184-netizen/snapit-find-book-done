@@ -375,6 +375,55 @@ export type Database = {
           },
         ]
       }
+      launch_waitlist: {
+        Row: {
+          category_slug: string
+          consent_at: string
+          created_at: string
+          email: string
+          email_normalized: string
+          id: string
+          notified_at: string | null
+          notify_attempts: number
+          service_label: string | null
+          service_slug: string | null
+          source: string
+          user_id: string | null
+          zip: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_slug: string
+          consent_at: string
+          created_at?: string
+          email: string
+          email_normalized: string
+          id?: string
+          notified_at?: string | null
+          notify_attempts?: number
+          service_label?: string | null
+          service_slug?: string | null
+          source?: string
+          user_id?: string | null
+          zip: string
+        }
+        Update: {
+          category_slug?: string
+          consent_at?: string
+          created_at?: string
+          email?: string
+          email_normalized?: string
+          id?: string
+          notified_at?: string | null
+          notify_attempts?: number
+          service_label?: string | null
+          service_slug?: string | null
+          source?: string
+          user_id?: string | null
+          zip?: string
+        }
+        Relationships: []
+      }
       owner_notifications: {
         Row: {
           attempts: number

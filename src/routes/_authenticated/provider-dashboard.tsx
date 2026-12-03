@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { CalendarDays, User, Wrench, Check, X, Loader2, MapPin, LogOut, ShieldAlert, Inbox, ShieldCheck, Clock3, BadgeCheck, Trash2, FileText, ArrowRight, AlertCircle } from "lucide-react";
+import { CalendarDays, User, Wrench, Check, X, Loader2, MapPin, LogOut, ShieldAlert, Inbox, ShieldCheck, Clock3, BadgeCheck, Trash2, FileText, ArrowRight, AlertCircle, Wallet } from "lucide-react";
 import { isProviderSetupIncomplete } from "@/lib/provider-setup-rules";
 import { ProviderDocuments } from "@/components/getpros/ProviderDocuments";
 import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
@@ -53,13 +53,14 @@ export const Route = createFileRoute("/_authenticated/provider-dashboard")({
   component: ProviderDashboard,
 });
 
-const TAB_IDS = ["requests", "schedule", "work", "profile", "documents"];
+const TAB_IDS = ["requests", "schedule", "work", "earnings", "profile", "documents"];
 
 const tabs = [
-  { id: "requests", label: "Requests", icon: Wrench },
-  { id: "schedule", label: "Schedule", icon: CalendarDays },
-  { id: "work", label: "Hours & time off", icon: Clock3 },
-  { id: "profile", label: "Business profile", icon: User },
+  { id: "requests", label: "Find Jobs", icon: Wrench },
+  { id: "schedule", label: "My Jobs", icon: CalendarDays },
+  { id: "work", label: "Manage Jobs", icon: Clock3 },
+  { id: "earnings", label: "My Earnings", icon: Wallet },
+  { id: "profile", label: "Pro Profile", icon: User },
   { id: "documents", label: "Documents", icon: FileText },
 ];
 
@@ -73,7 +74,7 @@ function ProviderDashboard() {
     if (user?.id) void ensureOnboarding({ data: undefined }).catch(() => {});
   }, [user?.id, ensureOnboarding]);
   const { signOut } = useAuth();
-  const PHONE_TABS = tabs.slice(0, 4);
+  const PHONE_TABS = tabs.filter((t) => ["requests", "schedule", "earnings", "profile"].includes(t.id));
   return (
     <AppShell hideBottomNav>
       <div className="grid gap-6 pb-[calc(84px+env(safe-area-inset-bottom))] pt-1 lg:grid-cols-[230px_minmax(0,1fr)] lg:pb-4 lg:pt-4">
@@ -129,6 +130,7 @@ function ProviderDashboard() {
           {tab === "requests" && <Requests userId={user?.id} />}
           {tab === "schedule" && <Schedule userId={user?.id} />}
           {tab === "work" && <ProviderWorkSettings userId={user?.id} />}
+          {tab === "earnings" && <PayoutSetup />}
           {tab === "profile" && <BusinessProfile />}
           {tab === "documents" && <ProviderDocuments userId={user?.id} />}
         </main>

@@ -39,6 +39,12 @@ export const startServiceOrder = createServerFn({ method: "POST" })
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: zone } = await supabaseAdmin.rpc("service_zone_for_zip", { _zip: data.zip });
       if (!zone) return { ok: false, message: "We need a valid US ZIP code for the service address." };
+      const { data: me } = await supabaseAdmin.from("profiles").select("role").eq("id", context.userId).maybeSingle();
+      if (me?.role === "provider") return { ok: false, message: "You're signed in with a Pro account. Use a customer account to book services." };
+      const { isServiceAvailable } = await import("./launch.server");
+      if (!(await isServiceAvailable(supabaseAdmin, est.hit.category.slug, data.zip))) {
+        return { ok: false, message: "UNAVAILABLE" };
+      }
 
       const cityLine = [data.city, [data.state, data.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
       const address = [data.street, data.unit, cityLine].filter((s) => s && s.trim()).join(", ");

@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, MapPin, Loader2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
+import { ProAccountNotice } from "@/components/getpros/LaunchModal";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
@@ -68,7 +69,7 @@ export const Route = createFileRoute("/book")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: BookPage,
+  component: BookGate,
 });
 
 const steps = ["Service", "Details", "Address", "Schedule", "Review"];
@@ -84,6 +85,13 @@ function categoryFor(provider: PublicProvider | null, slug?: string): MasterCate
   return (
     catalog.find((c) => c.slug === raw || c.providerCategory === raw || c.name.toLowerCase() === raw) ?? null
   );
+}
+
+/** Pro accounts never see the customer booking flow. */
+function BookGate() {
+  const { user, profile } = useAuth();
+  if (user && profile?.role === "provider") return <AppShell><ProAccountNotice /></AppShell>;
+  return <BookPage />;
 }
 
 function BookPage() {

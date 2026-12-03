@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Home, Search, CalendarDays, User, Camera, ShieldAlert, LogOut, LayoutDashboard, Menu, LayoutGrid, ArrowRight } from "lucide-react";
+import { Home, Search, CalendarDays, User, Camera, ShieldAlert, LogOut, LayoutDashboard, Menu, LayoutGrid, ArrowRight, Wrench, Wallet, Briefcase } from "lucide-react";
 import { Logo } from "./Logo";
 import { GpaMark } from "./GpaMark";
 import { Footer } from "./SiteFooter";
@@ -60,7 +60,8 @@ const NAV: Array<{ to: string; params?: Record<string, string>; label: string; m
 /** Header matched to the GetPros web app: glass bar, wordmark, centered nav (xl), search, Become a Pro, round menu button. */
 function TopBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const isPro = !!user && profile?.role === "provider";
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => setSearchOpen(false), [pathname]);
   return (
@@ -100,6 +101,11 @@ function TopBar() {
             )}
           </div>
           <div className="hidden md:flex md:items-center md:gap-2"><AuthNav /></div>
+          {isPro ? (
+            <Link to="/provider-dashboard" search={{ tab: undefined }} className="gp-btn gp-btn-brand gp-btn-sm hidden sm:inline-flex sm:min-h-[44px] sm:px-5">
+              <Briefcase className="h-4 w-4" aria-hidden /> Pro dashboard
+            </Link>
+          ) : (
           <Link
             to="/register"
             search={{ redirect: undefined, role: "provider" }}
@@ -109,6 +115,7 @@ function TopBar() {
           >
             Join as a Pro
           </Link>
+          )}
           <MobileMenu />
         </div>
       </div>
@@ -186,10 +193,19 @@ function AuthNav() {
   );
 }
 
+const PRO_LINKS = [
+  { tab: "requests", label: "Find Jobs", icon: Wrench },
+  { tab: "schedule", label: "My Jobs", icon: CalendarDays },
+  { tab: "work", label: "Manage Jobs", icon: Briefcase },
+  { tab: "earnings", label: "My Earnings", icon: Wallet },
+  { tab: "profile", label: "Pro Profile", icon: User },
+] as const;
+
 function MobileMenu() {
   const { user, profile, signOut } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const dashboardTo = profile?.role === "provider" ? "/provider-dashboard" : "/dashboard";
+  const isPro = !!user && profile?.role === "provider";
   const row = "flex min-h-[48px] items-center justify-between rounded-[12px] px-3 font-semibold";
   return (
     <Sheet>
@@ -219,9 +235,21 @@ function MobileMenu() {
           </SheetClose>
         </nav>
         <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4 pb-[env(safe-area-inset-bottom)]">
-          <SheetClose asChild>
-            <Link to="/snap" className="gp-btn gp-btn-brand"><Camera className="h-4 w-4" /> Show GP the Problem</Link>
-          </SheetClose>
+          {isPro ? (
+            <nav aria-label="Pro" className="flex flex-col">
+              {PRO_LINKS.map((l) => (
+                <SheetClose asChild key={l.tab}>
+                  <Link to="/provider-dashboard" search={{ tab: l.tab }} className={row}>
+                    <span className="inline-flex items-center gap-2"><l.icon className="h-4 w-4" aria-hidden />{l.label}</span><ArrowRight className="h-4 w-4 text-muted-foreground" />
+                  </Link>
+                </SheetClose>
+              ))}
+            </nav>
+          ) : (
+            <SheetClose asChild>
+              <Link to="/snap" className="gp-btn gp-btn-brand"><Camera className="h-4 w-4" /> Show GP the Problem</Link>
+            </SheetClose>
+          )}
           {user ? (
             <>
               <SheetClose asChild>
@@ -283,6 +311,33 @@ function FloatingProCtaWithKeyboard() {
 }
 
 function BottomNav() {
+  const { user, profile } = useAuth();
+  if (user && profile?.role === "provider") return <ProBottomNav />;
+  return <CustomerBottomNav />;
+}
+
+/** Pro accounts get Pro tabs, never the customer booking tabs. */
+function ProBottomNav() {
+  const keyboardOpen = useKeyboardOpen();
+  const items = [{ tab: undefined, label: "Dashboard", icon: LayoutDashboard }, ...PRO_LINKS.filter((l) => l.tab !== "work")];
+  return (
+    <nav
+      aria-label="Main"
+      aria-hidden={keyboardOpen}
+      className={cn("fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card/95 px-1 pt-1.5 backdrop-blur-md md:hidden", keyboardOpen && "pointer-events-none translate-y-full opacity-0")}
+      style={{ paddingBottom: "calc(6px + env(safe-area-inset-bottom))", boxShadow: "0 -10px 28px -18px rgba(25,35,53,.3)" }}
+    >
+      {items.map((it) => (
+        <Link key={it.label} to="/provider-dashboard" search={{ tab: it.tab }} className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-center text-[11px] font-semibold leading-tight text-muted-foreground">
+          <it.icon className="h-[21px] w-[21px]" aria-hidden />
+          {it.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function CustomerBottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const keyboardOpen = useKeyboardOpen();
   const { user } = useAuth();

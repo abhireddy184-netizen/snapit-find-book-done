@@ -1,3 +1,4 @@
+import { LaunchDemand } from "@/components/getpros/LaunchDemand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -92,6 +93,7 @@ function AdminProviders() {
         {error && <p className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
         <RefundBox />
         <div className="mt-6"><MyOrders admin /></div>
+        <div className="mt-6"><LaunchDemand /></div>
         {list.isLoading && <Center><Loader2 className="h-5 w-5 animate-spin" /></Center>}
 
         <h2 className="mt-6 text-sm font-bold uppercase tracking-wider text-muted-foreground">Waiting for approval ({waiting.length})</h2>

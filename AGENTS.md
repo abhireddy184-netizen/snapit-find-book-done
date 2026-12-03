@@ -41,3 +41,5 @@
 - Founding Pros fee waiver: only isFoundingProFeeWaived in pricing.ts, applied server-side; why: one rule for the public promise.
 - Orders are assigned/charged only by admin server fns in orders.functions.ts; why: charge after the job to a payout-ready pro.
 - Three separate sign-in doors: /login (customers only), /pro/login (Pro/partner accounts only, partner layout with Sign in / Join as a Pro switch) and /admin/login (admins only via is_admin(), no social sign-in). AuthForm's audience prop enforces this after password sign-in by signing the wrong kind of account out and pointing to the right door; the auth gate sends /provider-* to /pro/login and /admin/* to /admin/login; why: customer, Pro and admin logins must never be combined.
+- Smart Launch Mode: booking/order pay steps require eligibleProviderIds (launch.server.ts) server-side; waitlist only via joinLaunchWaitlist, "now available" email gated by LAUNCH_NOTIFY_EMAIL_ENABLED; why: never take a card without a real pro.
+- Pro-role accounts get Pro nav (ProBottomNav, PRO_LINKS) and are refused by order/booking server fns; why: Pros never see customer booking.

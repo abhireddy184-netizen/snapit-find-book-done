@@ -13,6 +13,8 @@ import { startServiceOrder, confirmServiceOrder, type PlacedOrder } from "@/lib/
 import { listMyAddresses, locationFromZip, setActiveLocation, useActiveLocation, type SavedAddress } from "@/lib/customer-location";
 import { serviceScene, categoryScene } from "@/lib/scenes";
 import { supabase } from "@/integrations/supabase/client";
+import { LaunchModal, ProAccountNotice } from "@/components/getpros/LaunchModal";
+import { checkServiceAvailability } from "@/lib/launch.functions";
 
 type OrderSearch = { category?: string; service?: string; package?: string; job?: string };
 
@@ -66,7 +68,10 @@ function newKey() {
 function OrderPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
+  const checkAvail = useServerFn(checkServiceAvailability);
+  const [avail, setAvail] = useState<"unknown" | "yes" | "no">("unknown");
+  const [launchOpen, setLaunchOpen] = useState(false);
   const startOrder = useServerFn(startServiceOrder);
   const confirmOrder = useServerFn(confirmServiceOrder);
   const active = useActiveLocation();
@@ -158,11 +163,22 @@ function OrderPage() {
     return () => { cancelled = true; };
   }, [zip]);
 
+  // Smart Launch Mode: only continue when a real, payout-ready pro can serve this service at this ZIP.
+  useEffect(() => {
+    if (!hit || !/^\d{5}$/.test(zip)) { setAvail("unknown"); return; }
+    let off = false;
+    setAvail("unknown");
+    checkAvail({ data: { categorySlug: hit.category.slug, zip } })
+      .then((r) => { if (off) return; setAvail(r.available ? "yes" : "no"); if (!r.available) setLaunchOpen(true); })
+      .catch(() => { if (!off) setAvail("no"); });
+    return () => { off = true; };
+  }, [hit?.category.slug, zip, checkAvail]);
+
   const packages = hit ? packagesFor(hit.category.slug) : [];
   const estimate = hit && pkg ? orderEstimate(hit.category.slug, hit.service.slug, pkg) : null;
   const dates = useMemo(() => (today ? orderDates(today) : []), [today]);
   const zipOk = /^\d{5}$/.test(zip) && !!city;
-  const whereOk = street.trim().length >= 3 && zipOk && !!date && !!win;
+  const whereOk = street.trim().length >= 3 && zipOk && !!date && !!win && avail === "yes";
 
   const goSignIn = () => {
     if (!hit || !pkg || !win) return;
@@ -185,7 +201,10 @@ function OrderPage() {
           ...(details.trim() ? { details } : {}), ...(phone.trim() ? { phone } : {}),
         },
       });
-      if (!r.ok) { setError(r.message); return; }
+      if (!r.ok) {
+        if (r.message === "UNAVAILABLE") { setAvail("no"); setLaunchOpen(true); return; }
+        setError(r.message); return;
+      }
       setCard({ orderId: r.orderId, clientSecret: r.clientSecret, publishableKey: r.publishableKey, amounts: r.amounts });
       setActiveLocation({ zip, city, state: stateCode, street, unit, source: "manual" });
     } catch {
@@ -252,6 +271,10 @@ function OrderPage() {
         )}
       </AppShell>
     );
+  }
+
+  if (user && profile?.role === "provider") {
+    return <AppShell><ProAccountNotice /></AppShell>;
   }
 
   /* ------------------------------ Service picker ------------------------------ */
@@ -454,7 +477,15 @@ function OrderPage() {
             </div>
           </div>
         )}
+        {avail === "no" && (
+          <div role="status" className="gp-panel mt-4 p-4 text-sm">
+            <b>No approved pro for this service in {zip} yet.</b>{" "}
+            <button type="button" onClick={() => setLaunchOpen(true)} className="font-semibold text-primary underline">Get notified</button>
+          </div>
+        )}
+        {avail === "unknown" && zipOk && <p className="mt-3 text-xs text-muted-foreground">Checking pros in your area…</p>}
       </div>
+      <LaunchModal open={launchOpen} onOpenChange={setLaunchOpen} categorySlug={hit.category.slug} serviceSlug={hit.service.slug} serviceLabel={hit.service.name} zip={zip} />
     </AppShell>
   );
 }

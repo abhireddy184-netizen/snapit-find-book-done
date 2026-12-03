@@ -1,0 +1,111 @@
+import { useEffect, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { Bell, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useAuth } from "@/lib/auth";
+import { joinLaunchWaitlist } from "@/lib/launch.functions";
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  categorySlug: string;
+  serviceSlug?: string | undefined;
+  serviceLabel?: string | undefined;
+  zip?: string | undefined;
+};
+
+/** Smart Launch Mode: shown when no approved, payout-ready pro can serve this service at this ZIP yet. */
+export function LaunchModal({ open, onOpenChange, categorySlug, serviceSlug, serviceLabel, zip }: Props) {
+  const { user } = useAuth();
+  const join = useServerFn(joinLaunchWaitlist);
+  const [email, setEmail] = useState("");
+  const [zipIn, setZipIn] = useState(zip ?? "");
+  const [consent, setConsent] = useState(false);
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { if (user?.email && !email) setEmail(user.email); }, [user, email]);
+  useEffect(() => { if (zip) setZipIn(zip); }, [zip]);
+  useEffect(() => { if (open) { setState("idle"); setError(null); } }, [open]);
+
+  const zipOk = /^\d{5}$/.test(zipIn);
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailOk || !zipOk || !consent) return;
+    setState("busy"); setError(null);
+    try {
+      const r = await join({ data: { email: email.trim(), zip: zipIn, categorySlug, consent: true, ...(serviceSlug ? { serviceSlug } : {}), ...(serviceLabel ? { serviceLabel } : {}) } });
+      if (!r.ok) { setError(r.message ?? "Please try again."); setState("idle"); return; }
+      setState("done");
+    } catch {
+      setError("Please try again."); setState("idle");
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-md overflow-y-auto rounded-[24px] p-0">
+        <div className="gp-bg-brand rounded-t-[24px] px-6 pb-6 pt-7 text-white">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-white/15"><Sparkles className="h-6 w-6" aria-hidden /></span>
+          <DialogTitle className="mt-4 text-2xl font-extrabold leading-tight text-white">Great Things Are Coming to Your Neighborhood!</DialogTitle>
+          <DialogDescription className="mt-2 text-[14.5px] text-white/85">
+            We don't have an approved pro for {serviceLabel ?? "this service"}{zip ? ` in ${zip}` : ""} yet. Leave your email and we'll tell you as soon as one is ready to book.
+          </DialogDescription>
+        </div>
+        <div className="p-6">
+          {state === "done" ? (
+            <div role="status" className="text-center">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-success" aria-hidden />
+              <p className="mt-3 font-bold">You're on the list!</p>
+              <p className="mt-1 text-sm text-muted-foreground">We'll email you once, when a pro can take this job in {zipIn}.</p>
+              <button type="button" onClick={() => onOpenChange(false)} className="gp-btn gp-btn-secondary mt-5 w-full">Keep browsing</button>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="space-y-3" noValidate>
+              <div>
+                <label htmlFor="launch-email" className="mb-1 block text-sm font-semibold">Email</label>
+                <input id="launch-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="gp-input w-full" />
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3">
+                <div className="min-w-0">
+                  <label htmlFor="launch-zip" className="mb-1 block text-sm font-semibold">ZIP code</label>
+                  <input id="launch-zip" inputMode="numeric" maxLength={5} autoComplete="postal-code" required value={zipIn} onChange={(e) => setZipIn(e.target.value.replace(/\D/g, "").slice(0, 5))} className="gp-input w-full" />
+                </div>
+                <div className="min-w-0">
+                  <span className="mb-1 block text-sm font-semibold">Service</span>
+                  <p className="gp-input flex w-full items-center truncate bg-muted/50">{serviceLabel ?? categorySlug}</p>
+                </div>
+              </div>
+              <label className="flex items-start gap-2.5 text-[13px] text-muted-foreground">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--primary)]" />
+                <span>Yes, email me once when this service is available in my area. No marketing. See our <Link to="/privacy" className="font-semibold text-primary underline">Privacy Policy</Link>.</span>
+              </label>
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              <button type="submit" disabled={!emailOk || !zipOk || !consent || state === "busy"} className="gp-btn gp-btn-cta w-full disabled:opacity-50">
+                {state === "busy" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Bell className="h-4 w-4" aria-hidden />} Notify Me When Available
+              </button>
+              {!user && (
+                <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="gp-btn gp-btn-secondary w-full">Are you a pro? Join as a Pro</Link>
+              )}
+              <button type="button" onClick={() => onOpenChange(false)} className="w-full py-2 text-sm font-semibold text-muted-foreground hover:text-primary">Keep browsing</button>
+            </form>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Shown on booking pages to signed-in Pro accounts, which can't book customer services. */
+export function ProAccountNotice() {
+  return (
+    <div className="mx-auto max-w-md py-10">
+      <div className="gp-panel p-6 text-center">
+        <h1 className="text-xl font-extrabold">You're signed in as a Pro</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Pro accounts can't book customer services. Head to your Pro dashboard to find and manage jobs.</p>
+        <Link to="/provider-dashboard" search={{ tab: undefined }} className="gp-btn gp-btn-cta mt-5 w-full">Go to Pro dashboard</Link>
+      </div>
+    </div>
+  );
+}

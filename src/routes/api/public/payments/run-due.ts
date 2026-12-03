@@ -37,7 +37,14 @@ export const Route = createFileRoute("/api/public/payments/run-due")({
           } catch (err) {
             console.error("[run-due] provider onboarding failed:", err instanceof Error ? err.message : err);
           }
-          return Response.json({ ...r, alerts, onboarding });
+          let launch: unknown = null;
+          try {
+            const { processLaunchWaitlist } = await import("@/lib/launch.server");
+            launch = await processLaunchWaitlist(supabaseAdmin);
+          } catch (err) {
+            console.error("[run-due] launch waitlist failed:", err instanceof Error ? err.message : err);
+          }
+          return Response.json({ ...r, alerts, onboarding, launch });
         } catch (err) {
           console.error("[run-due] failed:", err instanceof Error ? err.message : err);
           return Response.json({ error: "run failed" }, { status: 500 });

@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Smart Launch Mode (availability gate, notify-me list, admin demand, gated notice email) and Pro-only navigation.
+- [ ] Set LAUNCH_NOTIFY_EMAIL_ENABLED=true when ready to send "now available" emails (owner decision).
+
 - [x] Launch audit fixes: Founding Pros 0% fee on first 3 jobs, admin assign Pro + charge order, US spelling, iPhone heights, sitemap /order, scheduling test.
 - [ ] Spanish order page (waits on a site-wide customer language switch; only Pro signup is bilingual today).
 - [ ] Owner: Stripe live keys, Pro payout onboarding, review 6 pending documents.

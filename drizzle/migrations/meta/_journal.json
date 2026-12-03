@@ -218,6 +218,13 @@
       "when": 1796304501110,
       "tag": "0030_create_service_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796321111608,
+      "tag": "0031_launch_waitlist",
+      "breakpoints": true
     }
   ]
 }

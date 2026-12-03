@@ -24,6 +24,8 @@ export interface TemplateEntry {
  * Template registry — maps template names to their React Email components.
  * Import and register new templates here after creating them in this directory.
  */
+import { template as launchAvailableTemplate } from './launch-available'
+
 export const TEMPLATES: Record<string, TemplateEntry> = {
   welcome: welcomeTemplate,
   'provider-interest': providerInterestTemplate,
@@ -35,4 +37,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'provider-documents-request': providerDocumentsRequestTemplate,
   'provider-documents-received': providerDocumentsReceivedTemplate,
   'provider-setup-submitted': providerSetupSubmittedTemplate,
+  'launch-available': launchAvailableTemplate,
 }
