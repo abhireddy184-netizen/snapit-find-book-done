@@ -6,6 +6,7 @@ import { GpaMark } from "./GpaMark";
 import { Footer } from "./SiteFooter";
 import { SupportChat } from "./SupportChat";
 import { FloatingProCta } from "./FloatingProCta";
+import { LocationGate } from "./LocationPicker";
 import { ThemeToggle } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 import {
@@ -41,6 +42,7 @@ export function AppShell({ children, hideBottomNav = false }: { children: ReactN
 
       {!hideBottomNav && <BottomNav />}
       <SupportChat />
+      <LocationGate />
 
     </div>
   );

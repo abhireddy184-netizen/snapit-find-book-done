@@ -9,6 +9,7 @@ import { matchServiceIntent, rankServices, rememberLocation, isServicePhrase } f
 import { matchTradeWord, tradeHeadline, topServicesForTrade } from "@/lib/trade-mapping";
 import { fetchPublicProviders, matchProviders, isFullyBookable, type ProviderMatch } from "@/lib/providers";
 import { useResolvedLocation } from "@/lib/us-zip";
+import { useActiveLocation } from "@/lib/customer-location";
 import { useServerFn } from "@tanstack/react-start";
 import { submitEarlyAccess } from "@/lib/early-access.functions";
 import { useAuth } from "@/lib/auth";
@@ -75,6 +76,11 @@ function SearchPage() {
 
   useEffect(() => setServiceInput(q), [q]);
   useEffect(() => setLocationInput(loc), [loc]);
+  // No place in the URL yet: use the customer's remembered location once.
+  const activeLoc = useActiveLocation();
+  useEffect(() => {
+    if (!loc && activeLoc) void navigate({ to: "/search", search: { ...search, loc: activeLoc.zip }, replace: true });
+  }, [loc, activeLoc, navigate, search]);
 
   const resolved = useResolvedLocation(loc);
   const place = resolved.kind === "zip" ? resolved.place : null;

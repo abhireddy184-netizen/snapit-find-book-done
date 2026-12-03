@@ -36,3 +36,4 @@
 - Every page must work from 320px wide with no horizontal page scroll; horizontal rails use overflow-x-auto inside -mx-4 px-4; why: mobile is the main audience.
 - Customer profile extras (gender, date of birth, home address, avatar_path) live in auth user metadata, and avatars in private job-media under <userId>/avatar/ via signed URLs; name and phone stay in profiles; why: profile redesign was UI-only with no schema change.
 - No demo/sample providers, quotes, messages or testimonials are shown to customers; /book without a provider suggests only real verified accepting pros (fetchSuggestedProviders), prefills from a diagnosed job, and ends on a confirmation screen with the BookingReceipt; why: honest marketplace, diagnose once then book.
+- Customer location lives only in src/lib/customer-location.ts (GPS or ZIP, mirrored to customer_addresses via RLS); booking/GP/search prefill from it; why: never ask for a ZIP twice.

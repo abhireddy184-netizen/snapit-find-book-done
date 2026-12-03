@@ -189,7 +189,7 @@ export function ProfileHub({ extra }: { extra?: ReactNode }) {
       )}
 
       <section className="grid grid-cols-4 gap-2 lg:hidden">
-        {([["/bookings", "Bookings", CalendarDays], ["/dashboard?tab=saved", "Saved", Heart], ["/profile?edit=1", "Address", MapPin], ["/faq", "Help", HelpCircle]] as const).map(([href, label, Ic]) => (
+        {([["/bookings", "Bookings", CalendarDays], ["/dashboard?tab=saved", "Saved", Heart], ["/profile?addresses=1", "Address", MapPin], ["/faq", "Help", HelpCircle]] as const).map(([href, label, Ic]) => (
           <a key={href} href={href} className="gp-panel flex flex-col items-center gap-1.5 !rounded-[16px] px-1 py-3 transition-transform active:scale-95">
             <span className="gp-bg-brand flex h-10 w-10 items-center justify-center rounded-full text-white"><Ic className="h-[18px] w-[18px]" /></span>
             <span className="text-[12px] font-semibold">{label}</span>
@@ -207,12 +207,14 @@ export function ProfileHub({ extra }: { extra?: ReactNode }) {
             <div key={k} className="min-w-0"><dt className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">{k}</dt><dd className="truncate">{v}</dd></div>
           ))}
         </dl>
+        <a href="/profile?addresses=1" className="mt-5 flex items-center gap-3 rounded-[14px] border border-border p-3.5 hover:bg-muted/50"><MapPin className="h-[18px] w-[18px] text-secondary" /><span className="min-w-0 flex-1"><b className="block text-[14.5px]">Saved addresses</b><span className="block text-[12.5px] text-muted-foreground">Home, work and other places — your default fills in bookings</span></span><ArrowRight className="h-4 w-4 text-muted-foreground" /></a>
         {extra && <div className="mt-6 border-t border-border pt-4">{extra}</div>}
       </section>
 
       <div className="flex flex-col gap-5 lg:hidden">
         <Group title="Account">
           <Row href="/profile?edit=1" icon={User} label="Personal details" sub="Name, mobile, email" />
+          <Row href="/profile?addresses=1" icon={MapPin} label="Saved addresses" sub="Home, work and other places" />
           <Row href="/bookings" icon={CreditCard} label="Payment methods" sub="Card is added per booking · receipts" />
           <Row href="/reset-password" icon={Lock} label="Password & security" />
         </Group>

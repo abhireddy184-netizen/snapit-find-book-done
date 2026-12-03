@@ -13,6 +13,7 @@ import { CardStep } from "@/components/getpros/CardStep";
 import { catalog, getCategoryBySlug, type MasterCategory } from "@/lib/catalog";
 import { fetchProviderByUserId, fetchSuggestedProviders, isBookable, type PublicProvider } from "@/lib/providers";
 import { BookingReceipt } from "@/components/getpros/BookingReceipt";
+import { formatLocation, listMyAddresses, setActiveLocation, fromSaved, useActiveLocation, type SavedAddress } from "@/lib/customer-location";
 import type { Booking } from "@/lib/bookings";
 import { Receipt } from "lucide-react";
 import { fetchAvailability, fetchBusy } from "@/lib/schedule";
@@ -118,6 +119,20 @@ function BookPage() {
   const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
   const [showReceipt, setShowReceipt] = useState(false);
   const startPayment = useServerFn(startBookingPayment);
+  const activeLocation = useActiveLocation();
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const addressTouched = useRef(false);
+
+  // The customer's saved/detected location fills the address once, so they
+  // never retype a ZIP. A restored draft or a diagnosed job wins (set first).
+  useEffect(() => {
+    if (!activeLocation || addressTouched.current) return;
+    setAddress((a) => a || formatLocation(activeLocation));
+  }, [activeLocation]);
+  useEffect(() => {
+    if (!user) { setSavedAddresses([]); return; }
+    void listMyAddresses().then(setSavedAddresses).catch(() => setSavedAddresses([]));
+  }, [user]);
   const confirmCard = useServerFn(confirmCardSaved);
   const fetchQuote = useServerFn(getBookingQuote);
   const [cardSetup, setCardSetup] = useState<
@@ -658,11 +673,30 @@ function BookPage() {
                 <MapPin className="h-4 w-4 shrink-0 text-primary" />
                 <input
                   value={address}
-                  onChange={(e) => setAddress(e.target.value)}
+                  onChange={(e) => { addressTouched.current = true; setAddress(e.target.value); }}
                   placeholder="123 Main St, Springfield 75034"
                   className="min-w-0 flex-1 bg-transparent text-sm outline-none"
                 />
               </label>
+              {savedAddresses.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2" aria-label="Saved addresses">
+                  {savedAddresses.map((a) => {
+                    const line = formatLocation(a);
+                    const on = address.trim() === line;
+                    return (
+                      <button key={a.id} type="button"
+                        onClick={() => { addressTouched.current = true; setAddress(line); setActiveLocation(fromSaved(a)); }}
+                        className={`max-w-full truncate rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-secondary bg-secondary/10 text-secondary-strong" : "border-border bg-card"}`}>
+                        <MapPin className="mr-1 inline h-3 w-3" />{a.label}{a.street ? ` · ${a.street}` : ` · ${a.zip}`}
+                      </button>
+                    );
+                  })}
+                  <Link to="/profile" search={{ addresses: 1 }} className="rounded-full px-2 py-1.5 text-xs font-semibold text-primary">Manage</Link>
+                </div>
+              )}
+              {location && !/\d/.test(address.split(",")[0] ?? "") && (
+                <p className="mt-2 text-xs text-muted-foreground">Add your street and house number at the start so the pro can find you.</p>
+              )}
               {locationChecked && !location && (
                 <p className="mt-2 text-xs font-medium text-destructive">
                   We couldn't place that address in a US area we schedule for. Add a valid US ZIP code.

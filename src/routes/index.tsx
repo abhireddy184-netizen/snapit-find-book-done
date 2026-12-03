@@ -6,6 +6,7 @@ import {
   ArrowRight, Camera, CheckCircle2, ShieldCheck, CreditCard, MessageCircle, Sparkles, User, CalendarDays,
   Heart, Star, Plus, Search, MapPin, Check,
 } from "lucide-react";
+import { LocationPill } from "@/components/getpros/LocationPicker";
 import { AppShell } from "@/components/getpros/AppShell";
 import { AutoRail } from "@/components/getpros/AutoRail";
 import { HomeHeroCarousel } from "@/components/getpros/HomeHeroCarousel";
@@ -40,22 +41,9 @@ export const Route = createFileRoute("/")({
 });
 
 
-const CITIES = ["Austin, TX", "Dallas, TX", "Houston, TX", "San Antonio, TX", "Fort Worth, TX", "Phoenix, AZ", "Atlanta, GA", "Charlotte, NC"];
-
+/** The customer's real service location (GPS or ZIP), shared with booking and search. */
 function LocationSelect() {
-  const [city, setCity] = useState(CITIES[0]);
-  useEffect(() => { try { const c = localStorage.getItem("gp-city"); if (c) setCity(c); } catch { /* ignore */ } }, []);
-  return (
-    <label className="relative inline-flex min-h-[44px] items-center gap-2 pr-1 text-sm">
-      <MapPin className="h-4 w-4 text-secondary" />
-      <span className="sr-only">Your location</span>
-      <select value={city} onChange={(e) => { setCity(e.target.value); try { localStorage.setItem("gp-city", e.target.value); } catch { /* ignore */ } }}
-        className="cursor-pointer appearance-none bg-transparent pr-5 font-semibold outline-none">
-        {CITIES.map((c) => <option key={c}>{c}</option>)}
-      </select>
-      <span className="pointer-events-none absolute right-1 text-muted-foreground">▾</span>
-    </label>
-  );
+  return <LocationPill className="min-h-[44px] border-transparent bg-transparent px-1 shadow-none" />;
 }
 
 function HeroSearch() {

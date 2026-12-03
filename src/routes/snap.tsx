@@ -38,6 +38,7 @@ import { detectServiceIntentInText, matchServiceIntent, rankServices } from "@/l
 import { createFastPathAnalysis, createLocalOptionsAnalysis } from "@/lib/snap-fast-path";
 import { fetchBookableProviders, type ProviderMatch } from "@/lib/providers";
 import { extractZip, isZipCode, lookupZip } from "@/lib/us-zip";
+import { formatLocation, locationFromZip, setActiveLocation, useActiveLocation } from "@/lib/customer-location";
 import { saveHistoryEntry, loadHistory, formatRelative, type SnapHistoryEntry } from "@/lib/snap-history";
 import { useHistoryScope } from "@/lib/use-history-scope";
 import { useAuth } from "@/lib/auth";
@@ -942,6 +943,8 @@ function RequestProCard({
   const navigate = useNavigate();
   const notify = useServerFn(notifyPendingMatch);
   const [address, setAddress] = useState(defaultLocation);
+  const activeLoc = useActiveLocation();
+  useEffect(() => { if (activeLoc) setAddress((a) => (extractZip(a) ? a : formatLocation(activeLoc))); }, [activeLoc]);
   const [date, setDate] = useState("");
   const [windowLabel, setWindowLabel] = useState(TIME_WINDOWS[0]!);
   const [phone, setPhone] = useState("");
@@ -1138,7 +1141,8 @@ function AnalysisView({
   // covers it, so this asks for just a ZIP rather than the full address form.
   const [manualZip, setManualZip] = useState("");
   const [manualZipErr, setManualZipErr] = useState<string | null>(null);
-  const knownZip = isZipCode(locText) ? locText : extractZip(locText) ?? (isZipCode(manualZip) ? manualZip : null);
+  const activeLoc = useActiveLocation();
+  const knownZip = isZipCode(locText) ? locText : extractZip(locText) ?? (isZipCode(manualZip) ? manualZip : null) ?? activeLoc?.zip ?? null;
   const hasZip = Boolean(knownZip);
 
   useEffect(() => {
@@ -1420,6 +1424,7 @@ function AnalysisView({
               if (!isZipCode(trimmed)) { setManualZipErr("Enter a 5-digit US ZIP code."); return; }
               setManualZipErr(null);
               setManualZip(trimmed);
+              void locationFromZip(trimmed).then((l) => { if (l) setActiveLocation(l); });
             }}
             className="mt-3 flex gap-2"
           >
