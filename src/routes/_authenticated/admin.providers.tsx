@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Check, Loader2, ShieldAlert, ShieldCheck, X, Mail, Phone, MapPin } from "lucide-react";
 import { AppShell, GradientButton } from "@/components/getpros/AppShell";
+import { AdminHeader } from "@/components/getpros/AdminHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useServerFn } from "@tanstack/react-start";
@@ -86,10 +87,7 @@ function AdminProviders() {
   return (
     <AppShell>
       <div className="mx-auto max-w-4xl py-4">
-        <h1 className="text-2xl font-black">Approve pros</h1>
-        <p className="mt-1 text-sm text-muted-foreground">New pros can't be booked until you approve them here.</p>
-        <Link to="/admin/provider-docs-demo" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary">See what pros see on their Documents screen (sample data) →</Link>
-        <Link to="/admin/proconnect" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary sm:ml-4">ProConnect AI Calling Agent (leads & consent) →</Link>
+        <AdminHeader title="Approve pros" subtitle="New pros can't be booked until you approve them here." />
         {error && <p className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
         <RefundBox />
         {list.isLoading && <Center><Loader2 className="h-5 w-5 animate-spin" /></Center>}

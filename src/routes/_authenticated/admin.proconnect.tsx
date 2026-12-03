@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Loader2, ShieldAlert, PhoneOff, PhoneCall, RefreshCw, Plus, FlaskConical, Ban, CheckCircle2, CircleDashed, ChevronDown, Lock } from "lucide-react";
 import { AppShell, GradientButton } from "@/components/getpros/AppShell";
+import { AdminHeader } from "@/components/getpros/AdminHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { catalog, getCategoryBySlug } from "@/lib/catalog";
@@ -103,13 +104,14 @@ function Dashboard() {
 
   return (
     <div className="mx-auto max-w-5xl py-4">
-      <Link to="/admin/providers" className="text-sm font-semibold text-primary">← Approve pros</Link>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-black">GetPros ProConnect</h1>
-        <span className="rounded-full bg-secondary/15 px-2.5 py-1 text-xs font-bold text-secondary">AI Calling Agent</span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-accent-foreground"><FlaskConical className="h-3.5 w-3.5" /> Simulation mode</span>
-      </div>
-      <p className="mt-1 text-sm text-muted-foreground">Track Dallas–Fort Worth Pro recruitment leads, consent and do-not-call status. No calls are placed from this page.</p>
+      <AdminHeader
+        title="GetPros ProConnect"
+        subtitle="Track Dallas–Fort Worth Pro recruitment leads, consent and do-not-call status. No calls are placed from this page."
+        badges={<>
+          <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">AI Calling Agent</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#6ff2ea]/20 px-2.5 py-1 text-xs font-bold text-[#6ff2ea]"><FlaskConical className="h-3.5 w-3.5" /> Simulation mode</span>
+        </>}
+      />
       {msg && <p className={`mt-3 rounded-xl px-3 py-2 text-sm ${msg.kind === "ok" ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}
 
       <IntegrationCard settings={settings.data ?? null} onSaved={() => qc.invalidateQueries({ queryKey: ["proconnect-settings"] })} />
