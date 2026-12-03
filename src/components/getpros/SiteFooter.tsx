@@ -27,7 +27,7 @@ const COLS: Array<{ title: string; links: FLink[] }> = [
     title: "Pros",
     links: [
       { label: "Join as a Pro", to: "/register", search: { redirect: undefined, role: "provider" } },
-      { label: "Pro log in", to: "/login", search: { redirect: "/provider-dashboard" } },
+      { label: "Pro log in", to: "/pro/login" },
     ],
   },
 ];

@@ -1,4 +1,6 @@
 import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
+import proAsset from "@/assets/scenes/handyman.webp.asset.json";
+const proPhoto = proAsset.url;
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { User, Briefcase, Mail, Lock, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
@@ -14,6 +16,13 @@ import { notifyNewAccount } from "@/lib/account-notify.functions";
 import { cn } from "@/lib/utils";
 
 type Role = "customer" | "provider";
+type Audience = "customer" | "pro" | "admin";
+
+const WRONG_DOOR: Record<Audience, { other: string; to: string; label: string }> = {
+  customer: { other: "a GetPros Pro (partner) account", to: "/pro/login", label: "Go to Pro login" },
+  pro: { other: "a customer account", to: "/login", label: "Go to customer login" },
+  admin: { other: "not an admin account", to: "/login", label: "Go to customer login" },
+};
 
 export function AuthForm({
   mode,
@@ -23,6 +32,7 @@ export function AuthForm({
   redirectTo,
   initialRole = "customer",
   topNotice,
+  audience = "customer",
 }: {
   mode: "login" | "register";
   title: string;
@@ -31,6 +41,8 @@ export function AuthForm({
   redirectTo?: string | undefined;
   initialRole?: Role;
   topNotice?: string | undefined;
+  /** Which login this is. Each one only lets its own kind of account in. */
+  audience?: Audience;
 }) {
   const navigate = useNavigate();
   const [role, setRole] = useState<Role>(initialRole);
@@ -50,6 +62,7 @@ export function AuthForm({
   const breach = serverLeaked !== null && serverLeaked === password ? "leaked" : pwnedStatus;
   const [conflict, setConflict] = useState<Role | null>(null);
   const [waitingCheck, setWaitingCheck] = useState(false);
+  const [wrongDoor, setWrongDoor] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (!waitingCheck || breach === "pending") return;
@@ -90,18 +103,35 @@ export function AuthForm({
 
   async function goAfterAuth(userId: string) {
     const { data } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
+    const isPro = data?.role === "provider";
+    // Each login only admits its own kind of account; the wrong one is signed out with a pointer.
+    if (mode === "login") {
+      let allowed = audience === "customer" ? !isPro : audience === "pro" ? isPro : false;
+      if (audience === "admin") {
+        const { data: isAdmin } = await supabase.rpc("is_admin");
+        allowed = Boolean(isAdmin);
+      }
+      if (!allowed) {
+        await supabase.auth.signOut();
+        setNotice(null);
+        setWrongDoor(true);
+        return;
+      }
+    }
+    if (audience === "admin") { window.location.assign("/admin/providers"); return; }
     if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")) {
       const path = redirectTo.split(/[?#]/)[0];
       const mismatch =
-        (path === "/provider-dashboard" && data?.role !== "provider") ||
-        (path === "/dashboard" && data?.role === "provider");
+        (path === "/provider-dashboard" && !isPro) ||
+        ((path === "/dashboard" || path === "/bookings" || path === "/profile") && isPro) ||
+        path?.startsWith("/admin");
       if (!mismatch) {
         window.location.assign(redirectTo);
         return;
       }
     }
-    const target = data?.role === "provider" ? "/provider-setup" : "/dashboard";
-    await navigate({ to: target });
+    if (isPro) { await navigate({ to: mode === "register" ? "/provider-setup" : "/provider-dashboard" }); return; }
+    await navigate({ to: "/" });
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -201,23 +231,66 @@ export function AuthForm({
     <AppShell>
       <div className="grid items-stretch gap-8 py-2 md:py-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
         <aside className="relative hidden min-h-[560px] overflow-hidden rounded-[24px] lg:block">
-          <img src={teamAsset.url} alt="" className="gp-kenburns absolute inset-0 h-full w-full object-cover" />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,24,64,.15)_0%,rgba(9,24,64,.85)_100%)]" />
+          <img src={audience === "pro" ? proPhoto : teamAsset.url} alt="" className="gp-kenburns absolute inset-0 h-full w-full object-cover" />
+          <div className={audience === "admin" ? "absolute inset-0 bg-[#061436]/90" : "absolute inset-0 bg-[linear-gradient(180deg,rgba(9,24,64,.15)_0%,rgba(9,24,64,.88)_100%)]"} />
           <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-10 text-white">
-            <h2 className="text-[34px] font-extrabold leading-tight tracking-[-0.03em]">Home services, <span className="gp-hero-accent">handled.</span></h2>
-            <ul className="flex flex-col gap-2.5 text-[15px] text-white/90">
-              {["Verified, approved pros", "Clear price before you book", "Track every booking in one place"].map((t) => (
-                <li key={t} className="flex items-center gap-2.5">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 backdrop-blur"><CheckCircle2 className="h-3.5 w-3.5" /></span>{t}
-                </li>
-              ))}
-            </ul>
+            {audience === "pro" ? (
+              <>
+                <span className="self-start rounded-full bg-[#6ff2ea] px-2.5 py-1 text-[12px] font-extrabold text-[#061436]">FOR PROFESSIONALS</span>
+                <h2 className="text-[36px] font-extrabold leading-[1.05] tracking-[-0.03em]">Your work, <span className="gp-hero-accent">your way.</span></h2>
+                <ul className="grid grid-cols-2 gap-3 text-[14px] text-white/90">
+                  {["Job requests for the services you do", "Only in the ZIP codes you choose", "Your hours. Go offline any time", "No lead fees"].map((t) => (
+                    <li key={t} className="flex items-start gap-2.5 rounded-[14px] bg-white/10 p-3 backdrop-blur-sm"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#6ff2ea]" />{t}</li>
+                  ))}
+                </ul>
+              </>
+            ) : audience === "admin" ? (
+              <>
+                <span className="self-start rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-extrabold">GETPROS ADMIN</span>
+                <h2 className="text-[34px] font-extrabold leading-tight tracking-[-0.03em]">Operations, <span className="gp-hero-accent">in one place.</span></h2>
+                <ul className="flex flex-col gap-2.5 text-[15px] text-white/90">
+                  {["Approve and review pros", "ProConnect leads and consent", "Admins only. Every action is checked by the database."].map((t) => (
+                    <li key={t} className="flex items-center gap-2.5"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15"><CheckCircle2 className="h-3.5 w-3.5" /></span>{t}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <>
+                <h2 className="text-[34px] font-extrabold leading-tight tracking-[-0.03em]">Home services, <span className="gp-hero-accent">handled.</span></h2>
+                <ul className="flex flex-col gap-2.5 text-[15px] text-white/90">
+                  {["Verified, approved pros", "Clear price before you book", "Track every booking in one place"].map((t) => (
+                    <li key={t} className="flex items-center gap-2.5">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 backdrop-blur"><CheckCircle2 className="h-3.5 w-3.5" /></span>{t}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </aside>
 
         <div className="flex items-start justify-center lg:items-center">
-          <div className="gp-glass gp-rise w-full max-w-[480px] rounded-[24px] p-5 sm:p-8">
-          <div className="mb-5"><Logo /></div>
+          <div className={cn("gp-rise w-full max-w-[480px] rounded-[24px] p-5 sm:p-8", audience === "customer" ? "gp-glass" : "border border-white/70 bg-card shadow-[0_24px_60px_-30px_rgba(18,44,107,.45)]")}>
+          {audience === "pro" && (
+            <div className="relative mb-5 flex items-center gap-4 overflow-hidden rounded-[18px] p-4 text-white lg:hidden" style={{ background: "linear-gradient(135deg,#1b387b 0%,#006199 55%,#00959b 100%)" }}>
+              <div className="min-w-0 flex-1">
+                <span className="inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em]">For professionals</span>
+                <p className="mt-1.5 text-[20px] font-extrabold leading-tight tracking-[-0.02em]">Your work, <span className="text-[#6ff2ea]">your way.</span></p>
+                <p className="mt-0.5 text-[12.5px] text-white/80">Jobs near you · no lead fees</p>
+              </div>
+              <img src={proPhoto} alt="" className="h-[64px] w-[64px] shrink-0 rounded-full object-cover ring-[3px] ring-white/40" />
+            </div>
+          )}
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <Logo />
+            {audience !== "customer" && <span className={cn("rounded-full px-2.5 py-1 text-[11.5px] font-extrabold uppercase tracking-wide", audience === "pro" ? "bg-[#dff5f4] text-[#006163]" : "bg-[#061436] text-white")}>{audience === "pro" ? "Pro" : "Admin"}</span>}
+          </div>
+          {audience === "pro" && (
+            <div role="tablist" aria-label="Pro account" className="mb-6 grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-[14px] font-semibold">
+              <a href="/pro/login" role="tab" aria-selected={mode === "login"} className={cn("flex min-h-[40px] items-center justify-center rounded-full transition-colors", mode === "login" ? "gp-bg-brand text-white shadow-[0_8px_18px_-10px_rgba(18,44,107,.8)]" : "text-muted-foreground hover:text-foreground")}>Sign in</a>
+              <a href="/register?role=provider" role="tab" aria-selected={mode === "register"} className={cn("flex min-h-[40px] items-center justify-center rounded-full transition-colors", mode === "register" ? "gp-bg-brand text-white shadow-[0_8px_18px_-10px_rgba(18,44,107,.8)]" : "text-muted-foreground hover:text-foreground")}>Join as a Pro</a>
+            </div>
+          )}
           <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.03em] md:text-[32px]">{title}</h1>
           <p className="mt-1 text-[14.5px] text-muted-foreground">{subtitle}</p>
 
@@ -255,6 +328,12 @@ export function AuthForm({
             />
             {mode === "register" && <PasswordChecklist value={password} breach={breach} />}
 
+            {wrongDoor && (
+              <div role="alert" className="rounded-[14px] border border-[#224188]/25 bg-[#e6eefc] px-3.5 py-3 text-[13.5px] text-foreground">
+                <p>That is {WRONG_DOOR[audience].other}, so it can&apos;t sign in here.</p>
+                <a href={WRONG_DOOR[audience].to} className="gp-link mt-1 inline-block">{WRONG_DOOR[audience].label} →</a>
+              </div>
+            )}
             {error && (
               <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-xs font-medium text-destructive">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{error}</span>
@@ -333,6 +412,7 @@ export function AuthForm({
             )}
           </form>
 
+          {audience !== "admin" && (<>
           <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
             <div className="h-px flex-1 bg-border" /> or continue with <div className="h-px flex-1 bg-border" />
           </div>
@@ -340,6 +420,7 @@ export function AuthForm({
             <SocialBtn provider="google" busy={socialBusy} onClick={() => void handleSocial("google")} />
             <SocialBtn provider="apple" busy={socialBusy} onClick={() => void handleSocial("apple")} />
           </div>
+          </>)}
           {mode === "register" && (
             <p className="mt-2 text-center text-xs text-muted-foreground">
               Signing up as a {role === "provider" ? "Service Provider" : "Customer"}.

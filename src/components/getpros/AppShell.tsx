@@ -241,6 +241,11 @@ function MobileMenu() {
               </SheetClose>
             </div>
           )}
+          {!user && (
+            <SheetClose asChild>
+              <Link to="/pro/login" className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-dashed border-border text-sm font-semibold text-secondary-strong hover:bg-muted">Are you a Pro? Pro sign in</Link>
+            </SheetClose>
+          )}
           <div className="flex min-h-11 items-center justify-between rounded-xl bg-muted/60 px-3">
             <span className="text-sm font-semibold">Appearance</span>
             <ThemeToggle />

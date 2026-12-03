@@ -32,7 +32,15 @@ function AuthGate() {
         const target = window.location.pathname + window.location.search;
         if (window.location.pathname === "/login") return;
         redirecting = true;
-        void navigate({ to: "/login", search: { next: target }, replace: true }).finally(() => {
+        // Pro and admin areas send people to their own sign-in pages.
+        const p = window.location.pathname;
+        const door = p.startsWith("/admin") ? "/admin/login" : p.startsWith("/provider-") ? "/pro/login" : "/login";
+        const go = door === "/admin/login"
+          ? navigate({ to: "/admin/login", replace: true })
+          : door === "/pro/login"
+            ? navigate({ to: "/pro/login", search: { next: target }, replace: true })
+            : navigate({ to: "/login", search: { next: target }, replace: true });
+        void go.finally(() => {
           redirecting = false;
         });
       } else {

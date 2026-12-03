@@ -49,7 +49,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-          <button type="button" onClick={() => void signOut().then(() => window.location.replace("/login"))}
+          <button type="button" onClick={() => void signOut().then(() => window.location.replace("/admin/login"))}
             className="mt-1 flex min-h-[44px] w-full items-center gap-2.5 rounded-[12px] border-t border-border px-3 text-[14.5px] font-semibold text-[#b2382e] hover:bg-[#fdecea]">
             <LogOut className="h-[17px] w-[17px]" />Log out
           </button>

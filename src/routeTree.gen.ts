@@ -39,7 +39,9 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedProviderDashboardRouteImport } from './routes/_authenticated/provider-dashboard'
 import { Route as AuthenticatedProviderSetupRouteImport } from './routes/_authenticated/provider-setup'
+import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
+import { Route as ProLoginRouteImport } from './routes/pro.login'
 import { Route as ProviderIdRouteImport } from './routes/provider.$id'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as TrackingIdRouteImport } from './routes/tracking.$id'
@@ -209,9 +211,19 @@ const AuthenticatedProviderSetupRoute =
     path: '/provider-setup',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AdminLoginRoute = AdminLoginRouteImport.update({
+  id: '/admin/login',
+  path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProLoginRoute = ProLoginRouteImport.update({
+  id: '/pro/login',
+  path: '/pro/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProviderIdRoute = ProviderIdRouteImport.update({
@@ -336,7 +348,9 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/provider-dashboard': typeof AuthenticatedProviderDashboardRoute
   '/provider-setup': typeof AuthenticatedProviderSetupRoute
+  '/admin/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/pro/login': typeof ProLoginRoute
   '/provider/$id': typeof ProviderIdRoute
   '/tracking/$id': typeof TrackingIdRoute
   '/services/': typeof ServicesIndexRoute
@@ -383,7 +397,9 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/provider-dashboard': typeof AuthenticatedProviderDashboardRoute
   '/provider-setup': typeof AuthenticatedProviderSetupRoute
+  '/admin/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/pro/login': typeof ProLoginRoute
   '/provider/$id': typeof ProviderIdRoute
   '/tracking/$id': typeof TrackingIdRoute
   '/services': typeof ServicesIndexRoute
@@ -434,7 +450,9 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/provider-dashboard': typeof AuthenticatedProviderDashboardRoute
   '/_authenticated/provider-setup': typeof AuthenticatedProviderSetupRoute
+  '/admin/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/pro/login': typeof ProLoginRoute
   '/provider/$id': typeof ProviderIdRoute
   '/tracking/$id': typeof TrackingIdRoute
   '/services/': typeof ServicesIndexRoute
@@ -485,7 +503,9 @@ export interface FileRouteTypes {
     | '/profile'
     | '/provider-dashboard'
     | '/provider-setup'
+    | '/admin/login'
     | '/auth/callback'
+    | '/pro/login'
     | '/provider/$id'
     | '/tracking/$id'
     | '/services/'
@@ -532,7 +552,9 @@ export interface FileRouteTypes {
     | '/profile'
     | '/provider-dashboard'
     | '/provider-setup'
+    | '/admin/login'
     | '/auth/callback'
+    | '/pro/login'
     | '/provider/$id'
     | '/tracking/$id'
     | '/services'
@@ -582,7 +604,9 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/provider-dashboard'
     | '/_authenticated/provider-setup'
+    | '/admin/login'
     | '/auth/callback'
+    | '/pro/login'
     | '/provider/$id'
     | '/tracking/$id'
     | '/services/'
@@ -627,7 +651,9 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TrustSafetyRoute: typeof TrustSafetyRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  AdminLoginRoute: typeof AdminLoginRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  ProLoginRoute: typeof ProLoginRoute
   ProviderIdRoute: typeof ProviderIdRoute
   TrackingIdRoute: typeof TrackingIdRoute
   ApiPublicPaymentsRunDueRoute: typeof ApiPublicPaymentsRunDueRoute
@@ -850,11 +876,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProviderSetupRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/admin/login': {
+      id: '/admin/login'
+      path: '/admin/login'
+      fullPath: '/admin/login'
+      preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pro/login': {
+      id: '/pro/login'
+      path: '/pro/login'
+      fullPath: '/pro/login'
+      preLoaderRoute: typeof ProLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/provider/$id': {
@@ -1063,7 +1103,9 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TrustSafetyRoute: TrustSafetyRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  AdminLoginRoute: AdminLoginRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  ProLoginRoute: ProLoginRoute,
   ProviderIdRoute: ProviderIdRoute,
   TrackingIdRoute: TrackingIdRoute,
   ApiPublicPaymentsRunDueRoute: ApiPublicPaymentsRunDueRoute,

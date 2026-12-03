@@ -289,7 +289,7 @@ export function ProSignup() {
             <p className="mt-7 text-center text-sm text-muted-foreground">
               {t.alreadyPro}{" "}
               <Link
-                to="/login"
+                to="/pro/login"
                 search={{ next: "/provider-setup" }}
                 className="font-semibold text-primary"
               >

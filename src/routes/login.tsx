@@ -46,7 +46,12 @@ function LoginPage() {
       subtitle="Log in to book services or manage your business."
       redirectTo={next ?? redirect}
       topNotice={confirmed ? "Your email is confirmed. Log in to continue." : undefined}
-      footer={<p>New to GetPros? <Link to="/register" search={{ redirect: undefined, role: undefined }} className="font-semibold text-primary">Create an account</Link></p>}
+      footer={
+        <div className="space-y-1.5">
+          <p>New here? <Link to="/register" search={{ redirect: undefined, role: undefined }} className="gp-link">Create an account</Link></p>
+          <p className="text-[13px]">Are you a service pro? <Link to="/pro/login" className="gp-link">Pro sign in</Link></p>
+        </div>
+      }
     />
   );
 }
