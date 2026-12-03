@@ -19,6 +19,8 @@ import {
 } from "@/lib/pro-signup-copy";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
+import { AppShell } from "./AppShell";
+import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 import { Button } from "@/components/ui/button";
 
 /** Passwordless Pro entry. Email ownership is verified before any private setup access. */
@@ -91,8 +93,22 @@ export function ProSignup() {
   const errorText = signupErrorText(error, lang);
 
   return (
-    <div lang={lang} className="min-h-screen bg-background px-5 py-10 sm:py-16">
-      <main className="mx-auto max-w-md">
+    <AppShell>
+    <div lang={lang} className="grid items-stretch gap-8 py-2 md:py-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
+      <aside className="relative hidden min-h-[560px] overflow-hidden rounded-[24px] lg:block">
+        <img src={teamAsset.url} alt="" className="gp-kenburns absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,24,64,.15)_0%,rgba(9,24,64,.85)_100%)]" />
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-10 text-white">
+          <h2 className="text-[34px] font-extrabold leading-tight tracking-[-0.03em]">Grow your business, <span className="gp-hero-accent">your way.</span></h2>
+          <ul className="flex flex-col gap-2.5 text-[15px] text-white/90">
+            {["Jobs arrive with photos and scope", "No lead fees", "Your hours, radius and prices"].map((t) => (
+              <li key={t} className="flex items-center gap-2.5"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 backdrop-blur"><CheckCircle2 className="h-3.5 w-3.5" /></span>{t}</li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+      <div className="flex items-start justify-center lg:items-center">
+      <main className="gp-glass gp-rise w-full max-w-[480px] rounded-[24px] p-5 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Logo />
           <div
@@ -283,7 +299,9 @@ export function ProSignup() {
           </>
         )}
       </main>
+      </div>
     </div>
+    </AppShell>
   );
 }
 
@@ -310,7 +328,7 @@ function ContactField({
     <label className="block text-sm font-semibold">
       {label}
       <input
-        className="mt-2 min-h-12 w-full rounded-md border border-input bg-background px-3 font-normal outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring"
+        className="gp-input mt-2 font-normal placeholder:text-muted-foreground"
         type={type}
         autoComplete={autoComplete}
         placeholder={placeholder}

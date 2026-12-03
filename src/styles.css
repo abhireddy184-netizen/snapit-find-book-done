@@ -1272,7 +1272,7 @@
   .gp-rise { animation: gp-rise .5s ease both; }
   .gp-kenburns { animation: gp-kenburns 9s ease-out both; }
 }
-@keyframes gp-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes gp-rise { from { opacity: 0; } to { opacity: 1; } }
 @keyframes gp-kenburns { from { transform: scale(1.08); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .gp-rise, .gp-kenburns { animation: none; } }
 html, body { overflow-x: hidden; }
