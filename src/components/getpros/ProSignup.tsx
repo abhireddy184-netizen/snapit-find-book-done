@@ -39,9 +39,11 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<SignupError>(null);
   useEffect(() => {
-    if (loading || !user || profile?.role !== "provider") return;
-    // Idempotent server event; no messages are sent during fixture tests.
-    void ensureWelcome({ data: undefined }).catch(() => {});
+    if (loading || !user || !profile) return;
+    // Signed-in visitors never register twice: /provider-setup routes by status
+    // (customer -> apply, new/pending -> setup/status, approved -> dashboard).
+    if (profile.role === "provider" || profile.is_provider)
+      void ensureWelcome({ data: undefined }).catch(() => {});
     window.location.replace("/provider-setup");
   }, [loading, user, profile, ensureWelcome]);
 

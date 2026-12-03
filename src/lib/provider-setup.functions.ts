@@ -11,8 +11,19 @@ export const getMyProviderSetup = createServerFn({ method: "GET" })
       .select("full_name, phone, role, is_provider")
       .eq("id", context.userId)
       .single();
-    if (error || !profile || !(profile.is_provider || profile.role === "provider"))
-      throw new Error("This setup is for Pro accounts. Please sign in with your Pro account.");
+    if (error || !profile) throw new Error("We could not load your account. Please try again.");
+    const { data: authUser } = await context.supabase.auth.getUser();
+    if (!(profile.is_provider || profile.role === "provider")) {
+      // Customer account: offer an explicit application instead of a dead end.
+      return {
+        needsApplication: true as const,
+        setup: null,
+        profile,
+        provider: null,
+        email: authUser.user?.email || "",
+        userId: context.userId,
+      };
+    }
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     const { data: auth } = await context.supabase.auth.getUser();
     const [{ data: pp, error: providerError }, { data: existing, error: existingError }] =
@@ -48,7 +59,7 @@ export const getMyProviderSetup = createServerFn({ method: "GET" })
       .eq("user_id", context.userId)
       .maybeSingle();
     if (setupError) throw new Error("We could not load your saved setup.");
-    return { setup, profile, provider: pp, email: auth.user?.email || "", userId: context.userId };
+    return { needsApplication: false as const, setup, profile, provider: pp, email: auth.user?.email || "", userId: context.userId };
   });
 
 export const saveMyProviderSetup = createServerFn({ method: "POST" })
@@ -72,4 +83,22 @@ export const submitMyProviderSetup = createServerFn({ method: "POST" })
       await processUnifiedSubmissionEmails(db, context.userId);
     }
     return result;
+  });
+
+/**
+ * A signed-in customer explicitly applies to become a Pro with the same account.
+ * Only flags the account as a Pro applicant; role stays as-is (customer features kept)
+ * and verification is never touched, so nothing becomes listed or bookable.
+ */
+export const startMyProApplication = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ started: boolean }> => {
+    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { error } = await db
+      .from("profiles")
+      .update({ is_provider: true, provider_since: new Date().toISOString() })
+      .eq("id", context.userId)
+      .eq("is_provider", false);
+    if (error) throw new Error("We could not start your Pro application. Please try again.");
+    return { started: true };
   });

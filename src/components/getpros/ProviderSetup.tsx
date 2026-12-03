@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Link } from "@tanstack/react-router";
+import { Link, Navigate } from "@tanstack/react-router";
 import { CheckCircle2, ChevronDown, Loader2, Save, Send, ShieldCheck } from "lucide-react";
 import {
   getMyProviderSetup,
   saveMyProviderSetup,
   submitMyProviderSetup,
+  startMyProApplication,
 } from "@/lib/provider-setup.functions";
 import { ensureProviderOnboardingEmail } from "@/lib/provider-profile.functions";
 import {
@@ -34,7 +35,10 @@ const emptyDraft: SetupDraft = {
 };
 
 export function ProviderSetup() {
-  const { user } = useAuth();
+  const { user, refreshProfile } = useAuth();
+  const apply = useServerFn(startMyProApplication);
+  const [applying, setApplying] = useState(false);
+  const [applyError, setApplyError] = useState("");
   const qc = useQueryClient();
   const load = useServerFn(getMyProviderSetup);
   const save = useServerFn(saveMyProviderSetup);
@@ -54,7 +58,7 @@ export function ProviderSetup() {
   const initializedFor = useRef<string | null>(null);
   useEffect(() => {
     const data = state.data;
-    if (!data || initializedFor.current === data.userId) return;
+    if (!data || data.needsApplication || initializedFor.current === data.userId) return;
     initializedFor.current = data.userId;
     const s = data.setup;
     const p = data.provider;
@@ -127,25 +131,67 @@ export function ProviderSetup() {
     );
   if (state.error)
     return (
-      <p role="alert" className="py-8 text-destructive">
-        {state.error.message}
-      </p>
+      <section role="alert" className="mx-auto max-w-xl py-12">
+        <h1 className="text-2xl font-black">We couldn't open your Pro setup</h1>
+        <p className="mt-3 text-muted-foreground">{state.error.message}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button className="min-h-11" onClick={() => void state.refetch()}>Try again</Button>
+          <Button asChild variant="outline" className="min-h-11"><Link to="/">Back to home</Link></Button>
+        </div>
+      </section>
     );
+  if (state.data?.needsApplication)
+    return (
+      <section className="mx-auto max-w-xl py-12">
+        <ShieldCheck className="h-10 w-10 text-primary" />
+        <h1 className="mt-5 text-3xl font-black">Become a Pro with this account</h1>
+        <p className="mt-4 text-muted-foreground">
+          You're signed in{state.data.email ? ` as ${state.data.email}` : ""} with a customer account. You can
+          apply to join GetPros as a Pro without creating a new account. Your bookings and customer
+          features stay exactly as they are.
+        </p>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Your Pro profile stays private and unbookable until the GetPros team reviews and approves it.
+        </p>
+        {applyError && <p role="alert" className="mt-4 text-sm text-destructive">{applyError}</p>}
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button
+            className="min-h-11"
+            disabled={applying}
+            onClick={async () => {
+              setApplying(true);
+              setApplyError("");
+              try {
+                await apply();
+                await refreshProfile();
+                await qc.invalidateQueries({ queryKey: ["provider-setup", user?.id] });
+              } catch (err) {
+                setApplyError(err instanceof Error ? err.message : "We could not start your application.");
+              } finally {
+                setApplying(false);
+              }
+            }}
+          >
+            {applying && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Start my Pro application
+          </Button>
+          <Button asChild variant="outline" className="min-h-11"><Link to="/dashboard">Back to my account</Link></Button>
+        </div>
+      </section>
+    );
+  if (state.data?.provider?.verification_status === "verified")
+    return <Navigate to="/provider-dashboard" replace />;
   const pending =
     state.data?.setup?.state === "under_verification" ||
     state.data?.provider?.verification_status === "pending";
-  const approved = state.data?.provider?.verification_status === "verified";
-  if (pending || approved)
+  if (pending)
     return (
       <section className="mx-auto max-w-2xl py-12">
         <ShieldCheck className="h-10 w-10 text-primary" />
         <h1 className="mt-5 text-3xl font-black">
-          {approved ? "Your profile is approved" : "Your profile is under verification"}
+          Your profile is under verification
         </h1>
         <p className="mt-4 text-muted-foreground">
-          {approved
-            ? "Manage your business and set up payouts in your dashboard before taking paid bookings."
-            : "Your profile has been received. The GetPros team is reviewing your submission. Approval is a separate admin decision and does not confirm identity, licensing or insurance."}
+          {"Your profile has been received. The GetPros team is reviewing your submission. Approval is a separate admin decision and does not confirm identity, licensing or insurance."}
         </p>
         <Button asChild className="mt-6 min-h-11">
           <Link to="/provider-dashboard">Open dashboard</Link>

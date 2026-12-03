@@ -106,7 +106,7 @@ function ProviderDashboard() {
               <p className="mt-1 text-[13.5px] text-white/75">Manage incoming job requests and your business profile.</p>
             </div>
           </section>
-          {profile?.role === "provider" && <ResumeSetupCta userId={user?.id} />}
+          {(profile?.role === "provider" || profile?.is_provider) && <ResumeSetupCta userId={user?.id} />}
           {profile && profile.role !== "provider" && (
             <div className="mb-4 flex items-start gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-700 dark:text-amber-400">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />

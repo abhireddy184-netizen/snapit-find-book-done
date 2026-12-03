@@ -8,6 +8,8 @@ export type Profile = {
   id: string;
   full_name: string;
   role: AppRole;
+  /** True once the account has a Pro application (customers keep their customer features). */
+  is_provider: boolean;
 };
 
 type AuthState = {
@@ -29,7 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function loadProfile(userId: string) {
     const { data } = await supabase
       .from("profiles")
-      .select("id, full_name, role")
+      .select("id, full_name, role, is_provider")
       .eq("id", userId)
       .maybeSingle();
     setProfile((data as Profile | null) ?? null);

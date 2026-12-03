@@ -48,6 +48,12 @@ function CallbackPage() {
         const r = q === "customer" || q === "provider" ? q : pending === "customer" || pending === "provider" ? pending : null;
         const intent = { role: r, redirect: stored?.redirect ?? null, at: Date.now() } as const;
         const { role, conflict } = await reconcileProfile(userId, intent);
+        if (conflict && r === "provider") {
+          // Existing customer chose Join as a Pro: offer the application, keep the account.
+          clearIntent();
+          window.location.replace("/provider-setup");
+          return;
+        }
         if (conflict) {
           clearIntent();
           window.location.replace(`/register?${r === "provider" ? "role=provider&" : ""}conflict=${role}`);

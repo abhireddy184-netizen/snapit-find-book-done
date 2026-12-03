@@ -89,7 +89,7 @@ export function Dashboard({ initialTab = "jobs" }: { initialTab?: string }) {
               {user?.email && <p className="truncate text-[13.5px] text-white/75">{user.email}</p>}
             </div>
             <div className="flex w-full gap-2 sm:w-auto">
-              {profile?.role === "provider" && (
+              {(profile?.role === "provider" || profile?.is_provider) && (
                 <Link to="/provider-dashboard" className="gp-btn flex-1 border-white/35 bg-white/15 text-white backdrop-blur-md hover:bg-white/25 sm:flex-none">Pro dashboard</Link>
               )}
               <Link to="/services" className="gp-btn gp-btn-cta flex-1 sm:flex-none">Book a service</Link>
