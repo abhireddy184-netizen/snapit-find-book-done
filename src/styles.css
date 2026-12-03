@@ -734,11 +734,11 @@
 /* Pro recruitment CTA palette (same in light/dark; white text >= 4.5:1). */
 :root {
   --pro-cta-ink: oklch(1 0 0);
-  --pro-purple: oklch(0.43 0.2 295);
-  --pro-magenta: oklch(0.5 0.22 340);
-  --pro-blue: oklch(0.45 0.17 262);
-  --gradient-pro-sparkle: linear-gradient(135deg, var(--pro-purple) 0%, var(--pro-magenta) 100%);
-  --gradient-pro-float: linear-gradient(120deg, var(--pro-purple) 0%, var(--pro-blue) 100%);
+  --pro-purple: #2453c9;
+  --pro-magenta: #0a7fc0;
+  --pro-blue: #00a8ad;
+  --gradient-pro-sparkle: linear-gradient(120deg, #2453c9 0%, #0a7fc0 50%, #00a8ad 100%);
+  --gradient-pro-float: linear-gradient(120deg, #1b387b 0%, #006199 55%, #00959b 100%);
 }
 @keyframes gp-sparkle-twinkle {
   0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
@@ -834,11 +834,11 @@
 /* Vivid multicolor prism CTA (header Sign up + hero Join as a Pro).
    Arrival: pop, one light sweep, sparkle twinkles; then static. */
 :root {
-  --prism-purple: oklch(0.5 0.26 300);
-  --prism-magenta: oklch(0.55 0.25 345);
-  --prism-royal: oklch(0.45 0.2 264);
-  --prism-teal: oklch(0.55 0.13 195);
-  --gradient-prism: linear-gradient(115deg, var(--prism-purple) 0%, var(--prism-magenta) 30%, var(--prism-royal) 66%, var(--prism-teal) 100%);
+  --prism-purple: #2453c9;
+  --prism-magenta: #0a7fc0;
+  --prism-royal: #1b387b;
+  --prism-teal: #00a8ad;
+  --gradient-prism: linear-gradient(115deg, #1b387b 0%, #2453c9 35%, #0a7fc0 65%, #00a8ad 100%);
 }
 @keyframes gp-prism-drift {
   0%, 100% { background-position: 0% 50%; }

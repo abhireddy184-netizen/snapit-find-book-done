@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Home, Search, CalendarDays, User, Camera, ShieldAlert, LogOut, LayoutDashboard, Menu, Wrench, Sparkles } from "lucide-react";
 import { Logo } from "./Logo";
+import { GpaMark } from "./GpaMark";
 import { Footer } from "./SiteFooter";
 import { SupportChat } from "./SupportChat";
 import { FloatingProCta } from "./FloatingProCta";
@@ -31,7 +32,7 @@ export function AppShell({ children, hideBottomNav = false }: { children: ReactN
         id="main"
         className={cn(
           "gpb-shell pt-4 md:pt-6",
-          hideBottomNav ? "pb-10 md:pb-16" : "pb-[calc(11rem+env(safe-area-inset-bottom))] md:pb-16"
+          hideBottomNav ? "pb-10 md:pb-16" : "pb-[calc(8rem+env(safe-area-inset-bottom))] md:pb-16"
         )}
       >
         {children}
@@ -283,86 +284,57 @@ function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const keyboardOpen = useKeyboardOpen();
   const { user } = useAuth();
-  const items: Array<{
-    key: string;
-    to: "/" | "/search" | "/snap" | "/dashboard" | "/login" | "/services";
-    label: string;
-    icon: typeof Home;
-    highlight?: boolean;
-  }> = [
+  const left: Array<{ key: string; to: "/" | "/services"; label: string; icon: typeof Home }> = [
     { key: "home", to: "/", label: "Home", icon: Home },
-    { key: "search", to: "/search", label: "Search", icon: Search },
-    { key: "snap", to: "/snap", label: "Show GP", icon: Camera, highlight: true },
-    { key: "bookings", to: "/dashboard", label: "Bookings", icon: CalendarDays },
-    // The header already has a visible Log in / Sign up link — the bottom bar
-    // instead surfaces Services so it doesn't duplicate that entry point.
-    user
-      ? { key: "profile", to: "/dashboard", label: "Profile", icon: User }
-      : { key: "services", to: "/services", label: "Services", icon: Wrench },
+    { key: "services", to: "/services", label: "Services", icon: Wrench },
   ];
+  const right: Array<{ key: string; to: "/dashboard" | "/login"; label: string; icon: typeof Home }> = [
+    { key: "bookings", to: "/dashboard", label: "Bookings", icon: CalendarDays },
+    user ? { key: "profile", to: "/dashboard", label: "Profile", icon: User } : { key: "login", to: "/login", label: "Log in", icon: User },
+  ];
+  const Tab = ({ it }: { it: { key: string; to: string; label: string; icon: typeof Home } }) => {
+    const active = it.key === "home" ? pathname === "/" : pathname.startsWith(it.to) && it.key !== "profile";
+    const Icon = it.icon;
+    return (
+      <Link
+        to={it.to as "/"}
+        {...(it.to === "/login" ? { search: { redirect: undefined } } : {})}
+        aria-current={active ? "page" : undefined}
+        className={cn("flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold", active ? "text-primary" : "text-muted-foreground")}
+      >
+        <Icon className="h-[21px] w-[21px]" />
+        {it.label}
+      </Link>
+    );
+  };
   return (
     <nav
       aria-label="Mobile"
       aria-hidden={keyboardOpen}
       className={cn(
-        "fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md px-4 transition-all duration-200 md:hidden",
-        keyboardOpen && "pointer-events-none translate-y-[140%] opacity-0"
+        "fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card/95 px-1 pt-1.5 backdrop-blur-md transition-all duration-200 md:hidden",
+        keyboardOpen && "pointer-events-none translate-y-full opacity-0"
       )}
+      style={{ paddingBottom: "calc(6px + env(safe-area-inset-bottom))", boxShadow: "0 -10px 28px -18px rgba(25,35,53,.3)" }}
     >
-      <div className="glass-strong mx-auto flex items-stretch justify-around rounded-full px-2 py-2 shadow-[0_20px_60px_-20px_color-mix(in oklab, var(--plum) 22%, transparent)]">
-        {items.map((it) => {
-          const active = it.key === "home" ? pathname === "/" : pathname.startsWith(it.to);
-          const Icon = it.icon;
-          const search =
-            it.to === "/search"
-              ? { q: "", loc: "" }
-              : it.to === "/login"
-                ? { redirect: undefined }
-                : undefined;
-          if (it.highlight) {
-            return (
-              <Link
-                key={it.key}
-                to={it.to}
-                onClick={(e) => {
-                  // Already on the Show GP screen with a photo/result open:
-                  // clear that state and reopen the camera in place instead
-                  // of a no-op navigation to the current route.
-                  if (pathname === "/snap") {
-                    e.preventDefault();
-                    window.dispatchEvent(new Event("getpros:recapture"));
-                  }
-                }}
-                className="-mt-7 flex flex-col items-center gap-1.5"
-                aria-label="Show GP — camera diagnosis"
-              >
-                <span
-                  className="grid h-14 w-14 place-items-center rounded-full text-white shadow-elevated ring-[3px] ring-card transition-transform hover:scale-[1.02]"
-                  style={{ background: "var(--gradient-primary)", boxShadow: "0 16px 40px -12px color-mix(in oklab, var(--primary) 60%, transparent)" }}
-                >
-                  <Icon className="h-6 w-6" />
-                </span>
-                <span className="text-[10px] font-bold text-foreground">{it.label}</span>
-              </Link>
-            );
-          }
-          return (
-            <Link
-              key={it.key}
-              to={it.to}
-              {...(search ? { search } : {})}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-full px-2 py-1.5 text-xs font-medium transition-colors",
-                active ? "text-primary" : "text-muted-foreground"
-              )}
-            >
-              <Icon className="h-5 w-5" />
-              <span className="truncate">{it.label}</span>
-            </Link>
-          );
-        })}
-      </div>
+      {left.map((it) => <Tab key={it.key} it={it} />)}
+      <Link
+        to="/snap"
+        onClick={(e) => {
+          if (pathname === "/snap") { e.preventDefault(); window.dispatchEvent(new Event("getpros:recapture")); }
+        }}
+        aria-label="Show GP — camera diagnosis"
+        className="flex flex-col items-center justify-end gap-0.5 text-[11.5px] font-bold text-primary"
+      >
+        <span
+          className="-mt-6 grid h-[54px] w-[54px] place-items-center rounded-full transition-transform active:scale-90"
+          style={{ background: "linear-gradient(135deg, #1b387b 0%, #006199 55%, #00959b 100%)", boxShadow: "0 0 0 3px var(--card), 0 6px 16px -6px rgba(18,44,107,.6)" }}
+        >
+          <GpaMark className="w-[34px]" accent="#6ff2ea" />
+        </span>
+        Show GP
+      </Link>
+      {right.map((it) => <Tab key={it.key} it={it} />)}
     </nav>
   );
 }
