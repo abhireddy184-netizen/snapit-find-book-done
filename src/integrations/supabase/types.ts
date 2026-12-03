@@ -22,6 +22,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -81,6 +82,7 @@ export type Database = {
           total_cents: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auto_capture_at?: string | null
           buffer_minutes?: number
@@ -196,6 +198,7 @@ export type Database = {
           stripe_customer_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           stripe_account_id: string
@@ -216,6 +219,7 @@ export type Database = {
           stripe_customer_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           stripe_customer_id: string
@@ -243,6 +247,7 @@ export type Database = {
           state: string | null
           zip: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           created_at?: string
@@ -281,11 +286,12 @@ export type Database = {
           id: string
           job_id: string
           kind: Database["public"]["Enums"]["job_document_kind"]
-          metadata: Json
+          metadata: NonNullable<Json>
           storage_path: string | null
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           customer_id: string
@@ -293,7 +299,7 @@ export type Database = {
           id?: string
           job_id: string
           kind?: Database["public"]["Enums"]["job_document_kind"]
-          metadata?: Json
+          metadata?: NonNullable<Json>
           storage_path?: string | null
           title?: string
           updated_at?: string
@@ -305,7 +311,7 @@ export type Database = {
           id?: string
           job_id?: string
           kind?: Database["public"]["Enums"]["job_document_kind"]
-          metadata?: Json
+          metadata?: NonNullable<Json>
           storage_path?: string | null
           title?: string
           updated_at?: string
@@ -327,18 +333,19 @@ export type Database = {
           key: string
           kind: string
           last_error: string | null
-          payload: Json
+          payload: NonNullable<Json>
           reply_to: string | null
           sent_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
           key: string
           kind: string
           last_error?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           reply_to?: string | null
           sent_at?: string | null
           status?: string
@@ -349,7 +356,7 @@ export type Database = {
           key?: string
           kind?: string
           last_error?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           reply_to?: string | null
           sent_at?: string | null
           status?: string
@@ -370,6 +377,7 @@ export type Database = {
           transfer_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           booking_id: string
@@ -418,6 +426,7 @@ export type Database = {
           outcome: string
           summary: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -476,6 +485,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           business_name: string
           category_slug: string
@@ -540,6 +550,7 @@ export type Database = {
           updated_by: string | null
           written_consent_capture: boolean
         }
+        ComputedFields: never
         Insert: {
           ai_disclosure_script?: boolean
           calling_hours_policy?: boolean
@@ -576,6 +587,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string
@@ -610,6 +622,7 @@ export type Database = {
           updated_at: string
           weekday: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_minute: number
@@ -642,6 +655,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -681,6 +695,7 @@ export type Database = {
           storage_path: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           created_at?: string
@@ -734,6 +749,7 @@ export type Database = {
           years_experience: number | null
           zip: string
         }
+        ComputedFields: never
         Insert: {
           business_name?: string | null
           category_label?: string
@@ -792,6 +808,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           claim_token?: string | null
@@ -826,6 +843,7 @@ export type Database = {
           stripe_account_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           charges_enabled?: boolean
           created_at?: string
@@ -867,6 +885,7 @@ export type Database = {
           user_id: string
           verification_status: Database["public"]["Enums"]["verification_status"]
         }
+        ComputedFields: never
         Insert: {
           accepting_bookings?: boolean
           availability?: string | null
@@ -926,6 +945,7 @@ export type Database = {
           updated_at: string
           warranty: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -979,6 +999,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category_label?: string
           category_slug: string
@@ -1016,6 +1037,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           business_type?: string
           category_slugs?: string[]
@@ -1056,6 +1078,7 @@ export type Database = {
           starts_at: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           ends_at: string
@@ -1088,6 +1111,7 @@ export type Database = {
           status: string
           stripe_refund_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           booking_id: string
@@ -1164,6 +1188,7 @@ export type Database = {
           verified_at: string | null
           warranty_notes: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_quote_id?: string | null
           after_image_path?: string | null
@@ -1244,6 +1269,7 @@ export type Database = {
           received_at: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           received_at?: string
@@ -1268,6 +1294,7 @@ export type Database = {
           unsubscribe_token: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           consent_at?: string
           created_at?: string
@@ -1297,6 +1324,7 @@ export type Database = {
           time_zone: string
           zip3: string
         }
+        ComputedFields: never
         Insert: {
           time_zone: string
           zip3: string
@@ -1314,6 +1342,7 @@ export type Database = {
           role: Database["public"]["Enums"]["staff_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1349,7 +1378,7 @@ export type Database = {
         }[]
       }
       admin_list_providers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           bio: string
           business_name: string
@@ -1376,6 +1405,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      can_read_booked_job_media: { Args: { _name: string }; Returns: boolean }
       can_remove_provider_document_file: {
         Args: { _name: string }
         Returns: boolean
@@ -1393,7 +1423,7 @@ export type Database = {
       }
       extract_service_zip: { Args: { _address: string }; Returns: string }
       get_my_provider_profile: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           accepting_bookings: boolean
           availability: string | null
@@ -1428,8 +1458,8 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
-      proconnect_sync_leads: { Args: never; Returns: Json }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      proconnect_sync_leads: { Args: Record<PropertyKey, never>; Returns: Json }
       provider_busy_intervals: {
         Args: { _from: string; _provider_id: string; _to: string }
         Returns: {
@@ -1447,7 +1477,10 @@ export type Database = {
         Returns: undefined
       }
       service_zone_for_zip: { Args: { _zip: string }; Returns: string }
-      submit_my_provider_setup: { Args: never; Returns: Json }
+      submit_my_provider_setup: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "customer" | "provider"

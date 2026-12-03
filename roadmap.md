@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Apply booking deletion removal, public provider column grants, provider job/customer quote guards and exact linked job-media reads; cap supported images at 10 MB; migration 0027 applied with temporary trigger regressions, no real rows or emails changed.
+- [ ] Freeze profile role/capability fields (blocked: permission needed to replace the new-Google-Pro signup's direct role update with a protected database call; freezing now would break that flow).
+- [x] Verify security hardening: 45 database regression checks + 24 existing setup tests passed (69 total); applied migration also exercised actual trigger/auth readers in temporary fixtures. Basic Lovable security scan reports no issues; deep code/dependency scans are stale/not rerun. Build OK. An extra existing scheduling suite has 12 passed/1 failed (buffer cutoff expects 19:00, code gives 18:30); left unchanged outside security scope. No publish, real account writes, payments or emails.
+
 - [x] Make initial Pro review document-free in client/backend, preserve drafts/phone/statuses and update EN/ES required lists. Verified disposable signed-in Pro: backend rejects missing phone, registered-business draft with trade flag resumes and submits with zero uploads, remains under verification on reload, repeated submit succeeds without duplication; 375/768/1280px no overflow. Focused tests: 36 passed, 6 rollback-only tests skipped due restricted database role; build OK. Backend change applied to shared database; page/email changes not published; test email ledger remained pending with zero attempts.
 
 - [x] Reproduce live photo-only failure; repair media deadlines and homepage handoff; verify real plumbing/cleaning uploads and text fallback in preview.
