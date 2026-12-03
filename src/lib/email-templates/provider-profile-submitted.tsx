@@ -1,7 +1,9 @@
 import React from 'react'
-import { Body, Container, Head, Heading, Html, Preview, Text } from '@react-email/components'
 import type { TemplateEntry } from './registry'
-import { EmailFooter, EmailHeader, SITE_URL, emailStyles } from './brand'
+import {
+  Content, CtaButton, Divider, EmailFooter, EmailHero, EmailShell, H2, HelpLine, HeroP, Kicker, P, SITE_URL,
+  ServicesShowcase, ShareBlock, Steps,
+} from './brand'
 
 interface Props {
   businessName?: string
@@ -9,31 +11,30 @@ interface Props {
 }
 
 const Email = ({ businessName, siteUrl = SITE_URL }: Props) => (
-  <Html lang="en" dir="ltr">
-    <Head />
-    <Preview>We've received your GetPros provider profile and it's pending review.</Preview>
-    <Body style={emailStyles.main}>
-      <Container style={emailStyles.container}>
-        <EmailHeader siteUrl={siteUrl} />
-        <Heading style={emailStyles.heading}>Your provider profile is pending review</Heading>
-        <Text style={emailStyles.paragraph}>Hi {businessName?.trim() || 'there'},</Text>
-        <Text style={emailStyles.paragraph}>
-          Thank you for submitting your provider profile on GetPros. We&apos;ve received your business
-          details and our team is reviewing them.
-        </Text>
-        <Text style={emailStyles.paragraph}>
-          Your profile is pending verification and approval. We&apos;ll contact you once the review is
-          complete. If we need anything else in the meantime, we&apos;ll reach out.
-        </Text>
-        <Text style={emailStyles.paragraph}>Thank you for joining GetPros.</Text>
-        <Text style={emailStyles.paragraph}>The GetPros Team</Text>
-        <EmailFooter
-          siteUrl={siteUrl}
-          reason="You're receiving this because you submitted a provider business profile on GetPros.ai."
-        />
-      </Container>
-    </Body>
-  </Html>
+  <EmailShell preview="We've received your GetPros provider profile and it's pending review.">
+    <EmailHero siteUrl={siteUrl} badge="PROFILE SUBMITTED" title="Your provider profile is pending review">
+      <HeroP>
+        Hi {businessName?.trim() || 'there'}, thank you for submitting your provider profile on GetPros. We&apos;ve
+        received your business details and our team is reviewing them.
+      </HeroP>
+    </EmailHero>
+    <Content>
+      <Kicker>What happens next</Kicker>
+      <H2>Pending verification and approval</H2>
+      <Steps items={[
+        { title: 'Profile submitted', body: 'We have your business details.' },
+        { title: 'GetPros review', body: "We'll contact you once the review is complete. If we need anything else in the meantime, we'll reach out." },
+        { title: 'Approval', body: "You'll hear from us as soon as a decision is made." },
+      ]} />
+      <CtaButton href={`${siteUrl}/provider-dashboard`}>View my dashboard</CtaButton>
+      <HelpLine />
+      <P>Thank you for joining GetPros.<br />The GetPros Team</P>
+    </Content>
+    <Divider />
+    <ServicesShowcase siteUrl={siteUrl} />
+    <ShareBlock audience="pro" />
+    <EmailFooter siteUrl={siteUrl} reason="You're receiving this because you submitted a provider business profile on GetPros.ai." />
+  </EmailShell>
 )
 
 export const template = {

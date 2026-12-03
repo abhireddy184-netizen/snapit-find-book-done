@@ -1,17 +1,7 @@
 import React from 'react'
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Section,
-  Text,
-} from '@react-email/components'
+import { Text } from '@react-email/components'
 import type { TemplateEntry } from './registry'
-import { EmailFooter, EmailHeader, SITE_URL, brand, emailStyles } from './brand'
+import { Content, CtaButton, EmailFooter, EmailHero, EmailShell, HeroP, InfoCard, P, SITE_URL, ShareBlock, Steps, brand } from './brand'
 
 interface Props {
   fullName?: string
@@ -28,50 +18,42 @@ const Email = ({
   state,
   siteUrl = SITE_URL,
 }: Props) => (
-  <Html lang="en" dir="ltr">
-    <Head />
-    <Preview>We&apos;ve received your GetPros provider interest registration.</Preview>
-    <Body style={emailStyles.main}>
-      <Container style={emailStyles.container}>
-        <EmailHeader siteUrl={siteUrl} />
-        <Heading style={emailStyles.heading}>Thanks, {fullName} — we&apos;ve got your details.</Heading>
-        <Text style={emailStyles.paragraph}>
-          You registered your interest in joining GetPros as a professional for{' '}
-          <strong>{categoryLabel}</strong>
-          {city ? ` around ${city}${state ? `, ${state}` : ''}` : ''}.
+  <EmailShell preview="We've received your GetPros provider interest registration.">
+    <EmailHero siteUrl={siteUrl} badge="INTEREST RECEIVED" title={`Thanks, ${fullName} — we've got your details.`}>
+      <HeroP>
+        You registered your interest in joining GetPros as a professional for{' '}
+        <strong style={{ color: '#ffffff' }}>{categoryLabel}</strong>
+        {city ? ` around ${city}${state ? `, ${state}` : ''}` : ''}.
+      </HeroP>
+    </EmailHero>
+    <Content>
+      <InfoCard accent="gold">
+        <Text style={noticeTitle}>This is not approval or verification yet</Text>
+        <Text style={noticeBody}>
+          Registering interest simply tells us where to open next. It does not create an
+          account, and it does not make you a verified GetPros pro. Verification happens after
+          a manual review of a completed business profile.
         </Text>
-
-        <Section style={notice}>
-          <Text style={noticeTitle}>This is not approval or verification yet</Text>
-          <Text style={noticeBody}>
-            Registering interest simply tells us where to open next. It does not create an
-            account, and it does not make you a verified GetPros pro. Verification happens after
-            a manual review of a completed business profile.
-          </Text>
-        </Section>
-
-        <Text style={emailStyles.paragraph}>
-          <strong>Your next step:</strong> create your free provider account with this same
-          email address. We&apos;ll carry the details you just gave us straight into your
-          business profile so you don&apos;t have to type them twice.
-        </Text>
-
-        <Button style={emailStyles.button} href={`${siteUrl}/register?role=provider`}>
-          Create your provider account
-        </Button>
-
-        <Text style={steps}>
-          1. Register interest ✓ &nbsp;→&nbsp; 2. Create your provider account &nbsp;→&nbsp;
-          3. Complete your business profile &nbsp;→&nbsp; 4. GetPros review
-        </Text>
-
-        <EmailFooter
-          siteUrl={siteUrl}
-          reason="You're receiving this because you registered provider interest on GetPros.ai."
-        />
-      </Container>
-    </Body>
-  </Html>
+      </InfoCard>
+      <P>
+        <strong>Your next step:</strong> create your free provider account with this same
+        email address. We&apos;ll carry the details you just gave us straight into your
+        business profile so you don&apos;t have to type them twice.
+      </P>
+      <CtaButton href={`${siteUrl}/register?role=provider`}>Create your provider account</CtaButton>
+      <Steps items={[
+        { title: 'Register interest ✓' },
+        { title: 'Create your provider account' },
+        { title: 'Complete your business profile' },
+        { title: 'GetPros review' },
+      ]} />
+    </Content>
+    <ShareBlock audience="pro" />
+    <EmailFooter
+      siteUrl={siteUrl}
+      reason="You're receiving this because you registered provider interest on GetPros.ai."
+    />
+  </EmailShell>
 )
 
 export const template = {
@@ -87,13 +69,5 @@ export const template = {
   },
 } satisfies TemplateEntry
 
-const notice = {
-  backgroundColor: brand.surface,
-  border: '1px solid #f6d6e7',
-  borderRadius: '14px',
-  padding: '14px 16px',
-  margin: '18px 0',
-}
-const noticeTitle = { fontSize: '13px', fontWeight: 700 as const, color: '#b0155f', margin: '0 0 6px' }
+const noticeTitle = { fontSize: '13px', fontWeight: 700 as const, color: '#8A6A2F', margin: '0 0 6px' }
 const noticeBody = { fontSize: '13px', lineHeight: '1.6', color: brand.body, margin: 0 }
-const steps = { fontSize: '12px', color: brand.muted, marginTop: '20px', lineHeight: '1.8' }

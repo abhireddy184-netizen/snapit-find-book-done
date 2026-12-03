@@ -1,7 +1,10 @@
 import React from 'react'
-import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text } from '@react-email/components'
+import { Link, Text } from '@react-email/components'
 import type { TemplateEntry } from './registry'
-import { EmailFooter, EmailHeader, EmailVideoSlot, SITE_URL, SUPPORT_EMAIL, brand, emailStyles } from './brand'
+import {
+  Content, CtaButton, Divider, EmailFooter, EmailHero, EmailShell, EmailVideoSlot, H2, HeroP, InfoCard, Kicker, P,
+  SITE_URL, SUPPORT_EMAIL, ServicesShowcase, ShareBlock, Steps, tokens,
+} from './brand'
 
 interface Props {
   businessName?: string
@@ -9,70 +12,58 @@ interface Props {
   variant?: 'request' | 'reminder'
 }
 
-const step = { ...emailStyles.paragraph, margin: '0 0 6px' }
-const box = {
-  backgroundColor: brand.surface,
-  border: `1px solid ${brand.line}`,
-  borderRadius: '14px',
-  padding: '16px 18px',
-  margin: '18px 0',
-}
-const note = {
-  borderLeft: `3px solid ${brand.primary}`,
-  padding: '4px 0 4px 14px',
-  margin: '18px 0',
-}
+const doc = { margin: '0 0 6px', fontSize: '14px', lineHeight: '1.6', color: tokens.inkBody }
 
 const Email = ({ businessName, siteUrl = SITE_URL, variant = 'request' }: Props) => {
   const link = `${siteUrl}/provider-dashboard?tab=documents`
+  const reminder = variant === 'reminder'
   return (
-    <Html lang="en" dir="ltr">
-      <Head />
-      <Preview>Please securely upload a few documents in your GetPros provider dashboard.</Preview>
-      <Body style={emailStyles.main}>
-        <Container style={emailStyles.container}>
-          <EmailHeader siteUrl={siteUrl} />
-          <Heading style={emailStyles.heading}>{variant === 'reminder' ? 'Reminder: documents for your provider profile review' : 'Documents for your provider profile review'}</Heading>
-          <Text style={emailStyles.paragraph}>Hi {businessName?.trim() || 'there'},</Text>
-          <Text style={emailStyles.paragraph}>
-            Thank you for submitting your GetPros provider profile. To continue our review, please
-            upload the documents below that apply to your business:
+    <EmailShell preview="Please securely upload a few documents in your GetPros provider dashboard.">
+      <EmailHero siteUrl={siteUrl} badge={reminder ? 'REMINDER · DOCUMENTS' : 'DOCUMENTS NEEDED'} badgeTone="gold"
+        title={reminder ? 'Reminder: documents for your provider profile review' : 'Documents for your provider profile review'}>
+        <HeroP>
+          Hi {businessName?.trim() || 'there'}, thank you for submitting your GetPros provider profile. To continue our
+          review, please upload the documents below that apply to your business.
+        </HeroP>
+      </EmailHero>
+      <Content>
+        <Kicker>What we need</Kicker>
+        <H2>Documents that apply to your business</H2>
+        <InfoCard>
+          <Text style={doc}>• Business registration</Text>
+          <Text style={doc}>• Liability insurance certificate</Text>
+          <Text style={{ ...doc, margin: 0 }}>• Any trade license that applies to the work you offer (for example, electrical work)</Text>
+        </InfoCard>
+        <Kicker>How to upload</Kicker>
+        <Steps items={[
+          { body: 'Sign in with your GetPros provider account.' },
+          { body: 'Open Dashboard → Documents.' },
+          { body: 'Select the document type.' },
+          { body: 'Upload a PDF, JPG, PNG or WebP file (up to 10 MB).' },
+        ]} />
+        <CtaButton href={link}>Securely Upload Documents</CtaButton>
+        <EmailVideoSlot />
+        <InfoCard accent="gold">
+          <Text style={{ ...doc, margin: 0 }}>
+            <strong style={{ color: tokens.ink }}>For your security:</strong> please do not reply to this email with documents, and do
+            not upload government photo IDs. Files you upload are private to you and the GetPros team and
+            never appear on your public profile.
           </Text>
-          <Section style={box}>
-            <Text style={step}>• Business registration</Text>
-            <Text style={step}>• Liability insurance certificate</Text>
-            <Text style={{ ...step, margin: 0 }}>
-              • Any trade license that applies to the work you offer (for example, electrical work)
-            </Text>
-          </Section>
-          <Text style={{ ...emailStyles.paragraph, fontWeight: 700, color: brand.ink, margin: '0 0 6px' }}>How to upload</Text>
-          <Text style={step}>1. Sign in with your GetPros provider account.</Text>
-          <Text style={step}>2. Open Dashboard → Documents.</Text>
-          <Text style={step}>3. Select the document type.</Text>
-          <Text style={{ ...step, margin: '0 0 14px' }}>4. Upload a PDF, JPG, PNG or WebP file (up to 10 MB).</Text>
-          <Button style={emailStyles.button} href={link}>
-            Securely Upload Documents
-          </Button>
-          <EmailVideoSlot />
-          <Section style={note}>
-            <Text style={{ ...emailStyles.paragraph, margin: 0 }}>
-              <strong>For your security:</strong> please do not reply to this email with documents, and do
-              not upload government photo IDs. Files you upload are private to you and the GetPros team and
-              never appear on your public profile.
-            </Text>
-          </Section>
-          <Text style={emailStyles.paragraph}>
-            Our team reviews every document and will contact you once the review is complete. Questions?
-            Reach us at {SUPPORT_EMAIL}.
-          </Text>
-          <Text style={emailStyles.paragraph}>Thank you,<br />The GetPros Team</Text>
-          <EmailFooter
-            siteUrl={siteUrl}
-            reason="You're receiving this because you submitted a provider profile on GetPros.ai and our team requested documents for its review."
-          />
-        </Container>
-      </Body>
-    </Html>
+        </InfoCard>
+        <P>
+          Our team reviews every document and will contact you once the review is complete. Questions?
+          Reach us at <Link href={`mailto:${SUPPORT_EMAIL}`} style={{ color: tokens.teal }}>{SUPPORT_EMAIL}</Link>.
+        </P>
+        <P>Thank you,<br />The GetPros Team</P>
+      </Content>
+      <Divider />
+      <ServicesShowcase siteUrl={siteUrl} title="Customers are waiting for pros like you" />
+      <ShareBlock audience="pro" />
+      <EmailFooter
+        siteUrl={siteUrl}
+        reason="You're receiving this because you submitted a provider profile on GetPros.ai and our team requested documents for its review."
+      />
+    </EmailShell>
   )
 }
 

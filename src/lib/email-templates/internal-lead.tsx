@@ -1,7 +1,7 @@
 import React from 'react'
-import { Body, Container, Head, Heading, Html, Preview, Section, Text } from '@react-email/components'
+import { Section, Text } from '@react-email/components'
 import type { TemplateEntry } from './registry'
-import { EmailHeader, brand, emailStyles } from './brand'
+import { Content, EmailFooter, EmailHero, EmailShell, HeroP, brand } from './brand'
 
 import { CONTACT_EMAIL } from '@/lib/brand'
 
@@ -64,26 +64,23 @@ const InternalLeadEmail = (props: Props) => {
     ['Submitted', props.submittedAt ? new Date(props.submittedAt).toUTCString() : null],
   ]
   return (
-    <Html lang="en" dir="ltr">
-      <Head />
-      <Preview>New GetPros lead: {props.email ?? 'unknown'}</Preview>
-      <Body style={emailStyles.main}>
-        <Container style={emailStyles.container}>
-          <EmailHeader />
-          <Heading style={emailStyles.heading}>New GetPros lead</Heading>
-          <Text style={emailStyles.paragraph}>Internal notification — reply to this email to contact the lead directly.</Text>
-          <Section style={{ border: `1px solid ${brand.line}`, borderRadius: '12px', padding: '8px 16px' }}>
-            {rows
-              .filter(([, v]) => v != null && String(v).trim() !== '')
-              .map(([k, v]) => (
-                <Text key={k} style={{ margin: '8px 0', fontSize: '14px', color: brand.body }}>
-                  <strong style={{ color: brand.ink }}>{k}:</strong> {String(v)}
-                </Text>
-              ))}
-          </Section>
-        </Container>
-      </Body>
-    </Html>
+    <EmailShell preview={`New GetPros lead: ${props.email ?? 'unknown'}`}>
+      <EmailHero badge="INTERNAL" title="New GetPros lead">
+        <HeroP>Internal notification — reply to this email to contact the lead directly.</HeroP>
+      </EmailHero>
+      <Content>
+        <Section style={{ border: `1px solid ${brand.line}`, borderRadius: '12px', padding: '8px 16px', margin: '0 0 24px' }}>
+          {rows
+            .filter(([, v]) => v != null && String(v).trim() !== '')
+            .map(([k, v]) => (
+              <Text key={k} style={{ margin: '8px 0', fontSize: '14px', color: brand.body }}>
+                <strong style={{ color: brand.ink }}>{k}:</strong> {String(v)}
+              </Text>
+            ))}
+        </Section>
+      </Content>
+      <EmailFooter reason="Internal GetPros operations notification." />
+    </EmailShell>
   )
 }
 

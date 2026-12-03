@@ -1,8 +1,8 @@
 import React from 'react'
-import { Body, Button, Container, Head, Heading, Html, Preview, Text } from '@react-email/components'
-import { EmailFooter, EmailHeader, SITE_URL, emailStyles } from './brand'
+import { Text } from '@react-email/components'
+import { Content, CtaButton, EmailFooter, EmailHero, EmailShell, SITE_URL, emailStyles } from './brand'
 
-/** Shared GetPros layout for every auth email: canonical wordmark header + footer. */
+/** Shared GetPros layout for every auth email: dark hero header, teal+gold CTA, dark footer. */
 export function AuthLayout({
   preview, title, children, cta, note,
 }: {
@@ -13,24 +13,15 @@ export function AuthLayout({
   note?: string
 }) {
   return (
-    <Html lang="en" dir="ltr">
-      <Head />
-      <Preview>{preview}</Preview>
-      <Body style={emailStyles.main}>
-        <Container style={emailStyles.container}>
-          <EmailHeader siteUrl={SITE_URL} />
-          <Heading style={emailStyles.heading}>{title}</Heading>
-          {children}
-          {cta ? (
-            <Button style={emailStyles.button} href={cta.href}>
-              {cta.label}
-            </Button>
-          ) : null}
-          {note ? <Text style={{ ...emailStyles.small, marginTop: '24px' }}>{note}</Text> : null}
-          <EmailFooter siteUrl={SITE_URL} />
-        </Container>
-      </Body>
-    </Html>
+    <EmailShell preview={preview}>
+      <EmailHero siteUrl={SITE_URL} title={title} />
+      <Content>
+        {children}
+        {cta ? <CtaButton href={cta.href}>{cta.label}</CtaButton> : null}
+        {note ? <Text style={{ ...emailStyles.small, margin: '18px 0 22px' }}>{note}</Text> : null}
+      </Content>
+      <EmailFooter siteUrl={SITE_URL} />
+    </EmailShell>
   )
 }
 

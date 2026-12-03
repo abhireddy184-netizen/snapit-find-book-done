@@ -1,17 +1,15 @@
 import React from 'react'
-import { Body, Button, Column, Container, Head, Heading, Html, Img, Preview, Row, Section, Text } from '@react-email/components'
+import { Link, Section, Text } from '@react-email/components'
 import type { TemplateEntry } from './registry'
-import { EmailFooter, EmailHeader, EmailVideoSlot, SITE_URL, SUPPORT_EMAIL, emailStyles } from './brand'
-import { BRAND_COLORS } from '@/lib/brand'
-import plumbingPhoto from '@/assets/email/getpros-email-plumbing.jpg.asset.json'
-import hvacPhoto from '@/assets/email/getpros-email-hvac.jpg.asset.json'
-import handymanPhoto from '@/assets/email/getpros-email-handyman.jpg.asset.json'
-import cleaningPhoto from '@/assets/email/getpros-email-cleaning.jpg.asset.json'
+import {
+  Content, CtaButton, Divider, EmailFooter, EmailHero, EmailShell, EmailVideoSlot, H2, HeroP, InfoCard, Kicker, P,
+  SITE_URL, SUPPORT_EMAIL, ServicesShowcase, ShareBlock, Steps, tokens,
+} from './brand'
 
 /**
  * Pro welcome (right after signup) and 24h/48h reminders — one bilingual
- * English + US Spanish email. Photos are licensed real photographs (Pexels
- * licence) hosted on the site's asset CDN, referenced by absolute HTTPS URLs.
+ * English + US Spanish email. Service photos come from the shared
+ * email showcase, referenced by absolute HTTPS URLs.
  */
 
 interface Props {
@@ -19,13 +17,6 @@ interface Props {
   siteUrl?: string
   variant?: 'welcome' | 'reminder'
 }
-
-const PHOTOS = [
-  { src: plumbingPhoto.url, en: 'Plumbing', es: 'Plomería' },
-  { src: hvacPhoto.url, en: 'Heating & cooling', es: 'Calefacción y aire' },
-  { src: handymanPhoto.url, en: 'Handyman', es: 'Reparaciones' },
-  { src: cleaningPhoto.url, en: 'Cleaning', es: 'Limpieza' },
-]
 
 const copy = {
   en: {
@@ -62,113 +53,67 @@ const copy = {
   },
 }
 
-function Steps({ lang }: { lang: 'en' | 'es' }) {
-  const t = copy[lang]
-  return (
-    <Section lang={lang} style={{ margin: '0 0 8px' }}>
-      <Text style={stepsTitle}>{t.stepsTitle}</Text>
-      {t.steps.map((step, i) => (
-        <Row key={i} style={{ marginBottom: '10px' }}>
-          <Column style={{ width: '34px', verticalAlign: 'top' }}>
-            <span style={stepNumber}>{i + 1}</span>
-          </Column>
-          <Column style={{ verticalAlign: 'top' }}>
-            <Text style={stepText}>{step}</Text>
-          </Column>
-        </Row>
-      ))}
-      <Text style={{ ...emailStyles.paragraph, margin: '4px 0 0', fontSize: '14px' }}>{t.draft}</Text>
-    </Section>
-  )
-}
-
 const Email = ({ name, siteUrl = SITE_URL, variant = 'welcome' }: Props) => {
   const reminder = variant === 'reminder'
   const setupUrl = `${siteUrl}/provider-setup`
-  const img = (path: string) => (/^https:\/\//.test(path) ? path : `${SITE_URL}${path}`)
+  const en = copy.en
+  const es = copy.es
   return (
-    <Html lang="en" dir="ltr">
-      <Head />
-      <Preview>
-        {reminder
-          ? 'Finish your GetPros Pro profile · Termina tu perfil Pro en GetPros'
-          : 'Your GetPros Pro account is ready · Tu cuenta Pro de GetPros está lista'}
-      </Preview>
-      <Body style={emailStyles.main}>
-        <Container style={emailStyles.container}>
-          <EmailHeader siteUrl={siteUrl} />
-
-          <Section style={hero}>
-            <Text style={pill}>{reminder ? 'REMINDER · RECORDATORIO' : 'PRO ACCOUNT · CUENTA PRO'}</Text>
-            <Heading as="h1" style={heroHeading}>
-              {reminder ? copy.en.reminderHeading(name) : copy.en.welcomeHeading(name)}
-            </Heading>
-            <Text lang="es" style={heroHeadingEs}>
-              {reminder ? copy.es.reminderHeading(name) : copy.es.welcomeHeading(name)}
-            </Text>
-          </Section>
-
-          <Section style={{ margin: '0 0 6px' }}>
-            {[0, 2].map((start) => (
-              <Row key={start}>
-                {PHOTOS.slice(start, start + 2).map((p) => (
-                  <Column key={p.en} style={{ width: '50%', padding: '6px', verticalAlign: 'top' }}>
-                    <Img
-                      src={img(p.src)}
-                      alt={`${p.en} professional at work / ${p.es}`}
-                      width="254"
-                      height="190"
-                      style={photo}
-                    />
-                    <Text style={caption}>
-                      {p.en} · <span lang="es">{p.es}</span>
-                    </Text>
-                  </Column>
-                ))}
-              </Row>
-            ))}
-          </Section>
-
-          <Section style={statusBox}>
-            <Text style={statusText}>{copy.en.status}</Text>
-            <Text lang="es" style={{ ...statusText, fontWeight: 600 }}>{copy.es.status}</Text>
-          </Section>
-
-          <Text style={{ ...emailStyles.paragraph, margin: '18px 0 14px' }}>
-            {reminder ? copy.en.reminderIntro : copy.en.welcomeIntro}
-          </Text>
-          <Steps lang="en" />
-
-          <Section style={{ textAlign: 'center', margin: '22px 0 24px' }}>
-            <Button style={cta} href={setupUrl}>
-              Complete Your Setup · Completa tu registro →
-            </Button>
-          </Section>
-
-          <Section lang="es" style={esBlock}>
-            <Text style={langLabel}>ESPAÑOL</Text>
-            <Text style={{ ...emailStyles.paragraph, margin: '0 0 14px' }}>
-              {reminder ? copy.es.reminderIntro : copy.es.welcomeIntro}
-            </Text>
-            <Steps lang="es" />
-          </Section>
-
-          <Section style={safetyBox}>
-            <Text style={safetyText}>{copy.en.safety}</Text>
-            <Text lang="es" style={{ ...safetyText, marginTop: '8px' }}>{copy.es.safety}</Text>
-          </Section>
-
-          <EmailVideoSlot />
-          <Text lang="es" style={{ ...emailStyles.small, marginTop: '24px' }}>
-            ¿Necesitas ayuda? Responde a este correo o escribe a {SUPPORT_EMAIL}.
-          </Text>
-          <EmailFooter
-            siteUrl={siteUrl}
-            reason="You're receiving this because you created a provider account on GetPros.ai. · Recibes este correo porque creaste una cuenta de profesional en GetPros.ai."
-          />
-        </Container>
-      </Body>
-    </Html>
+    <EmailShell
+      preview={reminder
+        ? 'Finish your GetPros Pro profile · Termina tu perfil Pro en GetPros'
+        : 'Your GetPros Pro account is ready · Tu cuenta Pro de GetPros está lista'}
+    >
+      <EmailHero
+        siteUrl={siteUrl}
+        badge={reminder ? 'ALMOST THERE · CASI LISTO' : 'PRO ACCOUNT · CUENTA PRO'}
+        badgeTone={reminder ? 'gold' : 'teal'}
+        title={reminder ? en.reminderHeading(name) : en.welcomeHeading(name)}
+      >
+        <Text lang="es" style={{ margin: '0 0 12px', fontSize: '17px', lineHeight: '1.4', fontWeight: 600, color: tokens.tealLight }}>
+          {reminder ? es.reminderHeading(name) : es.welcomeHeading(name)}
+        </Text>
+        <HeroP>{reminder ? en.reminderIntro : en.welcomeIntro}</HeroP>
+        <HeroP><span lang="es">{reminder ? es.reminderIntro : es.welcomeIntro}</span></HeroP>
+      </EmailHero>
+      <Content>
+        <InfoCard>
+          <Text style={statusText}>{en.status}</Text>
+          <Text lang="es" style={{ ...statusText, fontWeight: 600 }}>{es.status}</Text>
+        </InfoCard>
+        <Kicker>Your checklist</Kicker>
+        <H2>{en.stepsTitle}</H2>
+        <Steps items={en.steps.map((b) => ({ body: b }))} />
+        <P style={{ fontSize: '14px' }}>{en.draft}</P>
+        <CtaButton href={setupUrl}>Complete Your Setup · Completa tu registro →</CtaButton>
+        <Section lang="es" style={{ borderTop: `1px solid ${tokens.line}`, paddingTop: '20px', marginTop: '10px' }}>
+          <Kicker>Español</Kicker>
+          <H2>{es.stepsTitle}</H2>
+          <Steps items={es.steps.map((b) => ({ body: b }))} />
+          <P style={{ fontSize: '14px' }}>{es.draft}</P>
+        </Section>
+        <InfoCard accent="gold">
+          <Text style={safetyText}>{en.safety}</Text>
+          <Text lang="es" style={{ ...safetyText, marginTop: '8px' }}>{es.safety}</Text>
+        </InfoCard>
+        <EmailVideoSlot />
+        <Text lang="es" style={{ margin: '0 0 22px', fontSize: '12px', lineHeight: '1.7', color: tokens.inkMuted }}>
+          ¿Necesitas ayuda? Responde a este correo o escribe a{' '}
+          <Link href={`mailto:${SUPPORT_EMAIL}`} style={{ color: tokens.teal }}>{SUPPORT_EMAIL}</Link>.
+        </Text>
+      </Content>
+      <Divider />
+      <ServicesShowcase
+        siteUrl={siteUrl}
+        title="Customers are waiting for pros like you"
+        intro="GetPros is built around 226+ home & personal services. Finish setup and you'll be part of it. · Termina tu registro y forma parte de GetPros."
+      />
+      <ShareBlock audience="pro" />
+      <EmailFooter
+        siteUrl={siteUrl}
+        reason="You're receiving this because you created a provider account on GetPros.ai. · Recibes este correo porque creaste una cuenta de profesional en GetPros.ai."
+      />
+    </EmailShell>
   )
 }
 
@@ -182,80 +127,5 @@ export const template = {
   previewData: { name: 'Alex', siteUrl: SITE_URL },
 } satisfies TemplateEntry
 
-const hero = {
-  backgroundColor: BRAND_COLORS.navy,
-  backgroundImage: `linear-gradient(135deg, ${BRAND_COLORS.navy} 0%, #164a6e 60%, #0b7f8a 100%)`,
-  borderRadius: '16px',
-  padding: '24px 22px 22px',
-  margin: '20px 0 10px',
-} as const
-const pill = {
-  display: 'inline-block',
-  margin: '0 0 12px',
-  padding: '4px 10px',
-  borderRadius: '999px',
-  backgroundColor: BRAND_COLORS.teal,
-  color: '#ffffff',
-  fontSize: '11px',
-  fontWeight: 700,
-  letterSpacing: '0.08em',
-} as const
-const heroHeading = { margin: '0 0 6px', color: '#ffffff', fontSize: '24px', lineHeight: '1.25', fontWeight: 800 } as const
-const heroHeadingEs = { margin: 0, color: '#cdeff2', fontSize: '17px', lineHeight: '1.35', fontWeight: 600 } as const
-const photo = {
-  display: 'block',
-  width: '100%',
-  maxWidth: '254px',
-  height: 'auto',
-  borderRadius: '12px',
-  border: `1px solid ${BRAND_COLORS.line}`,
-} as const
-const caption = { margin: '6px 0 0', fontSize: '12px', lineHeight: '1.4', color: BRAND_COLORS.navy, fontWeight: 700 } as const
-const statusBox = {
-  backgroundColor: BRAND_COLORS.surface,
-  border: `1px solid #bfe6ea`,
-  borderLeft: `4px solid ${BRAND_COLORS.teal}`,
-  borderRadius: '10px',
-  padding: '10px 14px',
-  margin: '12px 0 0',
-} as const
-const statusText = { margin: 0, fontSize: '14px', lineHeight: '1.5', color: BRAND_COLORS.navy, fontWeight: 700 } as const
-const stepsTitle = { margin: '0 0 10px', fontSize: '16px', fontWeight: 800, color: BRAND_COLORS.navy } as const
-const stepNumber = {
-  display: 'inline-block',
-  width: '24px',
-  height: '24px',
-  lineHeight: '24px',
-  borderRadius: '999px',
-  backgroundColor: BRAND_COLORS.teal,
-  color: '#ffffff',
-  fontSize: '13px',
-  fontWeight: 700,
-  textAlign: 'center',
-} as const
-const stepText = { margin: 0, fontSize: '15px', lineHeight: '1.55', color: BRAND_COLORS.body } as const
-const cta = {
-  display: 'inline-block',
-  backgroundColor: BRAND_COLORS.navy,
-  backgroundImage: `linear-gradient(120deg, ${BRAND_COLORS.navy} 0%, #0b7f8a 100%)`,
-  color: '#ffffff',
-  textDecoration: 'none',
-  padding: '14px 24px',
-  borderRadius: '999px',
-  fontWeight: 700,
-  fontSize: '15px',
-} as const
-const esBlock = {
-  borderTop: `1px solid ${BRAND_COLORS.line}`,
-  paddingTop: '18px',
-  margin: '0 0 8px',
-} as const
-const langLabel = { margin: '0 0 8px', fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: BRAND_COLORS.teal } as const
-const safetyBox = {
-  backgroundColor: '#f8fafc',
-  border: `1px solid ${BRAND_COLORS.line}`,
-  borderRadius: '10px',
-  padding: '12px 14px',
-  margin: '18px 0 0',
-} as const
-const safetyText = { margin: 0, fontSize: '13px', lineHeight: '1.55', color: BRAND_COLORS.body } as const
+const statusText = { margin: 0, fontSize: '14px', lineHeight: '1.5', color: tokens.ink, fontWeight: 700 } as const
+const safetyText = { margin: 0, fontSize: '13px', lineHeight: '1.55', color: tokens.inkBody } as const

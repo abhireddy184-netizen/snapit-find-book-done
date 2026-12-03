@@ -1,7 +1,6 @@
 import React from 'react'
-import { Body, Button, Container, Head, Heading, Html, Preview, Text } from '@react-email/components'
 import type { TemplateEntry } from './registry'
-import { EmailFooter, EmailHeader, SITE_URL, emailStyles } from './brand'
+import { Content, CtaButton, EmailFooter, EmailHero, EmailShell, HelpLine, HeroP, SITE_URL, ShareBlock } from './brand'
 
 interface Props {
   service?: string
@@ -11,24 +10,20 @@ interface Props {
 }
 
 const Email = ({ service = 'your service', zip, category, siteUrl = SITE_URL }: Props) => (
-  <Html lang="en" dir="ltr">
-    <Head />
-    <Preview>{service} is now available{zip ? ` in ${zip}` : ''} on GetPros</Preview>
-    <Body style={emailStyles.main}>
-      <Container style={emailStyles.container}>
-        <EmailHeader siteUrl={siteUrl} />
-        <Heading style={emailStyles.heading}>Good news: it&apos;s here!</Heading>
-        <Text style={emailStyles.paragraph}>
-          You asked us to let you know when {service} was available{zip ? ` in ZIP ${zip}` : ''}. An approved GetPros pro
-          can now take bookings in your area.
-        </Text>
-        <Button style={emailStyles.button} href={category ? `${siteUrl}/services/${category}` : `${siteUrl}/services`}>
-          Book now
-        </Button>
-        <EmailFooter siteUrl={siteUrl} reason="You're receiving this because you asked GetPros to tell you when this service was available." />
-      </Container>
-    </Body>
-  </Html>
+  <EmailShell preview={`${service} is now available${zip ? ` in ${zip}` : ''} on GetPros`}>
+    <EmailHero siteUrl={siteUrl} badge="NOW AVAILABLE" title="Good news: it's here!">
+      <HeroP>
+        You asked us to let you know when {service} was available{zip ? ` in ZIP ${zip}` : ''}. An approved GetPros pro
+        can now take bookings in your area.
+      </HeroP>
+    </EmailHero>
+    <Content>
+      <CtaButton href={category ? `${siteUrl}/services/${category}` : `${siteUrl}/services`}>Book now</CtaButton>
+      <HelpLine />
+    </Content>
+    <ShareBlock audience="customer" />
+    <EmailFooter siteUrl={siteUrl} reason="You're receiving this because you asked GetPros to tell you when this service was available." />
+  </EmailShell>
 )
 
 export const template = {
