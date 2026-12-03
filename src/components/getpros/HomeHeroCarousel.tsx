@@ -15,7 +15,7 @@ import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 import teamSlide1Asset from "@/assets/founding-pros-team-slide1.jpg.asset.json";
 
 type Cta = { label: string; to: string; params?: Record<string, string>; search?: Record<string, unknown>; kind: "cta" | "glass" | "accent"; icon?: "cam" | "arrow" };
-type Slide = { img: string; alt: string; eyebrow: string; title: string; accent: string; body: string; focus: string; ctas: Cta[]; offer?: boolean };
+type Slide = { img: string; alt: string; eyebrow: string; title: string; accent: string; body: string; focus: string; mobileFocusCls?: string; ctas: Cta[]; offer?: boolean };
 
 const PRO_CTA: Cta = { label: "Join as a Pro", to: "/register", search: { redirect: undefined, role: "provider" }, kind: "cta", icon: "arrow" };
 const SLIDES: Slide[] = [
@@ -31,7 +31,7 @@ const SLIDES: Slide[] = [
   { img: electricalAsset.url, alt: "An electrician installing a light fixture", focus: "60% 40%", eyebrow: "Electrical & HVAC · Early access", title: "Power and comfort,", accent: "built with skilled Pros",
     body: "Explore outlets, lighting, panels, AC repair and tune-ups while we welcome qualified technicians.",
     ctas: [PRO_CTA, { label: "Explore services", to: "/services", kind: "glass" }] },
-  { img: beautyAsset.url, alt: "A stylist blow-drying a client's hair at home", focus: "40% 35%", eyebrow: "Beauty at home · Early access", title: "Salon services,", accent: "coming area by area",
+  { img: beautyAsset.url, alt: "A stylist blow-drying a client's hair at home", focus: "40% 35%", mobileFocusCls: "[object-position:30%_35%] md:[object-position:var(--hero-focus)]", eyebrow: "Beauty at home · Early access", title: "Salon services,", accent: "coming area by area",
     body: "Browse haircuts, color, nails, makeup and massage services. Join the Pro network or explore the GP demo.",
     ctas: [PRO_CTA, { label: "Explore beauty", to: "/services/$category", params: { category: "beauty-at-home" }, kind: "glass" }] },
   { img: autoAsset.url, alt: "A detailer polishing a car in a driveway", focus: "55% 45%", eyebrow: "Auto & mobile · Early access", title: "Car care that", accent: "starts with local Pros",
@@ -129,6 +129,11 @@ export function HomeHeroCarousel() {
         <div className="relative h-[540px] sm:h-[500px] lg:h-[540px]" style={{ background: "#061436" }}>
           {SLIDES.map((s, k) => {
             const isFirst = k === 0;
+            const imgCls = isFirst
+              ? "absolute inset-0 h-full w-full object-cover [object-position:45%_6%] md:[object-position:var(--hero-focus)]"
+              : s.mobileFocusCls
+                ? `absolute inset-0 h-full w-full object-cover ${s.mobileFocusCls}`
+                : "absolute inset-0 h-full w-full object-cover [object-position:var(--hero-focus)]";
             return (
               <div
                 key={s.title}
@@ -143,9 +148,7 @@ export function HomeHeroCarousel() {
                   alt={s.alt}
                   loading={k === 0 ? "eager" : "lazy"}
                   decoding="async"
-                  className={isFirst
-                    ? "absolute inset-0 h-full w-full object-cover [object-position:45%_6%] md:[object-position:var(--hero-focus)]"
-                    : "absolute inset-0 h-full w-full object-cover [object-position:var(--hero-focus)]"}
+                  className={imgCls}
                   style={{ "--hero-focus": s.focus } as CSSProperties}
                 />
                 <div
