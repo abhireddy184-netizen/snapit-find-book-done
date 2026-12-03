@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Dashboard } from "./dashboard";
+import { CustomerProfile } from "@/components/getpros/CustomerProfile";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
@@ -9,5 +9,12 @@ export const Route = createFileRoute("/_authenticated/profile")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: () => <Dashboard initialTab="profile" />,
+  validateSearch: (search: Record<string, unknown>): { edit?: 1 } =>
+    search["edit"] === 1 || search["edit"] === "1" ? { edit: 1 } : {},
+  component: ProfileRoute,
 });
+
+function ProfileRoute() {
+  const { edit } = Route.useSearch();
+  return <CustomerProfile edit={edit === 1} />;
+}
