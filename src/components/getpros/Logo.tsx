@@ -27,7 +27,7 @@ export function Wordmark({
       style={{ fontSize: size }}
     >
       <span className={onColor ? "text-white" : "text-brand-navy"}>Get</span>
-      <span className={onColor ? "text-white/85" : "text-brand-teal"}>Pros</span>
+      <span className={onColor ? "text-[#2cd8d3]" : "text-brand-teal"}>Pros</span>
       {!short && (
         <span className={onColor ? "text-white/70" : "text-brand-slate"} style={{ fontWeight: 700 }}>
           .ai

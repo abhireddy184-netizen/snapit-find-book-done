@@ -1,152 +1,82 @@
-import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { subscribeToUpdates } from "@/lib/subscribe.functions";
 import { Logo } from "./Logo";
 
+type FLink = { label: string; to: string; params?: Record<string, string>; search?: Record<string, unknown>; href?: string };
+
+const COLS: Array<{ title: string; links: FLink[] }> = [
+  {
+    title: "Services",
+    links: [
+      { label: "Cleaning", to: "/services/$category", params: { category: "cleaning" } },
+      { label: "Plumbing", to: "/services/$category", params: { category: "plumbing" } },
+      { label: "Electrical", to: "/services/$category", params: { category: "electrical" } },
+      { label: "HVAC & AC", to: "/services/$category", params: { category: "hvac" } },
+      { label: "All services", to: "/services" },
+    ],
+  },
+  {
+    title: "Customers",
+    links: [
+      { label: "Show GP", to: "/snap" },
+      { label: "Categories", to: "/categories" },
+      { label: "How it works", to: "/how-it-works" },
+      { label: "FAQ", to: "/faq" },
+    ],
+  },
+  {
+    title: "Pros",
+    links: [
+      { label: "Become a Professional", to: "/register", search: { redirect: undefined, role: "provider" } },
+      { label: "Why GetPros", to: "/provider-interest" },
+      { label: "Partner sign in", to: "/login", search: { redirect: "/provider-dashboard" } },
+    ],
+  },
+];
+
+/** Footer matched to the GetPros web app: midnight navy, wordmark + three link columns, legal strip. */
 export function Footer() {
-  const [email, setEmail] = useState("");
-  const subscribe = useServerFn(subscribeToUpdates);
-  const [state, setState] = useState<"idle" | "submitting" | "success" | "already" | "error">("idle");
-  const [message, setMessage] = useState("");
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (state === "submitting") return;
-    const value = email.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
-      setState("error");
-      setMessage("Please enter a valid email address.");
-      return;
-    }
-    setState("submitting");
-    setMessage("");
-    try {
-      const res = await subscribe({ data: { email: value, source: "website_footer" } });
-      if (res.status === "already_subscribed") {
-        setState("already");
-        setMessage("You're already subscribed — thanks for being with GetPros.");
-      } else {
-        setState("success");
-        setMessage(
-          res.emailDelivery === "sent"
-            ? "You're subscribed. Check your inbox for a welcome note."
-            : "You're subscribed. We couldn't send the welcome email right now, but you're on the list.",
-        );
-        setEmail("");
-      }
-    } catch {
-      setState("error");
-      setMessage("We couldn't save your subscription. Please try again.");
-    }
-  };
-
   return (
-    <footer className="mt-12 border-t border-border/60 pt-10 pb-6 text-sm text-muted-foreground">
-      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
-        <div className="min-w-0">
-          <Link to="/" aria-label="GetPros.ai home" className="inline-flex">
-            <Logo showTagline />
-          </Link>
-          <p className="mt-3 max-w-xs text-xs leading-relaxed">
-            Type, say, or show what you need. We find the right local pro.
+    <footer className="mt-8 bg-[#061436] text-white md:mt-20">
+      <div className="gp-wrap grid grid-cols-3 gap-x-3 gap-y-5 py-7 sm:gap-x-6 md:grid-cols-[1.3fr_repeat(3,1fr)] md:gap-10 md:py-14">
+        <div className="col-span-3 flex items-center justify-between gap-3 md:col-span-1 md:flex-col md:items-start md:justify-start md:gap-4">
+          <Logo onColor />
+          <p className="hidden max-w-xs text-sm text-white/70 md:block">
+            Show us the problem. Our AI understands it and connects you with the right verified professional.
           </p>
+          <p className="text-xs text-white/50">English &amp; Español</p>
         </div>
-
-        <div>
-          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-foreground">Get started</div>
-          <ul className="space-y-2">
-            <li>
-              <a
-                href="/#early-access"
-                id="footer-early-access-link"
-                data-analytics-id="early_access_cta"
-                data-analytics-location="footer"
-                className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline sm:min-h-0"
-              >
-                Early Access
-              </a>
-            </li>
-            <li>
-              <Link
-                to="/register"
-                search={{ redirect: undefined, role: "provider" }}
-                id="footer-for-pros-link"
-                data-analytics-id="provider_signup_cta"
-                data-analytics-location="footer"
-                className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0"
-              >
-                For Pros
-              </Link>
-            </li>
-            <li><Link to="/snap" data-analytics-id="show_gpb_cta" data-analytics-location="footer" className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">Show GP</Link></li>
-            <li><Link to="/services" className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">All services</Link></li>
-          </ul>
-        </div>
-        <div>
-          <div className="mb-3 text-xs font-bold uppercase tracking-wider text-foreground">Company</div>
-          <ul className="space-y-2">
-            <li><a href="/#how-it-works" className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">How it works</a></li>
-            <li><Link to="/emergency" className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">Emergency services</Link></li>
-            <li><Link to="/trust-safety" className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">Trust &amp; safety</Link></li>
-          </ul>
-        </div>
-
-        <div className="min-w-0">
-          <div className="mb-2 text-xs font-bold uppercase tracking-wider text-foreground">Newsletter</div>
-          <p className="mb-3 text-xs leading-relaxed">
-            GetPros news and new services.{" "}
-            <a href="/#early-access" className="font-semibold text-primary hover:underline">Join early access</a> for launch alerts.
-          </p>
-
-          <form
-            onSubmit={submit}
-            noValidate
-            className="flex min-w-0 overflow-hidden rounded-full border border-border/60 bg-card p-1 shadow-sm"
-          >
-            <label htmlFor="gpb-newsletter-email" className="sr-only">Email address for GetPros updates</label>
-            <input
-              id="gpb-newsletter-email"
-              type="email"
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); if (state !== "idle") { setState("idle"); setMessage(""); } }}
-              autoComplete="email"
-              aria-invalid={state === "error"}
-              aria-describedby="gpb-newsletter-status"
-              placeholder="you@email.com"
-              className="min-w-0 flex-1 bg-transparent px-3 text-xs outline-none placeholder:text-muted-foreground"
-            />
-            <button
-              type="submit"
-              disabled={state === "submitting"}
-              className="shrink-0 rounded-full px-4 py-2 text-xs font-bold text-white disabled:opacity-70"
-              style={{ background: "var(--gradient-primary)" }}
-            >
-              {state === "submitting" ? "Subscribing…" : "Subscribe"}
-            </button>
-          </form>
-          <p
-            id="gpb-newsletter-status"
-            role="status"
-            aria-live="polite"
-            className={`mt-2 min-h-[1rem] text-xs font-semibold ${state === "error" ? "text-destructive" : "text-foreground"}`}
-          >
-            {message}
-          </p>
+        {COLS.map((c) => (
+          <nav key={c.title} aria-label={c.title} className="min-w-0">
+            <h3 className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-[#2cd8d3] md:mb-3 md:text-sm">{c.title}</h3>
+            <ul className="flex flex-col text-[13px] text-white/80 md:gap-2 md:text-sm">
+              {c.links.map((l) => (
+                <li key={l.label}>
+                  <Link
+                    to={l.to as "/"}
+                    {...(l.params ? { params: l.params as never } : {})}
+                    {...(l.search ? { search: l.search as never } : {})}
+                    className="block py-1 leading-snug hover:text-white md:py-0"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="border-t border-white/10">
+        <div className="gp-wrap flex flex-col gap-1 py-3.5 text-[11.5px] text-white/55 sm:flex-row sm:items-center sm:justify-between md:py-5 md:text-xs">
+          <span>
+            © {new Date().getFullYear()} GetPros.ai. All rights reserved. ·{" "}
+            <Link to="/privacy" className="hover:text-white">Privacy</Link> ·{" "}
+            <Link to="/terms" className="hover:text-white">Terms</Link>
+          </span>
+          <span>Danger to people or property? Call 911 first.</span>
         </div>
       </div>
-      <div className="mt-8">
-      </div>
-      <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-border/60 pt-6 text-xs md:flex-row md:items-center">
-        <span>© {new Date().getFullYear()} GetPros.ai. All rights reserved.</span>
-        <div className="flex flex-wrap gap-5">
-          <Link to="/legal" hash="privacy" className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">Privacy</Link>
-          <Link to="/legal" hash="terms" className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">Terms</Link>
-          <Link to="/legal" hash="cookies" className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">Cookies</Link>
-          <Link to="/legal" hash="accessibility" className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">Accessibility</Link>
-          <Link to="/categories" className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0">All categories</Link>
-        </div>
-      </div>
+      {/* room for the phone tab bar */}
+      <div className="h-[calc(72px+env(safe-area-inset-bottom))] md:hidden" aria-hidden="true" />
     </footer>
   );
 }

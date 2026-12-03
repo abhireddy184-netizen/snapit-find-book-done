@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Home, Search, CalendarDays, User, Camera, ShieldAlert, LogOut, LayoutDashboard, Menu, Wrench, Sparkles } from "lucide-react";
+import { Home, Search, CalendarDays, User, Camera, ShieldAlert, LogOut, LayoutDashboard, Menu, LayoutGrid, ArrowRight } from "lucide-react";
 import { Logo } from "./Logo";
 import { GpaMark } from "./GpaMark";
 import { Footer } from "./SiteFooter";
@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 export function AppShell({ children, hideBottomNav = false }: { children: ReactNode; hideBottomNav?: boolean }) {
   return (
-    <div className="min-h-screen bg-background text-foreground antialiased">
+    <div className="gp-page-wash min-h-screen text-foreground antialiased">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-background"
@@ -32,74 +32,105 @@ export function AppShell({ children, hideBottomNav = false }: { children: ReactN
         id="main"
         className={cn(
           "gpb-shell pt-4 md:pt-6",
-          hideBottomNav ? "pb-10 md:pb-16" : "pb-[calc(8rem+env(safe-area-inset-bottom))] md:pb-16"
+          hideBottomNav ? "pb-6" : "pb-6"
         )}
       >
         {children}
-        <Footer />
       </main>
+      <Footer />
 
       {!hideBottomNav && <BottomNav />}
-      {!hideBottomNav && <FloatingProCtaWithKeyboard />}
       <SupportChat />
 
     </div>
   );
 }
 
-function TopBar() {
-  const [scrolled, setScrolled] = useState(false);
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-  return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 border-b transition-all duration-300 backdrop-blur-xl supports-[backdrop-filter]:bg-background/55",
-        scrolled
-          ? "border-border/60 bg-background/80 shadow-[0_4px_24px_-12px_color-mix(in oklab, var(--plum) 16%, transparent)] dark:shadow-[0_4px_24px_-8px_rgba(0,0,0,0.55)]"
-          : "border-transparent bg-background/60"
-      )}
-    >
-      <div className="gpb-shell grid h-[60px] grid-cols-[minmax(0,1fr)_auto] items-center gap-3 md:h-16 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-6">
-        <div className="min-w-0">
-          <Logo />
-        </div>
-        <nav aria-label="Main" className="hidden items-center justify-center gap-1 text-sm font-medium text-muted-foreground lg:flex xl:gap-2 [&>a]:whitespace-nowrap">
-          {/* One emphasis per row: Sign up is the only filled CTA. Secondary
-              destinations (How it works, For Pros, Early Access) live in the
-              footer so the header stays calm. */}
-          <Link
-            to="/snap"
-            onClick={(e) => {
-              // Already on Show GP with a photo/result open: reset in place
-              // and reopen the camera instead of a no-op same-route navigation.
-              if (pathname === "/snap") {
-                e.preventDefault();
-                window.dispatchEvent(new Event("getpros:recapture"));
-              }
-            }}
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 hover:text-foreground hover:bg-muted transition-colors"
-          >
-            <Camera className="h-4 w-4" /> Show GP
-          </Link>
-          <Link to="/services" className="rounded-full px-3 py-1.5 hover:text-foreground hover:bg-muted transition-colors">Services</Link>
-          <Link to="/emergency" className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-semibold text-destructive hover:bg-destructive/10 transition-colors">
-            <ShieldAlert className="h-4 w-4" /> Emergency
-          </Link>
-        </nav>
+const NAV: Array<{ to: string; params?: Record<string, string>; label: string; match: (p: string) => boolean }> = [
+  { to: "/", label: "Home", match: (p) => p === "/" },
+  { to: "/services", label: "All Services", match: (p) => p === "/services" || p === "/services/" },
+  { to: "/services/$category", params: { category: "cleaning" }, label: "Cleaning", match: (p) => p.startsWith("/services/cleaning") },
+  { to: "/services/$category", params: { category: "plumbing" }, label: "Plumbing", match: (p) => p.startsWith("/services/plumbing") },
+  { to: "/services/$category", params: { category: "electrical" }, label: "Electrical", match: (p) => p.startsWith("/services/electrical") },
+  { to: "/services/$category", params: { category: "mounting-installation" }, label: "Installation", match: (p) => p.startsWith("/services/mounting-installation") },
+];
 
-        <div className="flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2">
-          <div className="hidden md:block"><ThemeToggle /></div>
-          <AuthNav />
+/** Header matched to the GetPros web app: glass bar, wordmark, centred nav (xl), search, Become a Pro, round menu button. */
+function TopBar() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { user } = useAuth();
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => setSearchOpen(false), [pathname]);
+  return (
+    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/75 shadow-[0_6px_24px_-18px_rgba(18,44,107,.35)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-background/80">
+      <div className="gp-wrap flex h-16 items-center gap-3 lg:h-[72px]">
+        <Logo />
+        <nav aria-label="Main" className="mx-auto hidden items-center gap-0.5 xl:flex">
+          {NAV.map((n) => (
+            <Link
+              key={n.label}
+              to={n.to as "/"}
+              {...(n.params ? { params: n.params as never } : {})}
+              className={cn(
+                "whitespace-nowrap rounded-full px-2.5 py-2 text-[14px] font-semibold transition-colors 2xl:px-3 2xl:text-[14.5px]",
+                n.match(pathname) ? "bg-muted text-primary" : "text-foreground hover:text-secondary-strong",
+              )}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-2 xl:ml-0">
+          <div className="relative hidden md:block">
+            <button
+              type="button"
+              aria-label="Search services"
+              aria-expanded={searchOpen}
+              onClick={() => setSearchOpen((v) => !v)}
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card hover:border-secondary"
+            >
+              <Search className="h-[18px] w-[18px]" />
+            </button>
+            {searchOpen && (
+              <div className="gp-panel gp-rise absolute right-0 top-[52px] w-[360px] p-3">
+                <HeaderSearch />
+              </div>
+            )}
+          </div>
+          <div className="hidden md:flex md:items-center md:gap-2"><AuthNav /></div>
+          <Link
+            to="/register"
+            search={{ redirect: undefined, role: "provider" }}
+            data-analytics-id="provider_signup_cta"
+            data-analytics-location="header"
+            className={cn("gp-btn gp-btn-brand gp-btn-sm sm:min-h-[44px] sm:px-5", user && "hidden lg:inline-flex")}
+          >
+            Become a Pro
+          </Link>
           <MobileMenu />
         </div>
       </div>
     </header>
+  );
+}
+
+function HeaderSearch({ onDone }: { onDone?: () => void }) {
+  const [q, setQ] = useState("");
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        window.location.assign(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/services");
+        onDone?.();
+      }}
+      className="flex min-h-[44px] w-full items-center gap-2 rounded-full border border-border bg-card pl-4 pr-1 focus-within:border-secondary"
+    >
+      <Search className="h-[17px] w-[17px] text-muted-foreground" />
+      <label htmlFor="hdr-q" className="sr-only">Search services</label>
+      <input id="hdr-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search services" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+      <button type="submit" className="gp-btn gp-btn-cta gp-btn-sm">Search</button>
+    </form>
   );
 }
 
@@ -143,111 +174,75 @@ function AuthNav() {
   }
 
   return (
-    <>
-      {/* Returning users need a visible way in on phones too — a plain text
-          link keeps the header inside 320px next to the gradient Sign up CTA. */}
-      <Link
-        to="/login"
-        search={{ redirect: undefined }}
-        className="hidden shrink-0 items-center rounded-full px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted md:inline-flex"
-      >
-        Log in
-      </Link>
-      <Link
-        to="/register"
-        search={{ redirect: undefined, role: "provider" }}
-        data-analytics-id="provider_signup_cta"
-        data-analytics-location="header"
-        className="gp-cta-prism inline-flex h-11 shrink-0 items-center gap-1 rounded-full px-4 text-sm font-extrabold tracking-tight"
-      >
-        <span className="relative">Sign up</span>
-        <span className="gp-sparkle-loop right-1.5 top-1 h-2.5 w-2.5" aria-hidden="true"><Sparkles className="block h-full w-full" /></span>
-        <span className="gp-sparkle-loop bottom-1 left-2 h-2 w-2" style={{ animationDelay: "-1.4s" }} aria-hidden="true"><Sparkles className="block h-full w-full" /></span>
-      </Link>
-    </>
+    <Link
+      to="/login"
+      search={{ redirect: undefined }}
+      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground hover:border-secondary"
+    >
+      <User className="h-4 w-4" /> Sign in
+    </Link>
   );
 }
 
 function MobileMenu() {
   const { user, profile, signOut } = useAuth();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const dashboardTo = profile?.role === "provider" ? "/provider-dashboard" : "/dashboard";
+  const row = "flex min-h-[48px] items-center justify-between rounded-[12px] px-3 font-semibold";
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <button
-          type="button"
-          aria-label="Open menu"
-          className="-mr-1.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
-        >
-          <Menu className="h-6 w-6" />
+        <button type="button" aria-label="Open menu" className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card xl:hidden">
+          <Menu className="h-5 w-5" />
         </button>
       </SheetTrigger>
-      <SheetContent side="right" className="flex flex-col md:hidden">
-        <SheetHeader>
-          <SheetTitle>Menu</SheetTitle>
+      <SheetContent side="right" className="flex w-[min(360px,88vw)] flex-col gap-4 overflow-y-auto p-4">
+        <SheetHeader className="flex-row items-center justify-between space-y-0 pr-10">
+          <SheetTitle asChild><div><Logo /></div></SheetTitle>
         </SheetHeader>
-        <nav aria-label="Mobile menu" className="mt-2 flex flex-col gap-0.5 text-[15px] font-semibold">
+        <HeaderSearch />
+        <nav aria-label="Mobile" className="flex flex-col">
+          {NAV.map((n) => (
+            <SheetClose asChild key={n.label}>
+              <Link to={n.to as "/"} {...(n.params ? { params: n.params as never } : {})} className={cn(row, n.match(pathname) && "bg-muted text-primary")}>
+                {n.label}<ArrowRight className="h-4 w-4 text-muted-foreground" />
+              </Link>
+            </SheetClose>
+          ))}
           <SheetClose asChild>
-            <Link to="/snap" className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-muted"><Camera className="h-4 w-4 text-primary" /> Show GP</Link>
+            <a href="/#how-it-works" className={row}>How It Works<ArrowRight className="h-4 w-4 text-muted-foreground" /></a>
           </SheetClose>
           <SheetClose asChild>
-            <Link to="/services" className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-muted"><Wrench className="h-4 w-4 text-primary" /> Services</Link>
-          </SheetClose>
-          <SheetClose asChild>
-            <Link to="/emergency" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-destructive hover:bg-destructive/10">
-              <ShieldAlert className="h-4 w-4" /> Emergency
-            </Link>
-          </SheetClose>
-          <SheetClose asChild>
-            <a href="/#how-it-works" className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-muted">How it works</a>
-          </SheetClose>
-          <SheetClose asChild>
-            <Link to="/provider-interest" className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-muted">For Pros</Link>
-          </SheetClose>
-          <SheetClose asChild>
-            <Link to="/trust-safety" className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-muted">Trust &amp; safety</Link>
+            <Link to="/emergency" className={cn(row, "text-destructive")}><span className="inline-flex items-center gap-2"><ShieldAlert className="h-4 w-4" /> Emergency</span><ArrowRight className="h-4 w-4" /></Link>
           </SheetClose>
         </nav>
-
-        <div className="mt-auto space-y-3 border-t border-border pb-[env(safe-area-inset-bottom)] pt-4">
+        <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4 pb-[env(safe-area-inset-bottom)]">
+          <SheetClose asChild>
+            <Link to="/snap" className="gp-btn gp-btn-brand"><Camera className="h-4 w-4" /> Show GP the Problem</Link>
+          </SheetClose>
+          {user ? (
+            <>
+              <SheetClose asChild>
+                <Link to={dashboardTo} className="gp-btn gp-btn-secondary"><LayoutDashboard className="h-4 w-4" /> My account</Link>
+              </SheetClose>
+              <button type="button" onClick={() => void signOut().then(() => { window.location.replace("/"); })} className="gp-btn text-muted-foreground hover:bg-muted">
+                <LogOut className="h-4 w-4" /> Sign out
+              </button>
+            </>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
+              <SheetClose asChild>
+                <Link to="/login" search={{ redirect: undefined }} className="gp-btn gp-btn-secondary">Sign in</Link>
+              </SheetClose>
+              <SheetClose asChild>
+                <Link to="/register" search={{ redirect: undefined, role: undefined }} className="gp-btn gp-btn-cta">Sign up</Link>
+              </SheetClose>
+            </div>
+          )}
           <div className="flex min-h-11 items-center justify-between rounded-xl bg-muted/60 px-3">
             <span className="text-sm font-semibold">Appearance</span>
             <ThemeToggle />
           </div>
-          {user ? (
-            <div className="grid gap-2">
-              <SheetClose asChild>
-                <Link to={dashboardTo} className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold hover:bg-muted">
-                  <LayoutDashboard className="h-4 w-4" /> Dashboard
-                </Link>
-              </SheetClose>
-              <button
-                type="button"
-                onClick={() => void signOut().then(() => { window.location.replace("/"); })}
-                className="flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold text-muted-foreground hover:bg-muted"
-              >
-                <LogOut className="h-4 w-4" /> Log out
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <SheetClose asChild>
-                <Link to="/login" search={{ redirect: undefined }} className="flex min-h-11 items-center justify-center rounded-full border border-border text-sm font-semibold hover:bg-muted">
-                  Log in
-                </Link>
-              </SheetClose>
-              <SheetClose asChild>
-                <Link
-                  to="/register"
-                  search={{ redirect: undefined, role: undefined }}
-                  className="flex min-h-11 items-center justify-center rounded-full text-sm font-bold text-primary-foreground"
-                  style={{ background: "var(--gradient-primary)" }}
-                >
-                  Sign up
-                </Link>
-              </SheetClose>
-            </div>
-          )}
         </div>
       </SheetContent>
     </Sheet>
@@ -286,7 +281,7 @@ function BottomNav() {
   const { user } = useAuth();
   const left: Array<{ key: string; to: "/" | "/services"; label: string; icon: typeof Home }> = [
     { key: "home", to: "/", label: "Home", icon: Home },
-    { key: "services", to: "/services", label: "Services", icon: Wrench },
+    { key: "services", to: "/services", label: "Services", icon: LayoutGrid },
   ];
   const right: Array<{ key: string; to: "/dashboard" | "/login"; label: string; icon: typeof Home }> = [
     { key: "bookings", to: "/dashboard", label: "Bookings", icon: CalendarDays },

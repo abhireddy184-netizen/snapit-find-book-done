@@ -1,9 +1,9 @@
-import { Footer as SiteFooter } from "./SiteFooter";
+import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { User, Briefcase, Mail, Lock, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Logo } from "./Logo";
-import { GradientButton } from "./AppShell";
+import { AppShell } from "./AppShell";
 import { supabase } from "@/integrations/supabase/client";
 import { PasswordChecklist } from "./PasswordChecklist";
 import { passwordError } from "@/lib/password-policy";
@@ -198,26 +198,28 @@ export function AuthForm({
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="mx-auto grid min-h-screen max-w-6xl md:grid-cols-2">
-        <aside className="relative hidden overflow-hidden p-10 text-white md:block" style={{ background: "var(--gradient-primary)" }}>
-          <Logo onColor />
-          <div className="mt-24">
-            <h2 className="text-4xl font-black leading-tight">Show it.<br />Tell us.<br />Get it fixed.</h2>
-            <p className="mt-4 max-w-sm text-white/90">
-              GetPros.ai is an AI-powered services marketplace — describe or show the job, compare local pros on one
-              standard scope, and keep the proof.
-            </p>
+    <AppShell>
+      <div className="grid items-stretch gap-8 py-2 md:py-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
+        <aside className="relative hidden min-h-[560px] overflow-hidden rounded-[24px] lg:block">
+          <img src={teamAsset.url} alt="" className="gp-kenburns absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,24,64,.15)_0%,rgba(9,24,64,.85)_100%)]" />
+          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-10 text-white">
+            <h2 className="text-[34px] font-extrabold leading-tight tracking-[-0.03em]">Home services, <span className="gp-hero-accent">handled.</span></h2>
+            <ul className="flex flex-col gap-2.5 text-[15px] text-white/90">
+              {["Verified, approved pros", "Clear price before you book", "Track every booking in one place"].map((t) => (
+                <li key={t} className="flex items-center gap-2.5">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 backdrop-blur"><CheckCircle2 className="h-3.5 w-3.5" /></span>{t}
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="absolute -bottom-16 -right-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
         </aside>
 
-        <main className="flex flex-col justify-start px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[calc(env(safe-area-inset-top)+2.5rem)] md:justify-center md:px-12 md:py-10">
-          <div className="mb-6 md:hidden">
-            <Logo />
-          </div>
-          <h1 className="text-3xl font-black">{title}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+        <div className="flex items-start justify-center lg:items-center">
+          <div className="gp-glass gp-rise w-full max-w-[480px] rounded-[24px] p-5 sm:p-8">
+          <div className="mb-5"><Logo /></div>
+          <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.03em] md:text-[32px]">{title}</h1>
+          <p className="mt-1 text-[14.5px] text-muted-foreground">{subtitle}</p>
 
           {mode === "register" && (
             <>
@@ -300,7 +302,7 @@ export function AuthForm({
               </div>
             )}
 
-            <GradientButton type="submit" disabled={busy || waitingCheck} className="mt-2 w-full">
+            <button type="submit" disabled={busy || waitingCheck} className="gp-btn gp-btn-cta gp-btn-lg mt-2 w-full">
               {waitingCheck ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" /> Checking password…
@@ -311,10 +313,10 @@ export function AuthForm({
                 </>
               ) : (
                 <>
-                  {mode === "login" ? "Log in" : "Create account"} <ArrowRight className="h-4 w-4" />
+                  {mode === "login" ? "Sign In" : "Create account"}
                 </>
               )}
-            </GradientButton>
+            </button>
             {mode === "register" && (
               <p className="pt-1 text-center text-xs text-muted-foreground">
                 By creating an account, you agree to our{" "}
@@ -344,14 +346,11 @@ export function AuthForm({
             </p>
           )}
 
-          <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>
-          <div className="mt-4 text-center text-xs text-muted-foreground">
-            <Link to="/" className="hover:text-foreground">← Back to home</Link>
+          <div className="mt-6 text-center text-[14px] text-muted-foreground">{footer}</div>
           </div>
-        </main>
+        </div>
       </div>
-      <div className="gpb-shell"><SiteFooter /></div>
-    </div>
+    </AppShell>
   );
 }
 
@@ -393,7 +392,7 @@ function Field({
   const id = useId();
   const errId = `${id}-err`;
   const box = (
-    <label htmlFor={id} className="flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-3">
+    <label htmlFor={id} className="gp-input flex items-center gap-2">
       <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
       <input
         id={id}

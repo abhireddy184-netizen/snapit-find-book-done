@@ -27,7 +27,6 @@ function CanonicalTags() {
 }
 import { useEffect, type ReactNode } from "react";
 import { AppShell } from "../components/getpros/AppShell";
-import { PromoBanner } from "../components/getpros/PromoBanner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -172,7 +171,7 @@ function RootComponent() {
       <ThemeProvider>
         <AuthProvider>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <PromoBanner />
+          {/* Promo strip removed to match the GetPros web app; offer lives in the home hero carousel. */}
           <Outlet />
         </AuthProvider>
       </ThemeProvider>

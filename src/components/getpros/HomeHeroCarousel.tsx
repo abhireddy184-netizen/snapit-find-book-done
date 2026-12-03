@@ -33,8 +33,8 @@ const SLIDES: Slide[] = [
   { img: autoAsset.url, alt: "A detailer polishing a car in a driveway", focus: "55% 45%", eyebrow: "Auto & mobile", title: "Car care that", accent: "comes to you",
     body: "Detailing, oil changes, batteries and tires in your driveway.",
     ctas: [{ label: "Book Auto", to: "/services/$category", params: { category: "auto-mobile" }, kind: "cta", icon: "arrow" }, { label: "Explore Services", to: "/services", kind: "glass" }] },
-  { img: teamAsset.url, alt: "A team of GetPros professionals", focus: "50% 35%", eyebrow: "For professionals", title: "Grow your business", accent: "with GetPros.ai",
-    body: "Requests arrive with photos, scope and location attached. No lead fees.",
+  { img: teamAsset.url, alt: "A team of GetPros professionals", focus: "50% 35%", eyebrow: "Founding Pros offer", title: "Keep 100% of your", accent: "first 3 jobs",
+    body: "Then keep 85%. No lead fees, free sign-up. Offer ends Dec 31, 2026.",
     ctas: [{ label: "Join as a Pro", to: "/register", search: { redirect: undefined, role: "provider" }, kind: "accent", icon: "arrow" }, { label: "Why GetPros", to: "/provider-interest", kind: "glass" }] },
 ];
 
