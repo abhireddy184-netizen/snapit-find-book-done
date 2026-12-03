@@ -31,6 +31,7 @@ import {
   CalendarClock,
 } from "lucide-react";
 import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
+import { GpaMark } from "@/components/getpros/GpaMark";
 import { analyzeSnap, type SnapAnalysis } from "@/lib/snap-analyze.functions";
 import { getCategoryBySlug } from "@/lib/catalog";
 import { detectServiceIntentInText, matchServiceIntent, rankServices } from "@/lib/search-intent";
@@ -712,7 +713,9 @@ function SnapPage() {
           />
         )}
 
-        {analysis && (image || textOnly) && (
+        {analysis && (image || textOnly) && analysis.offTopic && <OffTopicView image={image} onReset={reset} />}
+
+        {analysis && (image || textOnly) && !analysis.offTopic && (
           <AnalysisView
             analysis={analysis}
             image={image}
@@ -732,6 +735,41 @@ function SnapPage() {
         )}
       </div>
     </AppShell>
+  );
+}
+
+/** Photo unrelated to any GetPros service: say so plainly and send them to browse services. */
+function OffTopicView({ image, onReset }: { image: string | null; onReset: () => void }) {
+  const navigate = useNavigate();
+  const [left, setLeft] = useState(5);
+  const [stopped, setStopped] = useState(false);
+  useEffect(() => {
+    if (stopped) return;
+    if (left <= 0) { void navigate({ to: "/services" }); return; }
+    const t = setTimeout(() => setLeft((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [left, stopped, navigate]);
+  return (
+    <div className="mx-auto mt-6 max-w-md overflow-hidden rounded-[24px] border border-border bg-card text-center shadow-[0_24px_50px_-28px_rgba(6,20,54,.55)]">
+      <div className="h-1.5" style={{ background: "linear-gradient(120deg,#2453c9,#0a7fc0 50%,#00a8ad)" }} />
+      <div className="p-6">
+        {image && <img src={image} alt="Your photo" className="mx-auto h-28 w-28 rounded-2xl object-cover opacity-80" />}
+        <span className="mx-auto mt-4 grid h-12 w-12 place-items-center rounded-full" style={{ background: "linear-gradient(135deg,#1b387b,#006199 55%,#00959b)" }}>
+          <GpaMark className="w-8" accent="#6ff2ea" />
+        </span>
+        <h2 className="mt-3 text-xl font-extrabold tracking-tight">That doesn't look like a job we handle</h2>
+        <p className="mt-1.5 text-sm text-muted-foreground">GPA only scans home, outdoor, auto and at-home beauty problems. Pick a service instead, or try a photo of the problem.</p>
+        {!stopped && <p className="mt-3 text-xs font-semibold text-[#0a7fc0] dark:text-[#6ff2ea]" aria-live="polite">Taking you to Services in {left}s…</p>}
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+          <Link to="/services" className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold text-white shadow-elevated" style={{ background: "linear-gradient(120deg,#2453c9,#0a7fc0 50%,#00a8ad)" }}>
+            Browse services <ArrowRight className="h-4 w-4" />
+          </Link>
+          <button type="button" onClick={() => { setStopped(true); onReset(); }} className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border px-5 text-sm font-bold hover:bg-muted">
+            <RotateCcw className="h-4 w-4" /> Try another photo
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -801,14 +839,25 @@ function ScanningOverlay({
           <div className="absolute right-2 top-2 h-5 w-5 rounded-tr-md border-r-2 border-t-2 border-white/70" />
           <div className="absolute bottom-2 left-2 h-5 w-5 rounded-bl-md border-b-2 border-l-2 border-white/70" />
           <div className="absolute bottom-2 right-2 h-5 w-5 rounded-br-md border-b-2 border-r-2 border-white/70" />
-          <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[0.625rem] font-medium uppercase tracking-[0.18em] text-white/90 backdrop-blur">
-            <ScanLine className="h-2.5 w-2.5" /> ✦ GetPros AI • Scanning
+          {/* GPA sits dead-centre over the photo while it scans */}
+          <div className="pointer-events-none absolute inset-0 grid place-items-center">
+            <div className="relative grid place-items-center">
+              <span className="absolute h-24 w-24 rounded-full border-2 border-[#6ff2ea]/60 animate-[gparing_2s_ease-out_infinite]" />
+              <span className="absolute h-24 w-24 rounded-full border-2 border-[#6ff2ea]/40 animate-[gparing_2s_ease-out_infinite]" style={{ animationDelay: "1s" }} />
+              <span className="absolute h-[88px] w-[88px] rounded-full animate-spin [animation-duration:2.4s]" style={{ background: "conic-gradient(from 0deg, transparent 0 65%, #6ff2ea 85%, transparent)" , mask: "radial-gradient(circle, transparent 40px, #000 41px)", WebkitMask: "radial-gradient(circle, transparent 40px, #000 41px)" }} />
+              <span className="relative grid h-20 w-20 place-items-center rounded-full shadow-[0_0_40px_rgba(0,168,173,.55)]" style={{ background: "linear-gradient(135deg,#1b387b,#006199 55%,#00959b)" }}>
+                <GpaMark className="w-12" accent="#6ff2ea" />
+              </span>
+            </div>
+          </div>
+          <div className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-black/50 px-3 py-1 text-[0.6875rem] font-bold uppercase tracking-[0.18em] text-white backdrop-blur">
+            <ScanLine className="h-3 w-3 text-[#6ff2ea]" /> GPA is scanning
           </div>
         </div>
         <div className="mt-5">
           <div className="text-center">
             <div className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-white sm:text-lg">
-              Analyzing your request
+              GPA is scanning<span className="inline-block w-5 text-left animate-pulse">…</span>
             </div>
           </div>
           {/* Indeterminate: real work, no fake percentage. */}
@@ -857,7 +906,7 @@ function ScanningOverlay({
             </p>
           )}
         </div>
-        <style>{`@keyframes scanline{0%{transform:translateY(0)}50%{transform:translateY(${fast ? 148 : 216}px)}100%{transform:translateY(0)}}@keyframes scanbar{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}`}</style>
+        <style>{`@keyframes scanline{0%{transform:translateY(0)}50%{transform:translateY(${fast ? 148 : 216}px)}100%{transform:translateY(0)}}@keyframes scanbar{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}@keyframes gparing{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.9);opacity:0}}@media (prefers-reduced-motion: reduce){.animate-spin,[class*='gparing']{animation:none!important}}`}</style>
       </div>
     </div>
   );

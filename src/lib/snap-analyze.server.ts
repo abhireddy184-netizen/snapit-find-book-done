@@ -36,6 +36,8 @@ export type SnapAnalysis = {
   safetyNote?: string;
   /** True when no AI could read the photo; the result came from the customer's words / a recovery prompt. */
   visionUnavailable?: boolean;
+  /** True when the photo has nothing to do with any GetPros service (selfie, meme, food, screenshot...). */
+  offTopic?: boolean;
 };
 
 /** Photo couldn't be analysed by any provider: ask for one short hint instead of a dead end. */
@@ -83,6 +85,8 @@ Set "visualSubject" to a short plain noun phrase for what you focused on (e.g. "
 
 If the subject shows no service need, use responseKind "no-issue" with a friendly headline naming it, e.g. "Your watch looks normal from this photo. What would you like help with?", then ask what they'd like done. Only mention services that exist in the catalog below; never invent product-specific services GetPros does not support.
 
+OFF-TOPIC: If the photo (and any words) has nothing to do with a home, outdoor, auto or at-home beauty service — e.g. a selfie or portrait with no beauty request, a meme, a screenshot of text/chat, food, a pet, a landscape, a document, a random product shot — set "offTopic": true, responseKind "no-issue", hasPriceEstimate false, costs 0, and a short friendly headline such as "That doesn't look like a job GetPros handles." Never answer general questions or describe off-topic images in detail. Otherwise set "offTopic": false.
+
 PRIORITY ORDER when deciding the issue:
 1. The customer's own words (highest priority). If they describe a symptom, that IS the problem, even if the photo shows something else more visually obvious.
 2. Visible condition in the image that plainly supports or extends their description.
@@ -107,7 +111,7 @@ CATEGORY + SERVICE SLUGS (categorySlug must be one of the category slugs; servic
 ${catalogSummary()}
 
 Return ONLY valid minified JSON, no markdown, matching:
-{"responseKind":"diagnosis"|"options"|"needs-info"|"no-issue"|"safety-redirect","issueSource":"detected"|"possible"|"customer-described"|"insufficient","headline":string,"visualSubject":string,"category":string,"categorySlug":string,"confidence":number,"problem":string,"estimatedCostLow":number,"estimatedCostHigh":number,"estimatedDurationMinutes":number,"hasPriceEstimate":boolean,"urgency":"low"|"medium"|"high"|"emergency","urgencyReason":string,"recommendedActions":string[],"possibleCauses":string[],"nextSteps":string[],"clarifyingQuestions":string[],"serviceOptions":[{"categorySlug":string,"serviceSlug":string,"label":string,"reason":string}],"safetyNote":string}
+{"responseKind":"diagnosis"|"options"|"needs-info"|"no-issue"|"safety-redirect","issueSource":"detected"|"possible"|"customer-described"|"insufficient","headline":string,"visualSubject":string,"category":string,"categorySlug":string,"confidence":number,"problem":string,"estimatedCostLow":number,"estimatedCostHigh":number,"estimatedDurationMinutes":number,"hasPriceEstimate":boolean,"urgency":"low"|"medium"|"high"|"emergency","urgencyReason":string,"recommendedActions":string[],"possibleCauses":string[],"nextSteps":string[],"clarifyingQuestions":string[],"serviceOptions":[{"categorySlug":string,"serviceSlug":string,"label":string,"reason":string}],"safetyNote":string,"offTopic":boolean}
 
 Keep every string short and plain-language. Prices are USD typical ranges.`;
 
@@ -286,8 +290,11 @@ export function normalizeAnalysis(
   }
   const questions = suppressQuestions || responseKind === "diagnosis" ? [] : freshQuestions;
 
+  const offTopic = parsed.offTopic === true && !explicit && responseKind !== "diagnosis" && responseKind !== "safety-redirect";
+
   return {
     responseKind,
+    ...(offTopic ? { offTopic: true } : {}),
     issueSource: parsed.issueSource ?? (hadNote ? "customer-described" : "possible"),
     visualSubject: hasMedia ? parsed.visualSubject?.trim() || undefined : undefined,
     headline: parsed.headline?.trim() ||
