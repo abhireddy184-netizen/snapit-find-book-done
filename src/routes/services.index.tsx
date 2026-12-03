@@ -1,151 +1,190 @@
 import { ORGANIZATION_JSONLD } from "@/lib/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, ArrowRight, Camera, ShieldCheck, MapPin, X } from "lucide-react";
+import { Search, X, Camera, ArrowRight, RotateCcw } from "lucide-react";
 import { AppShell } from "@/components/getpros/AppShell";
-import { catalog, searchServices, TOTAL_SERVICES, getMarket, serviceEligibility, formatPrice } from "@/lib/catalog";
-import { categoryScene } from "@/lib/scenes";
-
-const BRAND_GRAD = "linear-gradient(120deg, #2453c9 0%, #0a7fc0 50%, #00a8ad 100%)";
+import { catalog, TOTAL_SERVICES, type MasterCategory, type SubService } from "@/lib/catalog";
+import { ServiceCard, PriceNote } from "@/components/getpros/ServiceCards";
 
 export const Route = createFileRoute("/services/")({
   head: () => ({
     meta: [
       { title: "All Services — GetPros.ai" },
-      { name: "description", content: `Browse ${TOTAL_SERVICES}+ home, outdoor, auto and at-home beauty services across ${catalog.length} GetPros categories. Search a job, see typical pricing and get matched with a local professional.` },
+      { name: "description", content: `Browse ${TOTAL_SERVICES}+ home, outdoor, auto and at-home beauty services across ${catalog.length} GetPros categories.` },
       { property: "og:title", content: "All Services — GetPros.ai" },
-      { property: "og:description", content: "Every GetPros service in one place — plumbing to at-home beauty, with typical price guidance." },
+      { property: "og:description", content: "Every GetPros service in one place, with typical price guidance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "All Services — GetPros.ai" },
-      { name: "twitter:description", content: `Browse ${TOTAL_SERVICES}+ home, outdoor, auto and at-home beauty services across ${catalog.length} GetPros categories.` },
     ],
     scripts: [ORGANIZATION_JSONLD],
   }),
   component: AllServicesPage,
 });
 
+type Band = "any" | "u100" | "100-250" | "250-500" | "500p";
+const BANDS: Array<{ id: Band; label: string; test: (s: SubService) => boolean }> = [
+  { id: "any", label: "Any price", test: () => true },
+  { id: "u100", label: "Under $100", test: (s) => s.priceLow < 100 },
+  { id: "100-250", label: "$100 – $250", test: (s) => s.priceLow >= 100 && s.priceLow <= 250 },
+  { id: "250-500", label: "$250 – $500", test: (s) => s.priceLow > 250 && s.priceLow <= 500 },
+  { id: "500p", label: "$500+", test: (s) => s.priceLow > 500 },
+];
+type Sort = "recommended" | "price-asc" | "price-desc" | "name";
+const SORTS: Array<{ id: Sort; label: string }> = [
+  { id: "recommended", label: "Recommended" },
+  { id: "price-asc", label: "Price: low to high" },
+  { id: "price-desc", label: "Price: high to low" },
+  { id: "name", label: "Name A–Z" },
+];
+type Row = { cat: MasterCategory; sv: SubService };
+const ALL: Row[] = catalog.flatMap((cat) => cat.services.map((sv) => ({ cat, sv })));
+
 function AllServicesPage() {
-  const [q, setQ] = useState("");
-  const [active, setActive] = useState<string | null>(null);
-  const market = getMarket();
-  const results = useMemo(() => searchServices(q), [q]);
-  const shown = active ? catalog.filter((c) => c.slug === active) : catalog;
+  const [cat, setCat] = useState("all");
+  const [sort, setSort] = useState<Sort>("recommended");
+  const [price, setPrice] = useState<Band>("any");
+  const [find, setFind] = useState("");
+
+  const band = BANDS.find((b) => b.id === price)!;
+  const base = useMemo(() => {
+    const words = find.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return ALL.filter(({ cat: c, sv }) => {
+      if (!band.test(sv)) return false;
+      const hay = `${sv.name} ${sv.blurb} ${c.name} ${(sv.cues ?? []).join(" ")}`.toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+  }, [band, find]);
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of base) m.set(r.cat.slug, (m.get(r.cat.slug) ?? 0) + 1);
+    return m;
+  }, [base]);
+  const list = useMemo(() => {
+    const l = cat === "all" ? [...base] : base.filter((r) => r.cat.slug === cat);
+    if (sort === "price-asc") l.sort((a, b) => a.sv.priceLow - b.sv.priceLow);
+    if (sort === "price-desc") l.sort((a, b) => b.sv.priceLow - a.sv.priceLow);
+    if (sort === "name") l.sort((a, b) => a.sv.name.localeCompare(b.sv.name));
+    return l;
+  }, [base, cat, sort]);
+
+  const filtering = cat !== "all" || price !== "any" || !!find.trim() || sort !== "recommended";
+  const reset = () => { setCat("all"); setSort("recommended"); setPrice("any"); setFind(""); };
+  const sections = catalog.map((c) => ({ c, items: list.filter((r) => r.cat.slug === c.slug) })).filter((g) => g.items.length);
+  const selCls = "min-h-[40px] w-full cursor-pointer appearance-none rounded-full border border-border bg-card bg-[length:14px] bg-[right_12px_center] bg-no-repeat py-0 pl-3.5 pr-9 text-sm font-semibold shadow-[0_1px_2px_rgba(25,35,53,.04),0_10px_28px_-16px_rgba(25,35,53,.16)] outline-none hover:border-secondary focus:border-secondary";
+  const chev = { backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c6a7b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" };
+
+  const controls = (
+    <>
+      <label className="min-w-0 flex-1 md:flex-none">
+        <span className="sr-only">Price</span>
+        <select value={price} onChange={(e) => setPrice(e.target.value as Band)} className={selCls} style={chev}>
+          {BANDS.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}
+        </select>
+      </label>
+      <label className="min-w-0 flex-1 md:flex-none">
+        <span className="sr-only">Sort services</span>
+        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={selCls} style={chev}>
+          {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+        </select>
+      </label>
+    </>
+  );
 
   return (
     <AppShell>
-      {/* Hero */}
-      <section className="relative mt-4 overflow-hidden rounded-[24px] px-5 py-9 text-white shadow-[0_30px_60px_-30px_rgba(6,20,54,.6)] md:rounded-[28px] md:px-12 md:py-14"
-        style={{ background: "radial-gradient(70% 120% at 100% 0%, rgba(0,168,173,.35) 0, transparent 60%), linear-gradient(135deg,#061436 0%,#1b387b 55%,#006199 100%)" }}>
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wider backdrop-blur">
-          <MapPin className="h-3.5 w-3.5" /> {market.name} · {market.currency}
-        </div>
-        <h1 className="mt-4 text-[clamp(28px,5vw,48px)] font-extrabold leading-[1.06] tracking-[-0.03em]">
-          Every service, <span style={{ color: "#6ff2ea" }}>one place</span>
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm text-white/80 md:text-base">
-          {catalog.length} categories · {TOTAL_SERVICES} services from verified pros. Not sure what it's called? Show GP a photo instead.
-        </p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <label className="flex min-h-12 flex-1 items-center gap-2 rounded-full bg-white px-4 text-foreground shadow-elevated">
-            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a job — TV mounting, leaky faucet, blowout…"
-              className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500" />
-            {q && <button type="button" aria-label="Clear search" onClick={() => setQ("")} className="grid h-7 w-7 place-items-center rounded-full hover:bg-slate-100"><X className="h-4 w-4 text-slate-500" /></button>}
-          </label>
-          <Link to="/snap" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold text-white shadow-elevated transition-transform hover:scale-[1.01]" style={{ background: BRAND_GRAD }}>
-            <Camera className="h-4 w-4" /> Show GP the problem
-          </Link>
-        </div>
-      </section>
-
-      {/* Category filter chips */}
-      {!q.trim() && (
-        <div className="sticky top-16 z-20 -mx-4 mt-5 overflow-x-auto bg-background/85 px-4 py-2 backdrop-blur [scrollbar-width:none] md:static md:mx-0 md:bg-transparent md:px-0 md:backdrop-blur-0">
-          <div className="flex w-max gap-2 md:w-auto md:flex-wrap">
-            <Chip on={!active} onClick={() => setActive(null)}>All</Chip>
-            {catalog.map((c) => <Chip key={c.slug} on={active === c.slug} onClick={() => setActive(c.slug)}>{c.name}</Chip>)}
+      <header className="pb-5 pt-2 md:pb-8 md:pt-6">
+        <nav aria-label="Breadcrumb" className="mb-3 hidden text-sm text-muted-foreground sm:block"><Link to="/" className="hover:text-primary">Home</Link> / <span>All services</span></nav>
+        <div className="grid items-end gap-5 lg:grid-cols-[1.2fr_1fr] lg:gap-10">
+          <div>
+            <p className="gp-eyebrow mb-1.5 flex items-center gap-2"><span className="gp-bg-brand h-1.5 w-5 rounded-full" />Browse services</p>
+            <h1 className="text-[clamp(28px,4.4vw,48px)] font-extrabold leading-[1.08] tracking-[-0.035em]">
+              Every service, <span className="bg-[linear-gradient(135deg,#1b387b_0%,#006199_55%,#00959b_100%)] bg-clip-text text-transparent">one trusted place</span>
+            </h1>
+            <p className="mt-2 max-w-xl text-[14.5px] text-muted-foreground md:text-[17px]">{TOTAL_SERVICES} services across {catalog.length} categories, delivered by verified local pros.</p>
+          </div>
+          <div className="gp-glass flex items-center gap-2.5 rounded-full p-1.5 pl-5">
+            <Search className="h-[19px] w-[19px] shrink-0 text-secondary-strong" />
+            <label htmlFor="browse-find" className="sr-only">Filter services</label>
+            <input id="browse-find" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Filter services, e.g. fan, drain, paint" className="min-h-[44px] min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground" />
+            {find && <button type="button" onClick={() => setFind("")} aria-label="Clear filter text" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>}
+            <Link to="/search" search={{ q: find.trim() } as never} className="gp-btn gp-btn-cta hidden shrink-0 sm:inline-flex">Smart search</Link>
           </div>
         </div>
-      )}
+      </header>
 
-      {q.trim() && (
-        <section className="mt-8">
-          <h2 className="text-lg font-extrabold">{results.length} match{results.length === 1 ? "" : "es"} for “{q.trim()}”</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {results.map(({ category, service }) => (
-              <ServiceRow key={`${category.slug}/${service.slug}`} categorySlug={category.slug} categoryName={category.name} slug={service.slug} name={service.name} blurb={service.blurb} price={formatPrice(service.priceLow, service.priceHigh)} />
-            ))}
-            {results.length === 0 && (
-              <div className="col-span-full rounded-2xl border border-dashed border-border p-6 text-center">
-                <p className="text-sm text-muted-foreground">No exact match. Show GP a photo and it will find the right service.</p>
-                <Link to="/snap" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-bold text-white" style={{ background: BRAND_GRAD }}><Camera className="h-4 w-4" /> Show GP</Link>
-              </div>
-            )}
+      <div className="gpb-bleed sticky top-16 z-30 border-y border-white/70 bg-[color-mix(in_srgb,var(--background)_78%,transparent)] backdrop-blur-xl lg:top-[72px]">
+        <div className="gp-wrap flex items-center gap-3 py-2.5">
+          <div role="group" aria-label="Filter by category" className="-mx-4 flex min-w-0 flex-1 gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] md:-ml-6 md:mr-0 md:pl-6 md:pr-2">
+            <button type="button" aria-pressed={cat === "all"} onClick={() => setCat("all")} className="gp-chip">All<span className="gp-chip-count">{base.length}</span></button>
+            {catalog.map((c) => {
+              const Icon = c.icon;
+              return (
+                <button key={c.slug} type="button" aria-pressed={cat === c.slug} onClick={() => setCat(c.slug)} disabled={!counts.get(c.slug)} className="gp-chip disabled:cursor-not-allowed disabled:opacity-45">
+                  <Icon className="h-[15px] w-[15px]" />{c.name}<span className="gp-chip-count">{counts.get(c.slug) ?? 0}</span>
+                </button>
+              );
+            })}
           </div>
-        </section>
-      )}
-
-      {!q.trim() && (
-        <section className="mt-6 space-y-10 md:mt-8">
-          {shown.map((cat) => {
-            const Icon = cat.icon;
-            const scene = categoryScene(cat.slug);
-            const { licenseRequired } = serviceEligibility(cat.slug);
-            return (
-              <div key={cat.slug} id={cat.slug} className="scroll-mt-32">
-                <Link to="/services/$category" params={{ category: cat.slug }} className="group relative block overflow-hidden rounded-[20px] shadow-[0_16px_36px_-22px_rgba(18,44,107,.55)]">
-                  <div className="relative h-28 md:h-36" style={{ background: "#061436" }}>
-                    {scene && <img src={scene} alt={`${cat.name} professional at work`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />}
-                    <div className="absolute inset-0" style={{ background: "linear-gradient(90deg, rgba(4,14,40,.9) 0%, rgba(6,20,54,.65) 45%, rgba(6,20,54,.1) 100%)" }} />
-                    <div className="absolute inset-0 flex items-center gap-3 p-4 md:gap-4 md:p-6">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white md:h-12 md:w-12" style={{ background: BRAND_GRAD }}><Icon className="h-5 w-5 md:h-6 md:w-6" /></span>
-                      <div className="min-w-0 flex-1 text-white">
-                        <h2 className="text-lg font-extrabold leading-tight md:text-2xl">{cat.name}</h2>
-                        <p className="line-clamp-1 text-xs text-white/80 md:text-sm">{cat.tagline}</p>
-                        {licenseRequired && <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#6ff2ea]"><ShieldCheck className="h-3 w-3" /> License checks where required</span>}
-                      </div>
-                      <span className="hidden shrink-0 items-center gap-1 rounded-full border border-white/30 bg-white/15 px-4 py-2 text-sm font-bold text-white backdrop-blur sm:inline-flex">
-                        {cat.services.length} services <ArrowRight className="h-4 w-4" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-                <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {cat.services.map((sv) => (
-                    <ServiceRow key={sv.slug} categorySlug={cat.slug} categoryName={cat.name} slug={sv.slug} name={sv.name} blurb={sv.blurb} price={formatPrice(sv.priceLow, sv.priceHigh)} />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </section>
-      )}
-    </AppShell>
-  );
-}
-
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} aria-pressed={on}
-      className={`min-h-9 whitespace-nowrap rounded-full px-4 text-[13px] font-bold transition-colors ${on ? "text-white shadow-sm" : "border border-border bg-card text-foreground hover:bg-muted"}`}
-      style={on ? { background: BRAND_GRAD } : undefined}>
-      {children}
-    </button>
-  );
-}
-
-function ServiceRow({ categorySlug, categoryName, slug, name, blurb, price }: { categorySlug: string; categoryName: string; slug: string; name: string; blurb: string; price: string }) {
-  return (
-    <Link to="/services/$category/$service" params={{ category: categorySlug, service: slug }}
-      className="group flex h-full flex-col rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#0a7fc0]/40 hover:shadow-elevated">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{categoryName}</div>
-      <div className="mt-1 text-[15px] font-extrabold leading-snug">{name}</div>
-      <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{blurb}</p>
-      <div className="mt-auto flex items-center justify-between pt-3 text-xs">
-        <span className="rounded-full bg-[#0a7fc0]/10 px-2.5 py-1 font-bold text-[#0a7fc0] dark:text-[#6ff2ea]">{price}</span>
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-muted transition-transform group-hover:translate-x-0.5"><ArrowRight className="h-4 w-4" /></span>
+          <div className="hidden shrink-0 items-center gap-2 md:flex">{controls}</div>
+        </div>
       </div>
-    </Link>
+
+      <div className="py-6 md:py-10">
+        <div className="mb-3 flex items-center gap-2 md:hidden">{controls}</div>
+        <div className="mb-4 flex min-h-[32px] items-center justify-between gap-3 md:mb-6">
+          <p className="text-[14px] font-semibold text-muted-foreground" aria-live="polite">
+            {list.length} service{list.length === 1 ? "" : "s"}{cat !== "all" ? ` in ${catalog.find((c) => c.slug === cat)?.name}` : ""}
+          </p>
+          {filtering && <button type="button" onClick={reset} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13.5px] font-semibold text-primary transition-colors hover:bg-muted"><RotateCcw className="h-3.5 w-3.5" />Reset filters</button>}
+        </div>
+
+        {list.length === 0 ? (
+          <div className="gp-glass mx-auto flex max-w-xl flex-col items-center gap-3 rounded-[24px] p-8 text-center md:p-12">
+            <span className="gp-bg-brand flex h-14 w-14 items-center justify-center rounded-full text-white"><Search className="h-6 w-6" /></span>
+            <h2 className="text-xl font-extrabold">Nothing matches those filters</h2>
+            <p className="text-muted-foreground">Try fewer filters, or describe the problem and let GP find the service.</p>
+            <div className="flex flex-wrap justify-center gap-2.5">
+              <button type="button" onClick={reset} className="gp-btn gp-btn-secondary">Reset filters</button>
+              <Link to="/snap" className="gp-btn gp-btn-cta"><Camera className="h-[17px] w-[17px]" />Show GP the Problem</Link>
+            </div>
+          </div>
+        ) : filtering ? (
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:gap-6">
+            {list.map((r, i) => <ServiceCard key={`${r.cat.slug}/${r.sv.slug}`} cat={r.cat} sv={r.sv} priority={i < 3} />)}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-10 md:gap-14">
+            {sections.map(({ c, items }, gi) => {
+              const Icon = c.icon;
+              return (
+                <section key={c.slug} aria-labelledby={`h-${c.slug}`}>
+                  <div className="mb-4 flex items-end justify-between gap-4 md:mb-5">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="gp-bg-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] text-white shadow-[0_8px_18px_-10px_rgba(18,44,107,.8)]"><Icon className="h-[19px] w-[19px]" /></span>
+                      <div className="min-w-0">
+                        <h2 id={`h-${c.slug}`} className="text-[20px] font-extrabold leading-tight tracking-[-0.02em] md:text-[24px]">{c.name}</h2>
+                        <p className="truncate text-[13px] text-muted-foreground md:text-sm">{c.tagline}</p>
+                      </div>
+                    </div>
+                    <button type="button" onClick={() => { setCat(c.slug); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="gp-link inline-flex shrink-0 items-center gap-1 text-[14px]">
+                      View all {items.length}<ArrowRight className="h-[15px] w-[15px]" />
+                    </button>
+                  </div>
+                  <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:gap-6">
+                    {items.slice(0, 6).map((r, i) => (
+                      <div key={r.sv.slug} className={`w-[84%] shrink-0 snap-start sm:w-auto ${i === 2 ? "sm:hidden lg:block" : i > 2 ? "sm:hidden" : ""}`}>
+                        <ServiceCard cat={r.cat} sv={r.sv} priority={gi === 0 && i < 2} />
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        )}
+        <div className="mt-8"><PriceNote /></div>
+      </div>
+    </AppShell>
   );
 }

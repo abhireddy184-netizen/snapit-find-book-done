@@ -1,10 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { ArrowRight, Camera, ShieldCheck, Sparkles } from "lucide-react";
-import { Search as SearchIcon } from "lucide-react";
+import { Camera } from "lucide-react";
 import { AppShell } from "@/components/getpros/AppShell";
-import { getCategoryBySlug, serviceEligibility, formatPrice, type SubService, type MasterCategory } from "@/lib/catalog";
-import { serviceScene } from "@/lib/scenes";
+import { catalog, getCategoryBySlug } from "@/lib/catalog";
+import { categoryScene } from "@/lib/scenes";
+import { ServiceCard, PriceNote } from "@/components/getpros/ServiceCards";
 
 export const Route = createFileRoute("/services/$category/")({
   loader: ({ params }) => {
@@ -58,130 +57,45 @@ function CategoryPage() {
   const { category: slug } = Route.useParams();
   const category = getCategoryBySlug(slug)!;
   const Icon = category.icon;
-  const { market, licenseRequired } = serviceEligibility(slug);
-
+  const hero = categoryScene(slug);
   return (
     <AppShell>
-      <nav aria-label="Breadcrumb" className="pt-4 text-xs text-muted-foreground">
-        <Link to="/services" className="hover:text-foreground">All services</Link> <span className="px-1">/</span>
-        <span className="font-semibold text-foreground">{category.name}</span>
-      </nav>
-
-      <section className={`mt-4 overflow-hidden rounded-2xl bg-gradient-to-br ${category.gradient} px-6 py-10 text-white md:px-12 md:py-14`}>
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white/20 backdrop-blur">
-          <Icon className="h-7 w-7" />
+      <section className="pt-1 md:pt-2">
+        <nav aria-label="Breadcrumb" className="mb-3 hidden text-sm text-muted-foreground sm:block">
+          <Link to="/" className="hover:text-primary">Home</Link> / <Link to="/services" className="hover:text-primary">Services</Link> / <span>{category.name}</span>
+        </nav>
+        <div className="relative isolate overflow-hidden rounded-[24px] bg-[#061436] text-white shadow-[0_30px_60px_-30px_rgba(6,20,54,.6)] md:rounded-[28px]">
+          {hero && <img src={hero} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />}
+          <div className="absolute inset-0 -z-10" style={{ background: "linear-gradient(90deg, rgba(4,14,40,.92) 0%, rgba(6,20,54,.7) 45%, rgba(6,20,54,.2) 100%)" }} />
+          <div className="flex min-h-[260px] max-w-2xl flex-col justify-end gap-3 p-5 sm:p-8 md:min-h-[340px] md:justify-center md:gap-4 md:p-12">
+            <span className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-white/25 bg-[rgba(12,22,48,.34)] backdrop-blur-md"><Icon className="h-6 w-6" /></span>
+            <h1 className="text-[clamp(28px,4.6vw,50px)] font-extrabold leading-[1.06] tracking-[-0.035em]">{category.name}</h1>
+            <p className="max-w-xl text-[14.5px] text-white/85 md:text-[17px]">{category.tagline} {category.services.length} services from verified pros.</p>
+            <div className="flex flex-wrap gap-2.5">
+              <Link to="/snap" className="gp-btn gp-btn-cta"><Camera className="h-[18px] w-[18px]" />Not sure? Show GP</Link>
+              <a href="#list" className="gp-btn border-white/35 bg-white/15 text-white backdrop-blur-md hover:bg-white/25">See services</a>
+            </div>
+          </div>
         </div>
-        <h1 className="mt-5 text-4xl font-black tracking-tight md:text-5xl">{category.name}</h1>
-        <p className="mt-2 max-w-2xl text-sm text-white/90 md:text-base">{category.tagline}</p>
-        <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
-          <span className="rounded-full bg-white/20 px-3 py-1 backdrop-blur">{category.services.length} services</span>
-          <span className="rounded-full bg-white/20 px-3 py-1 backdrop-blur">Available in {market.name}</span>
-          {licenseRequired && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 backdrop-blur">
-              <ShieldCheck className="h-3 w-3" /> License/qualification checks where required
-            </span>
-          )}
-        </div>
-        <Link
-          to="/snap"
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-plum shadow-elevated transition-transform hover:scale-[1.01]"
-        >
-          <Camera className="h-4 w-4" /> Show us the problem
-        </Link>
       </section>
 
-      {/* Every sub-service is listed here, in full, before any secondary content. */}
-      <ServicePicker category={category} />
-
-      {(licenseRequired || slug === "beauty-at-home") && (
-        <p className="mt-4 surface-card px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-          {slug === "beauty-at-home"
-            ? "At-home beauty availability varies by state/local rules and provider licensing."
-            : "Local licensing or qualification requirements may apply depending on the job and location. GetPros should match regulated work only to appropriately qualified providers where required by local law."}
-        </p>
-      )}
-    </AppShell>
-  );
-}
-
-function ServicePicker({ category }: { category: MasterCategory }) {
-  const [query, setQuery] = useState("");
-  const services: SubService[] = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return category.services;
-    return category.services.filter(
-      (sv) => sv.name.toLowerCase().includes(q) || sv.blurb.toLowerCase().includes(q),
-    );
-  }, [category.services, query]);
-
-  return (
-    <section className="mt-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-black tracking-tight md:text-3xl">Choose a service</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            All {category.services.length} {category.name.toLowerCase().replace(/\s+services?$/, "")} services — nothing hidden.
-          </p>
+      <nav aria-label="Other categories" className="gpb-bleed sticky top-16 z-30 mt-5 border-y border-white/70 bg-[color-mix(in_srgb,var(--background)_78%,transparent)] backdrop-blur-xl lg:top-[72px]">
+        <div className="gp-wrap">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] md:-mx-6 md:px-6">
+            <Link to="/services" className="gp-chip">All</Link>
+            {catalog.map((x) => (
+              <Link key={x.slug} to="/services/$category" params={{ category: x.slug }} aria-current={x.slug === slug ? "true" : undefined} className="gp-chip">{x.name}</Link>
+            ))}
+          </div>
         </div>
-        {category.services.length > 8 && (
-          <label className="flex w-full items-center gap-2 rounded-full border border-border bg-card px-4 py-2.5 sm:w-72">
-            <SearchIcon className="h-4 w-4 shrink-0 text-primary" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Filter ${category.name.toLowerCase().replace(/\s+services?$/, "")} services`}
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-            />
-          </label>
-        )}
-      </div>
+      </nav>
 
-      <div className="mt-5 grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-        {services.map((sv) => (
-          <Link
-            key={sv.slug}
-            to="/services/$category/$service"
-            params={{ category: category.slug, service: sv.slug }}
-            className="card-lift group flex h-full items-center gap-3 overflow-hidden surface-card p-2.5 hover:-translate-y-0.5 hover:border-secondary/40 hover:shadow-card sm:flex-col sm:items-stretch sm:gap-0 sm:rounded-3xl sm:p-0"
-          >
-            {serviceScene(category.slug, sv.slug) && (
-              <div className="relative h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-muted sm:h-auto sm:w-full sm:rounded-none sm:aspect-[16/9]">
-                <img
-                  src={serviceScene(category.slug, sv.slug)}
-                  alt={`${sv.name} — ${category.name}`}
-                  loading="lazy"
-                  decoding="async"
-                  sizes="(min-width:1024px) 25vw, 50vw"
-                  width={768}
-                  height={512}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                />
-              </div>
-            )}
-            <div className="flex min-w-0 flex-1 flex-col sm:p-4">
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="text-sm font-black sm:text-base">{sv.name}</h3>
-              {sv.featured && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-secondary/15 px-2 py-0.5 text-xs font-bold text-secondary">
-                  <Sparkles className="h-3 w-3" /> Popular
-                </span>
-              )}
-            </div>
-            <p className="mt-0.5 hidden flex-1 text-sm text-muted-foreground sm:line-clamp-2 sm:block">{sv.blurb}</p>
-            <div className="mt-1 flex items-center justify-between text-xs sm:mt-3">
-              <span className="font-bold text-primary">{formatPrice(sv.priceLow, sv.priceHigh)}{sv.unit ? ` ${sv.unit}` : ""}</span>
-              <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1" />
-            </div>
-            </div>
-          </Link>
-        ))}
-      </div>
-
-      {services.length === 0 && (
-        <p className="mt-5 rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          No {category.name.toLowerCase()} service matches “{query}”.
-        </p>
-      )}
-    </section>
+      <section id="list" className="scroll-mt-32 py-6 md:py-10">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:gap-6">
+          {category.services.map((sv, i) => <ServiceCard key={sv.slug} cat={category} sv={sv} priority={i < 3} />)}
+        </div>
+        <div className="mt-8"><PriceNote /></div>
+      </section>
+    </AppShell>
   );
 }

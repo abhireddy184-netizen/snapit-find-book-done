@@ -354,25 +354,24 @@ export function GradientButton({
       ? "var(--gradient-secondary)"
       : variant === "accent"
       ? "var(--gradient-accent)"
-      : "var(--gradient-primary)";
+      : "linear-gradient(120deg, #2453c9 0%, #0a7fc0 50%, #00a8ad 100%)";
   const glow =
     variant === "secondary"
       ? "0 16px 40px -12px color-mix(in oklab, var(--mint) 60%, transparent)"
       : variant === "accent"
       ? "0 16px 40px -12px color-mix(in oklab, var(--secondary) 65%, transparent)"
-      : "0 16px 40px -12px color-mix(in oklab, var(--primary) 55%, transparent)";
+      : "0 10px 24px -12px rgba(10, 100, 180, .7)";
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold text-white shadow-elevated transition-all hover:scale-[1.01] hover:shadow-elevated active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:scale-100",
+        "group relative inline-flex min-h-[44px] items-center justify-center gap-2 overflow-hidden rounded-full px-5 text-[15px] font-semibold text-white transition-[background-position,box-shadow,transform] duration-300 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55",
         className
       )}
       style={{ background: bg, boxShadow: glow }}
     >
-      <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/25 to-transparent opacity-70" />
       <span className="relative inline-flex items-center gap-2">
       {children}
       </span>
