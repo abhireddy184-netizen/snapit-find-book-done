@@ -22,7 +22,6 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
-import { providers } from "@/lib/demo-data";
 import { useAuth } from "@/lib/auth";
 import { fetchCustomerBookings, formatBookingDate, type Booking } from "@/lib/bookings";
 import { JOB_STATUS_FLOW, JOB_STATUS_STYLE, fetchJobs, jobStatusLabel, money, type Job, type JobStatus } from "@/lib/jobs";
@@ -139,12 +138,6 @@ export function Dashboard({ initialTab = "jobs" }: { initialTab?: string }) {
         </div>
       </div>
     </AppShell>
-  );
-}
-
-function DemoNote({ children }: { children: string }) {
-  return (
-    <div className="mb-4 rounded-xl border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">{children}</div>
   );
 }
 
@@ -421,50 +414,22 @@ function BookingCard({ booking }: { booking: Booking }) {
 
 function Saved() {
   return (
-    <div>
-      <DemoNote>Sample pros shown for demo browsing — saved lists become real once providers join GetPros.</DemoNote>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {providers.slice(0, 4).map((p) => (
-          <Link key={p.id} to="/provider/$id" params={{ id: p.id }} className="surface-card p-4 hover:shadow-card">
-            <div className="flex items-center gap-3">
-              <Avatar initials={p.initials} gradient={p.gradient} />
-              <div className="min-w-0">
-                <div className="flex items-center gap-1">
-                  <div className="truncate text-sm font-bold">{p.name}</div>
-                  {p.verified && <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" />}
-                </div>
-                <div className="truncate text-xs text-muted-foreground">{p.business}</div>
-              </div>
-            </div>
-            <div className="mt-3 flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-1 font-semibold"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {p.rating}</span>
-              <span className="font-semibold text-primary">from ${p.startingPrice}</span>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </div>
+    <EmptyPanel title="No saved pros yet" body="Pros you book with will appear here so you can book them again." />
   );
 }
 
 function Messages() {
   return (
-    <div>
-      <DemoNote>Messaging is not live yet — this is a sample preview of the inbox.</DemoNote>
-      <div className="surface-card divide-y divide-border/60">
-        {providers.slice(0, 4).map((p, i) => (
-          <div key={p.id} className="flex items-center gap-3 p-4">
-            <Avatar initials={p.initials} gradient={p.gradient} />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <div className="truncate text-sm font-bold">{p.name}</div>
-                <div className="shrink-0 text-xs text-muted-foreground">{["Now", "2m", "1h", "Yesterday"][i]}</div>
-              </div>
-              <div className="truncate text-xs text-muted-foreground">{["I'm on my way!", "Sounds good, see you at 11.", "Thanks for booking.", "Job complete — please rate!"][i]}</div>
-            </div>
-          </div>
-        ))}
-      </div>
+    <EmptyPanel title="No messages yet" body="Updates from your pro appear on each booking once it's confirmed." />
+  );
+}
+
+function EmptyPanel({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="surface-card p-6 text-center">
+      <div className="text-sm font-bold">{title}</div>
+      <p className="mt-1 text-xs text-muted-foreground">{body}</p>
+      <Link to="/services" className="gp-btn gp-btn-secondary gp-btn-sm mt-4">Browse services</Link>
     </div>
   );
 }

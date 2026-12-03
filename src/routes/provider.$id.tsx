@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Star, ShieldCheck, MapPin, Clock, Calendar as CalendarIcon } from "lucide-react";
 import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
-import { getProvider, type Provider } from "@/lib/demo-data";
+import type { Provider } from "@/lib/demo-data";
 import { fetchProviderByUserId, isBookable, type PublicProvider } from "@/lib/providers";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -12,8 +12,6 @@ type LoaderData =
 
 export const Route = createFileRoute("/provider/$id")({
   loader: async ({ params }): Promise<LoaderData> => {
-    const demo = getProvider(params.id);
-    if (demo) return { kind: "demo", provider: demo };
     if (UUID_RE.test(params.id)) {
       const real = await fetchProviderByUserId(params.id).catch(() => null);
       if (real) return { kind: "real", provider: real };

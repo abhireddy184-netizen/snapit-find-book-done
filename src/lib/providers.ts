@@ -135,3 +135,14 @@ export async function fetchBookableProviders(
   const { serving } = await matchProviders(pool, customer);
   return serving;
 }
+
+/**
+ * Real, verified, accepting pros suggested for a catalog category when the
+ * customer has not picked one yet. Never falls back to samples or other trades.
+ */
+export async function fetchSuggestedProviders(slug: string | null, limit = 6): Promise<PublicProvider[]> {
+  if (!slug) return [];
+  const ids = new Set(await fetchProviderIdsForCategory(slug));
+  if (ids.size === 0) return [];
+  return (await fetchPublicProviders()).filter((p) => isBookable(p) && ids.has(p.user_id)).slice(0, limit);
+}

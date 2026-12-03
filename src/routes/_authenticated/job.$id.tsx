@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { AppShell, GradientButton } from "@/components/getpros/AppShell";
 import { useAuth } from "@/lib/auth";
-import { providers } from "@/lib/demo-data";
 import { verifyJobCompletion } from "@/lib/verify-job.functions";
 import {
   JOB_STATUS_STYLE,
@@ -34,7 +33,6 @@ import {
   mediaAsDataUrl,
   money,
   quoteRangeVerdict,
-  seedDemoQuotes,
   signedMediaUrl,
   updateJob,
   uploadJobMedia,
@@ -380,27 +378,7 @@ function QuotesCard({
 }) {
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
-  const pool = useMemo(() => {
-    const inCat = providers.filter((p) => p.category === job.category_slug);
-    const list = (inCat.length >= 3 ? inCat : [...inCat, ...providers]).slice(0, 3);
-    return list.map((p, i) => ({
-      name: p.name,
-      availability: ["Today", "Tomorrow morning", "Within 3 days"][i] ?? "This week",
-      warranty: ["90-day workmanship guarantee", "1-year parts & labour", "30-day callback guarantee"][i] ?? "30-day guarantee",
-    }));
-  }, [job.category_slug]);
-
-  const request = async () => {
-    setBusy(true);
-    try {
-      await seedDemoQuotes(job, pool);
-      await updateJob(job.id, { status: "quotes_requested" });
-      onChanged();
-    } finally {
-      setBusy(false);
-    }
-  };
-
+  const realQuotes = quotes.filter((q) => !q.is_demo && q.provider_id);
   const accept = async (quoteId: string, providerId: string) => {
     setBusy(true);
     try {
@@ -417,34 +395,30 @@ function QuotesCard({
 
   return (
     <Card
-      title="Compare quotes"
+      title="Your pro"
       icon={Sparkles}
       action={
-        quotes.length === 0 ? (
-          <button
-            onClick={request}
-            disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary disabled:opacity-60"
+        realQuotes.some((q) => q.status === "accepted") ? null : (
+          <Link
+            to="/book"
+            search={{ job: job.id, service: job.category_label, category: job.category_slug, provider: undefined }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary"
           >
-            {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />} Request quotes
-          </button>
-        ) : null
+            Book a recommended pro <ArrowRight className="h-3 w-3" />
+          </Link>
+        )
       }
     >
       {loading && <div className="text-sm text-muted-foreground">Loading quotes…</div>}
-      {!loading && quotes.length === 0 && (
+      {!loading && realQuotes.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          No quotes yet. Requesting quotes sends this exact scope to pros. Until real pros are onboarded, sample quotes are
-          generated so you can try the comparison view.
+          Your diagnosis is saved. Pick a recommended verified pro, choose a time and pay securely — no need to scan again.
         </p>
       )}
-      {quotes.length > 0 && (
+      {realQuotes.length > 0 && (
         <>
-          <div className="mb-3 rounded-xl border border-border/60 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-            Demo data — sample quotes generated against your scope. Real pro submissions land here once providers are onboarded.
-          </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            {quotes.map((q) => {
+            {realQuotes.map((q) => {
               const verdict = quoteRangeVerdict(Number(q.price), Number(job.expected_price_low), Number(job.expected_price_high));
               const accepted = q.status === "accepted";
               return (
@@ -454,7 +428,6 @@ function QuotesCard({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="text-sm font-black">{q.provider_name_snapshot}</div>
-                    {q.is_demo && <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-bold uppercase text-muted-foreground">Demo</span>}
                   </div>
                   <div className="mt-2 text-2xl font-black">{money(q.price, q.currency)}</div>
                   <span className={`mt-1 inline-flex w-fit rounded-full px-2 py-0.5 text-xs font-bold ${verdict.tone}`}>{verdict.label}</span>

@@ -1,8 +1,7 @@
 import { ORGANIZATION_JSONLD } from "@/lib/brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldAlert, ArrowRight, Zap, Droplet, Flame, Wind, Lock, Car, Clock } from "lucide-react";
-import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
-import { providers } from "@/lib/demo-data";
+import { AppShell } from "@/components/getpros/AppShell";
 
 export const Route = createFileRoute("/emergency")({
   head: () => ({
@@ -28,7 +27,6 @@ const emergencyTypes = [
 ];
 
 function EmergencyPage() {
-  const emergencyPros = providers.slice(0, 3);
   return (
     <AppShell>
       <section className="relative overflow-hidden rounded-3xl border border-red-200 bg-gradient-to-br from-red-50 via-white to-orange-50 p-6 md:p-10">
@@ -90,33 +88,6 @@ function EmergencyPage() {
         </div>
       </section>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-black">Example emergency pro profiles</h2>
-        <p className="mt-1 text-xs text-muted-foreground">Example profiles shown for illustration — not live availability.</p>
-        <div className="mt-4 space-y-3">
-          {emergencyPros.map((p) => (
-            <div key={p.id} className="flex flex-col gap-3 surface-card p-4 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-3">
-                <Avatar initials={p.initials} gradient={p.gradient} />
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <div className="text-sm font-bold">{p.name}</div>
-                  </div>
-                  <div className="text-xs text-muted-foreground">{p.business}</div>
-                </div>
-              </div>
-              <div className="flex flex-1 items-center gap-4 text-xs">
-                <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 font-bold uppercase tracking-wide text-muted-foreground">
-                  Example profile
-                </span>
-              </div>
-              <Link to="/provider/$id" params={{ id: p.id }}>
-                <GradientButton>View profile</GradientButton>
-              </Link>
-            </div>
-          ))}
-        </div>
-      </section>
 
       <div className="mt-10 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-800">
         <strong>Life-threatening emergency?</strong> Call 911 immediately. GetPros routes requests to trade professionals, not first responders.

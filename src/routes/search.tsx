@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { LocationAutocomplete } from "@/components/getpros/LocationAutocomplete";
 import { Star, ShieldCheck, MapPin, Clock, Search as SearchIcon, AlertCircle, Loader2, ArrowRight, CalendarClock } from "lucide-react";
 import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
-import { demoProvidersForCategory } from "@/lib/demo-data";
 import { catalog, getCategoryBySlug, searchServices } from "@/lib/catalog";
 import { matchServiceIntent, rankServices, rememberLocation, isServicePhrase } from "@/lib/search-intent";
 import { matchTradeWord, tradeHeadline, topServicesForTrade } from "@/lib/trade-mapping";
@@ -119,11 +118,6 @@ function SearchPage() {
   });
 
   const serving = matched?.serving ?? [];
-
-  // Demo/example profiles only ever show for the category that was actually
-  // searched — never an unrelated trade, and none at all when browsing with
-  // no matched category.
-  const demoListing = demoProvidersForCategory(effectiveCategorySlug);
 
   const placeLabel =
     resolved.kind === "zip" || resolved.kind === "text" ? resolved.label : "";
@@ -291,43 +285,6 @@ function SearchPage() {
             )}
           </section>
 
-          {demoListing.length > 0 && (
-            <section>
-              <h2 className="text-lg font-black">Example profiles</h2>
-              <p className="mt-1 text-xs font-medium text-muted-foreground">
-                Sample listings that show how GetPros profiles look. These are demo profiles — they are not local providers and are not available to book in your area.
-              </p>
-              <div className="mt-3 space-y-3">
-                {demoListing.map((p) => (
-                  <div key={p.id} className="surface-card p-5">
-                    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-4">
-                      <Avatar initials={p.initials} gradient={p.gradient} size={56} />
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <div className="truncate text-base font-bold">{p.name}</div>
-                          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">Demo profile</span>
-                        </div>
-                        <div className="truncate text-xs text-muted-foreground">{p.business}</div>
-                        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
-                        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                          {p.reviews > 0 && (
-                            <span className="inline-flex items-center gap-1 font-semibold text-foreground">
-                              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {p.rating}
-                            </span>
-                          )}
-                          <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {p.availability}</span>
-                          <span className="font-semibold text-primary">AI estimate — your pro confirms the final price (from ${p.startingPrice})</span>
-                        </div>
-                        <Link to="/provider/$id" params={{ id: p.id }} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-                          View example profile <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
         </div>
       </div>
     </AppShell>

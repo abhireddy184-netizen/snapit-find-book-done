@@ -279,21 +279,6 @@ function Landing() {
         </ol>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section className={sec}>
-        <SectionHead eyebrow="Customers" title="What customers say" action={<span className="rounded-full bg-[#f3ead2] px-2.5 py-1 text-[12.5px] font-semibold text-[#6b5520]">Examples</span>} />
-        <AutoRail label="Customer examples" speed={26}>
-          {[["I sent a video of a weird noise from my AC. GP knew it was a fan motor issue and the pro arrived with the part.", "Example · Austin, TX"], ["I had no idea who fixes a soft cabinet floor. One photo and it matched me with a plumber for a slow leak.", "Example · Dallas, TX"], ["Clear price before booking and I could see exactly why that pro was suggested. That’s what sold me.", "Example · Houston, TX"]].map(([q, who]) => (
-            <figure key={who} className="gp-panel flex w-[280px] shrink-0 flex-col gap-3 !rounded-[16px] p-5 sm:w-[340px] md:gap-4 md:p-6 lg:w-[380px]">
-              <MessageCircle className="h-5 w-5 text-secondary" />
-              <blockquote className="text-[14.5px] leading-relaxed md:text-[15.5px]">“{q}”</blockquote>
-              <figcaption className="mt-auto text-[13px] font-semibold text-muted-foreground">{who}</figcaption>
-            </figure>
-          ))}
-        </AutoRail>
-        <p className="mt-3 text-xs text-muted-foreground">Illustrative only. Verified reviews from completed bookings replace these at launch.</p>
-      </section>
-
       {/* BECOME A PRO */}
       <section id="become-a-pro" className={`${sec} scroll-mt-20`}>
         <div className="relative grid items-center gap-6 overflow-hidden rounded-[20px] bg-[#061436] p-5 text-white md:grid-cols-[1.1fr_1fr] md:gap-8 md:p-12">

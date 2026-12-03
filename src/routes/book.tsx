@@ -11,7 +11,10 @@ import { confirmCardSaved, getBookingQuote, startBookingPayment } from "@/lib/pa
 import { computeBookingAmounts, formatCents } from "@/lib/pricing";
 import { CardStep } from "@/components/getpros/CardStep";
 import { catalog, getCategoryBySlug, type MasterCategory } from "@/lib/catalog";
-import { fetchProviderByUserId, isBookable, type PublicProvider } from "@/lib/providers";
+import { fetchProviderByUserId, fetchSuggestedProviders, isBookable, type PublicProvider } from "@/lib/providers";
+import { BookingReceipt } from "@/components/getpros/BookingReceipt";
+import type { Booking } from "@/lib/bookings";
+import { Receipt } from "lucide-react";
 import { fetchAvailability, fetchBusy } from "@/lib/schedule";
 import type { WeeklyHours } from "@/lib/service-hours";
 import {
@@ -109,6 +112,11 @@ function BookPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [draftCategory, setDraftCategory] = useState<string | undefined>(undefined);
+  const [jobCategory, setJobCategory] = useState<string | undefined>(undefined);
+  const [fromDiagnosis, setFromDiagnosis] = useState(false);
+  const [suggested, setSuggested] = useState<PublicProvider[] | null>(null);
+  const [confirmedBooking, setConfirmedBooking] = useState<Booking | null>(null);
+  const [showReceipt, setShowReceipt] = useState(false);
   const startPayment = useServerFn(startBookingPayment);
   const confirmCard = useServerFn(confirmCardSaved);
   const fetchQuote = useServerFn(getBookingQuote);
@@ -138,6 +146,40 @@ function BookPage() {
     return () => { cancelled = true; };
   }, [providerParam]);
 
+  // A diagnosed job (from GP) already carries the problem, scope and address:
+  // prefill them so the customer never has to scan or describe it again.
+  useEffect(() => {
+    if (!jobId || !user) return;
+    let cancelled = false;
+    void supabase
+      .from("service_requests")
+      .select("category_slug, category_label, problem_statement, scope_of_work, service_address")
+      .eq("id", jobId)
+      .eq("customer_id", user.id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (cancelled || !data) return;
+        setJobCategory(data.category_slug || undefined);
+        const scope = (data.scope_of_work ?? []).filter(Boolean);
+        const text = [data.problem_statement, scope.length ? `Scope: ${scope.join("; ")}` : ""].filter(Boolean).join("\n\n");
+        if (text) { setDetails((d) => d || text); setFromDiagnosis(true); }
+        if (data.service_address) setAddress((a) => a || data.service_address);
+      });
+    return () => { cancelled = true; };
+  }, [jobId, user]);
+
+  // No pro picked yet: suggest real, verified pros for this service.
+  const suggestSlug = categoryParam ?? jobCategory ?? draftCategory ?? null;
+  useEffect(() => {
+    if (providerState !== "missing") return;
+    let cancelled = false;
+    setSuggested(null);
+    void fetchSuggestedProviders(suggestSlug)
+      .then((list) => { if (!cancelled) setSuggested(list); })
+      .catch(() => { if (!cancelled) setSuggested([]); });
+    return () => { cancelled = true; };
+  }, [providerState, suggestSlug]);
+
   // The pro's own weekly hours and busy ranges drive the calendar. Real
   // openings are only shared with signed-in customers.
   useEffect(() => {
@@ -151,7 +193,7 @@ function BookPage() {
     return () => { cancelled = true; };
   }, [provider, user]);
 
-  const category = categoryFor(provider, categoryParam ?? draftCategory);
+  const category = categoryFor(provider, categoryParam ?? jobCategory ?? draftCategory);
   const serviceOptions = category?.services.map((s) => s.name) ?? [];
 
   // Price and payout readiness come from the server; bookings are blocked until the pro can be paid.
@@ -396,11 +438,9 @@ function BookPage() {
     if (!cardSetup) return;
     await confirmCard({ data: { bookingId: cardSetup.bookingId, setupIntentId } }).catch(() => null);
     void notifyBooking({ data: { requestKey } }).catch(() => {});
+    const { data: row } = await supabase.from("bookings").select("*").eq("id", cardSetup.bookingId).maybeSingle();
+    setConfirmedBooking(row ?? null);
     setConfirmed(true);
-    setTimeout(() => {
-      if (jobId) void navigate({ to: "/job/$id", params: { id: jobId } });
-      else void navigate({ to: "/dashboard" });
-    }, 1600);
   };
 
   if (cardSetup && !confirmed && provider) {
@@ -420,18 +460,44 @@ function BookPage() {
   }
 
   if (confirmed) {
+    const b = confirmedBooking;
     return (
       <AppShell hideBottomNav>
-        <div className="mx-auto mt-16 max-w-md surface-card p-8 text-center shadow-elevated">
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full text-white shadow-elevated" style={{ background: "var(--primary)" }}>
-            <Check className="h-8 w-8" strokeWidth={3} />
+        <div className="mx-auto mt-10 max-w-md surface-card p-6 shadow-elevated sm:p-8">
+          <div className="text-center">
+            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full text-white shadow-elevated" style={{ background: "var(--primary)" }}>
+              <Check className="h-8 w-8" strokeWidth={3} />
+            </div>
+            <h1 className="mt-4 text-2xl font-black">Booking confirmed</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Your card is saved securely. {provider?.business_name ?? "Your pro"} has your request and confirms the
+              appointment — you're only charged when the job is done.
+            </p>
           </div>
-          <h1 className="mt-4 text-2xl font-black">Request sent</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {provider?.business_name ?? "Your pro"} now has your request. It stays <strong>pending</strong> until they
-            accept it — you'll see the status change in your dashboard.
-          </p>
+          {b && (
+            <dl className="mt-6 space-y-2 rounded-2xl border border-border bg-muted/40 p-4 text-sm">
+              <Row label="Booking no." value={`GP-${b.id.slice(0, 8).toUpperCase()}`} />
+              <Row label="Pro" value={b.provider_name_snapshot ?? provider?.business_name ?? ""} />
+              <Row label="Service" value={b.service} />
+              <Row label="When" value={`${b.scheduled_date} · ${b.scheduled_time}`} />
+              <Row label="Where" value={b.service_address} />
+              {b.total_cents != null && <Row label="Total" value={formatCents(b.total_cents)} />}
+            </dl>
+          )}
+          <div className="mt-6 grid gap-2">
+            {b && (
+              <button type="button" onClick={() => setShowReceipt(true)} className="gp-btn gp-btn-brand w-full">
+                <Receipt className="h-4 w-4" /> View &amp; download receipt
+              </button>
+            )}
+            {jobId ? (
+              <Link to="/job/$id" params={{ id: jobId }} className="gp-btn gp-btn-secondary w-full">Track this job</Link>
+            ) : (
+              <Link to="/bookings" className="gp-btn gp-btn-secondary w-full">Go to my bookings</Link>
+            )}
+          </div>
         </div>
+        {b && showReceipt && <BookingReceipt booking={b} onClose={() => setShowReceipt(false)} />}
       </AppShell>
     );
   }
@@ -447,22 +513,58 @@ function BookPage() {
             </>
           ) : (
             <>
-              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-muted">
-                <AlertTriangle className="h-6 w-6 text-muted-foreground" />
-              </div>
-              <h1 className="mt-3 text-xl font-black">Choose a professional first</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                GetPros only books real, verified pros who are currently accepting work. We won't create a request that
-                nobody receives.
-              </p>
-              <Link
-                to="/search"
-                search={{ q: "", loc: "", pros: 1 }}
-                className="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-white"
-                style={{ background: "var(--gradient-primary)" }}
-              >
-                Find a pro <ChevronRight className="h-4 w-4" />
-              </Link>
+              {suggested == null ? (
+                <>
+                  <Loader2 className="mx-auto h-6 w-6 animate-spin text-primary" />
+                  <p className="mt-3 text-sm text-muted-foreground">Finding verified pros for this job…</p>
+                </>
+              ) : suggested.length > 0 ? (
+                <div className="text-left">
+                  <h1 className="text-xl font-black">Recommended pros</h1>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {fromDiagnosis || jobId ? "Your diagnosis is saved — pick a pro and we'll carry it into the booking." : "Verified pros currently accepting this kind of work."}
+                  </p>
+                  <ul className="mt-4 space-y-2">
+                    {suggested.map((p) => (
+                      <li key={p.user_id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border p-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 truncate text-sm font-bold">
+                            {p.business_name} <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
+                          </div>
+                          <div className="truncate text-xs text-muted-foreground">
+                            {p.service_category ?? "GetPros pro"}{p.service_area ? ` · ${p.service_area}` : ""}
+                          </div>
+                        </div>
+                        <Link
+                          to="/book"
+                          search={{
+                            provider: p.user_id,
+                            ...(jobId ? { job: jobId } : {}),
+                            ...(serviceParam ? { service: serviceParam } : {}),
+                            ...(suggestSlug ? { category: suggestSlug } : {}),
+                          }}
+                          className="gp-btn gp-btn-brand gp-btn-sm shrink-0"
+                        >
+                          Choose
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <>
+                  <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-muted">
+                    <AlertTriangle className="h-6 w-6 text-muted-foreground" />
+                  </div>
+                  <h1 className="mt-3 text-xl font-black">No verified pro available yet</h1>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    GetPros only books real, verified pros who are accepting work. Browse other services or check back soon.
+                  </p>
+                  <Link to="/search" search={{ q: "", loc: "", pros: 1 }} className="gp-btn gp-btn-brand mt-4">
+                    Find a pro <ChevronRight className="h-4 w-4" />
+                  </Link>
+                </>
+              )}
             </>
           )}
         </div>
@@ -538,11 +640,15 @@ function BookPage() {
                 placeholder="e.g. Kitchen sink is leaking under the cabinet..."
                 className="w-full rounded-xl border border-border bg-background p-4 text-sm outline-none focus:border-primary"
               />
+              {fromDiagnosis ? (
+              <p className="mt-3 text-xs font-medium text-primary">Filled in from your GP diagnosis — edit anything that's off.</p>
+              ) : (
               <p className="mt-3 text-xs text-muted-foreground">
                 Photo attachments aren't available on booking requests yet — describe the job here, or start from
                 <Link to="/snap" className="ml-1 font-semibold text-primary">Snap a problem</Link> to send pictures with an
                 AI diagnosis.
               </p>
+              )}
             </StepWrap>
           )}
 
