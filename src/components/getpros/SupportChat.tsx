@@ -14,6 +14,7 @@ import {
   type ScriptKey,
 } from "@/lib/pulse-copy";
 import { cn } from "@/lib/utils";
+import { markPulseGreetingSeen, shouldShowPulseGreeting } from "@/lib/pulse-greeting";
 import { GpaMark } from "./GpaMark";
 
 type Follow = "categories" | "proTopics";
@@ -37,7 +38,6 @@ const HIDDEN_PREFIXES = [
   "/job", "/tracking", "/dashboard", "/provider-dashboard", "/admin", "/unsubscribe",
 ];
 
-const GREETING_KEY = "getpros-support-greeting-dismissed";
 const MAIN_CHIPS: ChipKey[] = ["findPro", "showProblem", "becomePro", "askPulse"];
 const PRO_TOPICS: ChipKey[] = ["proSignup", "pro85", "proNeeds"];
 
@@ -130,8 +130,11 @@ export function SupportChat() {
   }, []);
 
   useEffect(() => {
-    try { if (sessionStorage.getItem(GREETING_KEY)) return; } catch { return; }
-    const id = window.setTimeout(() => setGreeting(true), 3500);
+    if (!shouldShowPulseGreeting(window.localStorage)) return;
+    const id = window.setTimeout(() => {
+      markPulseGreetingSeen(window.localStorage);
+      setGreeting(true);
+    }, 3500);
     return () => window.clearTimeout(id);
   }, []);
 
@@ -210,7 +213,7 @@ export function SupportChat() {
 
   function dismissGreeting() {
     setGreeting(false);
-    try { sessionStorage.setItem(GREETING_KEY, "1"); } catch { /* ignore */ }
+    markPulseGreetingSeen(window.localStorage);
   }
   function openChat() {
     dismissGreeting();
@@ -537,15 +540,15 @@ export function SupportChat() {
         </section>
       )}
 
-      <div className="pointer-events-none fixed right-3 z-[45] bottom-[calc(6.25rem+env(safe-area-inset-bottom))] sm:right-5 md:bottom-6 lg:right-8 lg:bottom-8" style={pos.x || pos.y ? { transform: `translate(${pos.x}px, ${pos.y}px)` } : undefined}>
+      <div className="pointer-events-none fixed right-3 z-[45] bottom-[calc(5rem+env(safe-area-inset-bottom))] sm:right-5 md:bottom-6 lg:right-8 lg:bottom-8" style={pos.x || pos.y ? { transform: `translate(${pos.x}px, ${pos.y}px)` } : undefined}>
         {!open && greeting && (
-          <div lang={lang} className="pointer-events-auto absolute bottom-[4.75rem] right-0 w-[min(17rem,calc(100vw-1.5rem))] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
-            <div className="relative rounded-2xl rounded-br-md border border-border/70 bg-card p-4 pr-9 shadow-[0_20px_50px_-20px_color-mix(in_oklab,var(--brand-navy)_40%,transparent)]">
-              <button type="button" onClick={openChat} className="flex items-start gap-3 text-left focus-visible:outline-none">
-                <PulseAvatar className="h-9 w-9" />
+          <div lang={lang} className="pointer-events-auto absolute bottom-0 right-[4.25rem] w-[min(258px,calc(100vw-5.5rem))] motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 sm:bottom-[4.75rem] sm:right-0 sm:w-[258px]">
+            <div className="relative rounded-2xl rounded-br-md border border-border/70 bg-card p-3 pr-8 shadow-[0_20px_50px_-20px_color-mix(in_oklab,var(--brand-navy)_40%,transparent)] sm:p-4 sm:pr-9">
+              <button type="button" onClick={openChat} className="flex w-full items-start gap-2 text-left focus-visible:outline-none sm:gap-3">
+                <PulseAvatar className="h-8 w-8 sm:h-9 sm:w-9" />
                 <span>
-                  <span className="block text-sm font-bold text-foreground">{t.teaserTitle}</span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{t.teaserBody}</span>
+                  <span className="block text-[13px] font-bold text-foreground sm:text-sm">{t.teaserTitle}</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-muted-foreground sm:text-[13px]">{t.teaserBody}</span>
                 </span>
               </button>
               <button type="button" onClick={dismissGreeting} aria-label={t.dismiss} className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">

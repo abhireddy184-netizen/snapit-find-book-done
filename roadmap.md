@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Mobile home v2: simplify header/hero/offer/search, reuse Early Access modal, and prevent Pulse collisions; desktop and bottom nav preserved.
+- [x] Verify 320/430px phones, tablet/desktop, Spanish copy, one-time Pulse greeting, carousel/launch modal and build; preview only. Full suite: 215 passed, 1 skipped, 4 unrelated existing database-permission failures.
+
 - [x] Add premium homepage Pro welcome modal: 2-second first-visit timing, accessible dismissal, 24-hour persistence, provider/route suppression, responsive tests; no publish.
 - [x] Add bilingual English/Spanish welcome content and Spanish Pro registration CTA; persist language across existing Pro signup and customer waitlist, with localized copy/errors/confirmation.
 - [x] Use licensed text-free professional photography at the top of the popup; keep official logo separate and both registration CTAs accessible on mobile.

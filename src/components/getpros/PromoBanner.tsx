@@ -157,13 +157,12 @@ function CinematicBanner({ label, countdown, hydrated, onDismiss }: BannerProps)
             </p>
           </div>
 
-          <p className="mt-4 text-sm font-bold text-promo-lime sm:text-base md:mt-6 md:text-lg">
-            Keep 100% on your first 3 jobs. Keep 85% after that.
-          </p>
-          <p className="mt-1 text-sm font-semibold text-promo-foreground/90 sm:text-base md:text-lg">
-            No Lead Fees. Free Sign-Up. More Opportunities.
-          </p>
-          <p className="mt-1 text-xs text-promo-foreground/60 sm:text-sm">Ends December 31, 2026.</p>
+          <div className="mt-4 max-w-xl rounded-[14px] border border-promo-teal/20 bg-promo-teal/10 px-3.5 py-2.5 md:mt-6">
+            <p className="text-sm font-bold text-promo-foreground sm:text-base md:text-lg">
+              Keep <span className="text-promo-teal">100%</span> of your first 3 jobs · No lead fees
+            </p>
+            <p className="mt-1 text-[11.5px] text-promo-foreground/70 sm:text-xs">then 85%, valid through Dec 31, 2026</p>
+          </div>
 
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5 md:mt-7">
             <div role="timer" aria-label="Time left in offer" className="grid grid-cols-4 gap-2 sm:flex">
@@ -226,11 +225,11 @@ function CompactBanner({ label, countdown, hydrated, onDismiss }: BannerProps) {
               {label}
             </span>
             <p className="min-w-0 text-[13px] font-bold leading-snug sm:text-sm">
-              Founding Pros keep <span className="text-promo-lime">100%</span> of their first 3 jobs
+              Keep <span className="text-promo-teal">100%</span> of your first 3 jobs · No lead fees
             </p>
           </div>
-          <p className="mt-0.5 text-xs leading-snug text-promo-foreground/70 md:mt-0">
-            No lead fees. Free sign-up. Ends Dec 31, 2026.
+          <p className="mt-0.5 text-[11.5px] leading-snug text-promo-foreground/70 md:mt-0">
+            then 85%, valid through Dec 31, 2026
           </p>
         </div>
         <div className="flex items-center justify-between gap-3 md:justify-end">

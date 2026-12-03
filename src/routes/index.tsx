@@ -17,6 +17,7 @@ import { CategoryGrid } from "@/components/getpros/CategoryGrid";
 
 
 import { catalog, formatPrice } from "@/lib/catalog";
+import { usePreferredLanguage } from "@/lib/language-preference";
 import { serviceScene, categoryScene } from "@/lib/scenes";
 import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 
@@ -49,13 +50,15 @@ function LocationSelect() {
 
 function HeroSearch() {
   const [q, setQ] = useState("");
+  const { language } = usePreferredLanguage();
+  const searchLabel = language === "es" ? "Buscar un servicio" : "Search a service";
   return (
-    <form role="search" onSubmit={(e) => { e.preventDefault(); window.location.assign(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/services"); }}
+    <form role="search" lang={language} onSubmit={(e) => { e.preventDefault(); window.location.assign(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/services"); }}
       className="gp-glass flex min-h-[60px] items-center gap-3 rounded-full py-2 pl-5 pr-2 shadow-[0_20px_40px_-24px_rgba(18,44,107,.55)]">
       <Search className="h-5 w-5 shrink-0 text-secondary-strong" />
-      <label htmlFor="home-q" className="sr-only">Search for a service</label>
-      <input id="home-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for a service, e.g. leaking faucet" className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground" />
-      <button type="submit" aria-label="Search" className="gp-btn gp-btn-cta h-11 w-11 shrink-0 !px-0 md:w-auto md:!px-6"><Search className="h-[18px] w-[18px]" /><span className="hidden md:inline">Search</span></button>
+      <label htmlFor="home-q" className="sr-only">{searchLabel}</label>
+      <input id="home-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={searchLabel} className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground" />
+      <button type="submit" aria-label={searchLabel} className="gp-btn gp-btn-cta h-11 w-11 shrink-0 !px-0 md:w-auto md:!px-6"><Search className="h-[18px] w-[18px]" /><span className="hidden md:inline">{language === "es" ? "Buscar" : "Search"}</span></button>
     </form>
   );
 }
@@ -106,11 +109,11 @@ function Landing() {
   return (
     <AppShell>
       {/* HERO */}
-      <section className="relative pb-2 pt-1 md:pt-2">
+      <section className="relative pb-14 pt-1 md:pb-2 md:pt-2">
         <div className="mb-2.5 lg:hidden"><LocationSelect /></div>
         <HomeHeroCarousel />
         <div className="relative z-10 mx-auto -mt-7 max-w-3xl px-1 sm:px-4 md:-mt-9"><HeroSearch /></div>
-        <ul className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-auto sm:max-w-3xl sm:flex-wrap sm:justify-center sm:overflow-visible md:mt-5 md:gap-3">
+        <ul className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 pr-20 [scrollbar-width:none] sm:mx-auto sm:max-w-3xl sm:flex-wrap sm:justify-center sm:overflow-visible md:mt-5 md:gap-3 md:pr-4">
           {([[ShieldCheck, "Verified, approved pros"], [CreditCard, "Price before you book"], [MessageCircle, "English & Español"]] as const).map(([Ic, t]) => (
             <li key={t} className="gp-glass flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full py-1.5 pl-1.5 pr-3.5 text-[12.5px] font-semibold md:text-sm">
               <span className="gp-bg-brand flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white md:h-7 md:w-7"><Ic className="h-3.5 w-3.5" /></span>{t}

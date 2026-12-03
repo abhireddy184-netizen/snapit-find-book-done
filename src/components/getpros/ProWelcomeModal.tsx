@@ -108,10 +108,10 @@ export function ProWelcomeModal() {
             </DialogDescription>
             <div className="mt-4 rounded-[16px] border border-secondary/20 bg-secondary/10 px-4 py-3">
               <p className="flex items-start gap-2 text-sm font-extrabold text-secondary-strong">
-                <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> Your first 3 jobs are 100% yours.
+                <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                <span>Keep <span className="text-secondary-strong">100%</span> of your first 3 jobs · No lead fees</span>
               </p>
-              <p className="mt-1 pl-6 text-[13px] font-semibold text-foreground">No lead fees. Then keep 85%.</p>
-              <p className="mt-0.5 pl-6 text-[11px] leading-relaxed text-muted-foreground">Free sign-up. Offer valid on jobs booked through December 31, 2026.</p>
+              <p className="mt-1 pl-6 text-[11.5px] leading-relaxed text-muted-foreground">then 85%, valid through Dec 31, 2026</p>
             </div>
             <Link
               to="/register"
@@ -127,10 +127,12 @@ export function ProWelcomeModal() {
 
           <div lang="es" className="mt-5 border-t border-border pt-4">
             <p className="text-base font-extrabold text-secondary-strong">¿Hablas español?</p>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
-              ¡Únete a nuestra red de profesionales! Tus primeros 3 trabajos, 100% para ti. Sin pagar por contactos de clientes.
-            </p>
-            <p className="mt-1 text-[11px] text-muted-foreground">Válida para trabajos reservados hasta el 31 de diciembre de 2026. Después, 85% para ti.</p>
+            <div className="mt-3 rounded-[16px] border border-secondary/20 bg-secondary/10 px-4 py-3">
+              <p className="text-sm font-extrabold leading-snug text-secondary-strong">
+                Conserva el 100% de tus primeros 3 trabajos · Sin cargos por contactos
+              </p>
+              <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">después 85%, válido hasta el 31 de dic. de 2026</p>
+            </div>
             <Link
               to="/register"
               search={{ redirect: undefined, role: "provider", lang: "es" }}

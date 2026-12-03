@@ -109,7 +109,7 @@ function TopBar() {
           </div>
           <div className="hidden md:flex md:items-center md:gap-2"><AuthNav /></div>
           {isPro ? (
-            <Link to="/provider-dashboard" search={{ tab: undefined }} className="gp-btn gp-btn-brand gp-btn-sm hidden sm:inline-flex sm:min-h-[44px] sm:px-5">
+            <Link to="/provider-dashboard" search={{ tab: undefined }} className="gp-btn gp-btn-brand gp-btn-sm hidden md:inline-flex md:min-h-[44px] md:px-5">
               <Briefcase className="h-4 w-4" aria-hidden /> Pro dashboard
             </Link>
           ) : showProEntry ? (
@@ -119,7 +119,7 @@ function TopBar() {
               onClick={() => setPreferredLanguage("en")}
               data-analytics-id="provider_signup_cta"
               data-analytics-location="header"
-              className={cn("gp-btn gp-btn-cta gp-btn-sm sm:min-h-[44px] sm:px-5", user && "hidden lg:inline-flex")}
+              className={cn("gp-btn gp-btn-cta gp-btn-sm md:min-h-[44px] md:px-5", user ? "hidden lg:inline-flex" : "hidden md:inline-flex")}
             >
               Join as a Pro
             </Link>
@@ -128,14 +128,14 @@ function TopBar() {
         </div>
       </div>
       {showProEntry && !user && (
-        <nav aria-label="Pro recruitment languages" className="border-t border-secondary/15 bg-secondary/10">
-          <div className="gp-wrap flex min-h-8 items-center justify-between gap-3 text-[10.5px] leading-none sm:justify-center sm:text-[11.5px]">
-            <span className="whitespace-nowrap font-semibold text-foreground">No lead fees for Pros</span>
+        <nav aria-label="Pro recruitment languages" className="border-t border-secondary/10 bg-secondary/5">
+          <div className="gp-wrap flex h-[30px] items-center justify-between gap-3 text-[10px] leading-none sm:justify-center sm:text-[11px]">
+            <span className="whitespace-nowrap font-medium text-muted-foreground">No lead fees for Pros</span>
             <Link
               to="/register"
               search={{ redirect: undefined, role: "provider", lang: "es" }}
               onClick={() => setPreferredLanguage("es")}
-              className="min-h-8 whitespace-nowrap py-2 font-extrabold text-secondary-strong hover:underline"
+              className="flex min-h-[30px] items-center whitespace-nowrap py-1.5 font-semibold text-secondary-strong/80 hover:underline"
               aria-label="Regístrate como profesional en español"
             >
               Español: regístrate
