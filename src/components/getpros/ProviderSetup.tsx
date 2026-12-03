@@ -197,46 +197,18 @@ export function ProviderSetup() {
         </SetupSection>
         <SetupSection title="Services" open>
           <div className="space-y-3">
-            {catalog.map((category) => (
-              <details
-                key={category.slug}
-                className="border-b border-border pb-3"
-                open={draft.category_slugs.includes(category.slug) || undefined}
-              >
-                <summary className="cursor-pointer text-sm font-semibold">
-                  {category.name}{" "}
-                  {draft.category_slugs.includes(category.slug) && (
-                    <span className="text-primary">✓</span>
-                  )}
-                </summary>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {category.services.map((service) => (
-                    <label key={service.slug} className="flex items-start gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        className="mt-1 h-4 w-4 shrink-0 accent-primary"
-                        checked={draft.service_slugs.includes(service.slug)}
-                        onChange={(e) =>
-                          setDraft((d) => {
-                            const services = e.target.checked
-                              ? [...d.service_slugs, service.slug]
-                              : d.service_slugs.filter((s) => s !== service.slug);
-                            return {
-                              ...d,
-                              service_slugs: services,
-                              category_slugs: catalog
-                                .filter((c) => c.services.some((s) => services.includes(s.slug)))
-                                .map((c) => c.slug),
-                            };
-                          })
-                        }
-                      />
-                      {service.name}
-                    </label>
-                  ))}
-                </div>
-              </details>
-            ))}
+            <SkillPicker
+              selected={draft.service_slugs}
+              onChange={(services) =>
+                setDraft((d) => ({
+                  ...d,
+                  service_slugs: services,
+                  category_slugs: catalog
+                    .filter((c) => c.services.some((s) => services.includes(s.slug)))
+                    .map((c) => c.slug),
+                }))
+              }
+            />
             <div className="pt-1">
               <label className="flex items-start gap-2 text-sm font-semibold">
                 <input
@@ -430,5 +402,75 @@ function SetupInput({
         className="mt-2 min-h-11 w-full rounded-md border border-input bg-background px-3 font-normal outline-none focus:ring-2 focus:ring-ring"
       />
     </label>
+  );
+}
+
+/** Searchable skill picker: category tabs + tappable service chips (works at every width). */
+function SkillPicker({ selected, onChange }: { selected: string[]; onChange: (services: string[]) => void }) {
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState(catalog[0]?.slug ?? "");
+  const term = q.trim().toLowerCase();
+  const pool = term
+    ? catalog.flatMap((c) => c.services.filter((s) => s.name.toLowerCase().includes(term)).map((s) => ({ s, c })))
+    : (catalog.find((c) => c.slug === cat)?.services ?? []).map((s) => ({ s, c: catalog.find((c) => c.slug === cat)! }));
+  const toggle = (slug: string) =>
+    onChange(selected.includes(slug) ? selected.filter((x) => x !== slug) : [...selected, slug]);
+  const countIn = (slug: string) => catalog.find((c) => c.slug === slug)?.services.filter((s) => selected.includes(s.slug)).length ?? 0;
+  const grad = "linear-gradient(120deg,#2453c9,#0a7fc0 50%,#00a8ad)";
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-2">
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search skills — e.g. faucet, braids, TV mount"
+          aria-label="Search skills"
+          className="min-h-11 w-full min-w-0 flex-1 rounded-full border border-border bg-background px-4 text-sm"
+        />
+        <span className="shrink-0 rounded-full px-3 py-1.5 text-xs font-bold text-white" style={{ background: grad }}>
+          {selected.length} selected
+        </span>
+      </div>
+      {!term && (
+        <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+          {catalog.map((c) => {
+            const on = c.slug === cat;
+            const n = countIn(c.slug);
+            return (
+              <button
+                key={c.slug}
+                type="button"
+                onClick={() => setCat(c.slug)}
+                aria-pressed={on}
+                className={`min-h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[13px] font-bold ${on ? "text-white" : "border border-border bg-card hover:bg-muted"}`}
+                style={on ? { background: grad } : undefined}
+              >
+                {c.name}{n > 0 ? ` · ${n}` : ""}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {pool.map(({ s, c }) => {
+          const on = selected.includes(s.slug);
+          return (
+            <button
+              key={`${c.slug}/${s.slug}`}
+              type="button"
+              onClick={() => toggle(s.slug)}
+              aria-pressed={on}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-left text-[13px] font-semibold transition-colors ${on ? "border-transparent text-white" : "border-border bg-background hover:bg-muted"}`}
+              style={on ? { background: grad } : undefined}
+            >
+              {on ? "✓" : "+"} {s.name}
+              {term && <span className={`text-[11px] ${on ? "text-white/75" : "text-muted-foreground"}`}>· {c.name}</span>}
+            </button>
+          );
+        })}
+        {pool.length === 0 && <p className="text-sm text-muted-foreground">No skill matches “{q}”. Use “Other Services” below.</p>}
+      </div>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { GpaMark } from "@/components/getpros/GpaMark";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
@@ -118,10 +119,18 @@ export function ProSignup() {
             ))}
           </div>
         </div>
-        <div className="mt-10 flex items-start gap-2 text-sm font-semibold text-primary">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {t.tagline}
+        <div className="relative mt-8 overflow-hidden rounded-[22px] p-5 text-white shadow-[0_24px_50px_-28px_rgba(6,20,54,.7)] sm:p-6" style={{ background: "radial-gradient(70% 120% at 100% 0%, rgba(0,168,173,.4) 0, transparent 60%), linear-gradient(135deg,#061436 0%,#1b387b 55%,#006199 100%)" }}>
+          <div className="flex items-center gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl" style={{ background: "linear-gradient(120deg,#2453c9,#0a7fc0 50%,#00a8ad)" }}>
+              <GpaMark className="w-7" accent="#6ff2ea" />
+            </span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/75">GetPros Partners</span>
+          </div>
+          <h1 className="mt-4 text-[clamp(1.6rem,6vw,2rem)] font-extrabold leading-tight tracking-tight">{t.title}</h1>
+          <div className="mt-2 flex items-start gap-2 text-sm font-semibold text-[#6ff2ea]">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {t.tagline}
+          </div>
         </div>
-        <h1 className="mt-3 text-3xl font-black">{t.title}</h1>
         {user && profile?.role !== "provider" ? (
           <div className="mt-6 border-y border-border py-6">
             <p>{t.customerAccount}</p>
