@@ -197,6 +197,13 @@
       "when": 1796270844240,
       "tag": "0027_harden_booking_profile_job_quote_and_media_access",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796275650504,
+      "tag": "0028_lock_profile_role_and_definer_grants",
+      "breakpoints": true
     }
   ]
 }
