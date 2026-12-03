@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { allowAi, AI_LIMIT_MESSAGE } from "./ai-rate-limit.server";
 
 const MAX_AUDIO_B64 = 8 * 1024 * 1024;
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/audio/transcriptions";
@@ -39,6 +40,7 @@ export const transcribeVoice = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }) => {
+    if (!allowAi("voice")) throw new Error(AI_LIMIT_MESSAGE);
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("Missing LOVABLE_API_KEY");
 

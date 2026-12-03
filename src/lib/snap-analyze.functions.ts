@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { allowAi, AI_LIMIT_MESSAGE } from "./ai-rate-limit.server";
 import {
   SYSTEM_PROMPT,
   buildUserPrompt,
@@ -37,6 +38,7 @@ export const analyzeSnap = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }) => {
+    if (!allowAi("snap")) throw new Error(AI_LIMIT_MESSAGE);
     const images = data.imageDataUrls?.length ? data.imageDataUrls : data.imageDataUrl ? [data.imageDataUrl] : [];
     const hasMedia = images.length > 0;
     const note = data.note?.trim();
