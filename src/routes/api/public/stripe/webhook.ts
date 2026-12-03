@@ -93,6 +93,12 @@ async function handleEvent(event: Stripe.Event, admin: Admin) {
         const { recordSavedCard } = await import("@/lib/payments.server");
         await recordSavedCard(admin, bookingId, si.payment_method, false);
       }
+      const orderId = si.metadata?.order_id;
+      if (orderId && typeof si.payment_method === "string") {
+        // Backup for the order page's own confirm call; idempotent.
+        const { markOrderPlaced } = await import("@/lib/orders.server");
+        await markOrderPlaced(admin, orderId, si.payment_method);
+      }
       break;
     }
     case "payment_intent.amount_capturable_updated":

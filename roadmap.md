@@ -52,3 +52,6 @@
 - [x] Pro signup form: English / Español switch (all form text, errors and screen-reader labels; entered values kept)
 
 - [x] Add "Keep 1000n your first 3 jobs. Keep 85 0x0p+0fter that." to the homepage banner (preview only)
+
+- [x] Nationwide order flow: Book Now → Small/Standard/Large → address & time → card saved (Stripe test) → order confirmed + receipt; orders in My bookings and admin.
+- [ ] Owner: assign a pro to each new order by hand (orders appear on the admin Approve pros page + email to info@getpros.ai).

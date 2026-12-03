@@ -1200,6 +1200,103 @@ export type Database = {
           },
         ]
       }
+      service_orders: {
+        Row: {
+          booking_id: string | null
+          category_slug: string
+          contact_phone: string | null
+          created_at: string
+          currency: string
+          customer_id: string
+          details: string | null
+          id: string
+          idempotency_key: string
+          matched_provider_id: string | null
+          order_number: string
+          package: string
+          package_label: string
+          payment_method_id: string | null
+          payment_status: string
+          placed_at: string | null
+          preferred_date: string
+          preferred_window: string
+          service_address: string
+          service_fee_cents: number
+          service_name: string
+          service_slug: string
+          service_timezone: string
+          service_zip: string
+          status: string
+          stripe_setup_intent_id: string | null
+          subtotal_cents: number
+          total_cents: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id?: string | null
+          category_slug: string
+          contact_phone?: string | null
+          created_at?: string
+          currency?: string
+          customer_id: string
+          details?: string | null
+          id?: string
+          idempotency_key: string
+          matched_provider_id?: string | null
+          order_number?: string
+          package: string
+          package_label: string
+          payment_method_id?: string | null
+          payment_status?: string
+          placed_at?: string | null
+          preferred_date: string
+          preferred_window: string
+          service_address: string
+          service_fee_cents: number
+          service_name: string
+          service_slug: string
+          service_timezone: string
+          service_zip: string
+          status?: string
+          stripe_setup_intent_id?: string | null
+          subtotal_cents: number
+          total_cents: number
+          updated_at?: string
+        }
+        Update: {
+          booking_id?: string | null
+          category_slug?: string
+          contact_phone?: string | null
+          created_at?: string
+          currency?: string
+          customer_id?: string
+          details?: string | null
+          id?: string
+          idempotency_key?: string
+          matched_provider_id?: string | null
+          order_number?: string
+          package?: string
+          package_label?: string
+          payment_method_id?: string | null
+          payment_status?: string
+          placed_at?: string | null
+          preferred_date?: string
+          preferred_window?: string
+          service_address?: string
+          service_fee_cents?: number
+          service_name?: string
+          service_slug?: string
+          service_timezone?: string
+          service_zip?: string
+          status?: string
+          stripe_setup_intent_id?: string | null
+          subtotal_cents?: number
+          total_cents?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       service_requests: {
         Row: {
           accepted_quote_id: string | null

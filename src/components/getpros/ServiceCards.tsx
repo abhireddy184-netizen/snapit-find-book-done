@@ -40,7 +40,7 @@ export function ServiceCard({ cat, sv, priority }: { cat: MasterCategory; sv: Su
             <b className="text-[20px] font-extrabold text-primary">{fromPrice(sv)}<span className="text-muted-foreground">*</span></b>
             <span className="ml-1 text-[12.5px] text-muted-foreground">up to {formatPrice(sv.priceHigh, sv.priceHigh).split(/[–-]/).pop()!.trim()}</span>
           </div>
-          <Link to="/services/$category/$service" params={{ category: cat.slug, service: sv.slug }} hash="book" className="gp-btn gp-btn-cta gp-btn-sm relative z-[2] min-h-[40px] px-4" aria-label={`Book ${sv.name}`}>
+          <Link to="/order" search={{ category: cat.slug, service: sv.slug }} className="gp-btn gp-btn-cta gp-btn-sm relative z-[2] min-h-[40px] px-4" aria-label={`Book ${sv.name}`}>
             Book Now
           </Link>
         </div>

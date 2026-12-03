@@ -115,11 +115,11 @@ function HistoryPage() {
                     </div>
                     <div className="mt-2 flex items-center gap-2">
                       <Link
-                        to="/search"
-                        search={{ q: "", loc: "" }}
+                        to="/order"
+                        search={entry.analysis.categorySlug ? { category: entry.analysis.categorySlug } : {}}
                         className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20"
                       >
-                        Find pros <ArrowRight className="h-3 w-3" />
+                        Order now <ArrowRight className="h-3 w-3" />
                       </Link>
                       <button
                         onClick={() => remove(entry.id)}

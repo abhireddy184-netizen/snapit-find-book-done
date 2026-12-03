@@ -565,18 +565,21 @@ function BookPage() {
                       </li>
                     ))}
                   </ul>
+                  <Link to="/order" search={{ ...(suggestSlug ? { category: suggestSlug } : {}), ...(jobId ? { job: jobId } : {}) }} className="mt-4 block text-center text-sm font-semibold text-primary">
+                    None of these work for you? Place an order and we'll assign a pro
+                  </Link>
                 </div>
               ) : (
                 <>
                   <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-muted">
                     <AlertTriangle className="h-6 w-6 text-muted-foreground" />
                   </div>
-                  <h1 className="mt-3 text-xl font-black">No verified pro available yet</h1>
+                  <h1 className="mt-3 text-xl font-black">No pro listed nearby yet</h1>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    GetPros only books real, verified pros who are accepting work. Browse other services or check back soon.
+                    Place your order anyway — pick a job size and time, and we'll assign a verified pro. $0 today; you're charged only after the job is done.
                   </p>
-                  <Link to="/search" search={{ q: "", loc: "", pros: 1 }} className="gp-btn gp-btn-brand mt-4">
-                    Find a pro <ChevronRight className="h-4 w-4" />
+                  <Link to="/order" search={{ ...(suggestSlug ? { category: suggestSlug } : {}), ...(jobId ? { job: jobId } : {}) }} className="gp-btn gp-btn-cta mt-4">
+                    Place an order <ChevronRight className="h-4 w-4" />
                   </Link>
                 </>
               )}

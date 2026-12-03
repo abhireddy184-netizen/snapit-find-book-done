@@ -996,8 +996,24 @@ function RequestProCard({
     <form onSubmit={submit} noValidate className="rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/5 to-card p-5 shadow-sm">
       <h3 className="text-lg font-black">Request a pro</h3>
       <p className="mt-1 text-sm text-muted-foreground">
-        No verified {analysis.category || "service"} pro covers this area yet. Send your request and we'll find one for you.
+        No verified {analysis.category || "service"} pro covers this area yet. Place an order and we'll assign one — $0 today, charged only after the job is done.
       </p>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          let jobId: string | null = null;
+          if (user) {
+            jobId = await createJobFromAnalysis({ customerId: user.id, analysis, imageDataUrl: image }).then((j) => j.id).catch(() => null);
+          }
+          await navigate({ to: "/order", search: { ...(analysis.categorySlug ? { category: analysis.categorySlug } : {}), ...(jobId ? { job: jobId } : {}) } });
+        }}
+        className="gp-btn gp-btn-cta mt-3 w-full"
+      >
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Order this service
+      </button>
+      <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Or just send a request (no card)</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="block sm:col-span-2">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service address (with ZIP)</span>

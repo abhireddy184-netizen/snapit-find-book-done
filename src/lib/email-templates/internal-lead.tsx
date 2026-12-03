@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from '@/lib/brand'
 
 export const INTERNAL_LEAD_RECIPIENT = CONTACT_EMAIL
 
-export type LeadType = 'provider' | 'subscriber' | 'early_access' | 'account' | 'booking' | 'profile_complete'
+export type LeadType = 'provider' | 'subscriber' | 'early_access' | 'account' | 'booking' | 'profile_complete' | 'order'
 
 interface Props {
   leadType?: LeadType
@@ -35,6 +35,7 @@ const TYPE_LABEL: Record<LeadType, string> = {
   early_access: 'Customer early access',
   account: 'New account',
   booking: 'Booking request',
+  order: 'New service order (card saved, needs a pro)',
   profile_complete: 'Pro business profile completed — needs manual review',
 }
 
@@ -94,6 +95,7 @@ export const template = {
     const p = d as Props
     if (p.leadType === 'provider') return `New GetPros Pro lead — ${p.service ?? 'Unknown category'} — ${leadPlace(p)}`
     if (p.leadType === 'early_access') return `New GetPros early-access lead — ${p.service ?? 'Unknown service'} — ${leadPlace(p)}`
+    if (p.leadType === 'order') return `New GetPros order — ${p.service ?? 'Service'} — ${p.zip ?? ''} — ${p.email ?? 'unknown'}`
     if (p.leadType === 'booking') return `New GetPros booking request — ${p.service ?? 'Service'} — ${p.email ?? 'unknown'}`
     if (p.leadType === 'profile_complete') return `GetPros Pro profile ready for review — ${p.businessName ?? 'Pro'} — ${p.service ?? ''} ${p.zip ?? ''}`.trim()
     if (p.leadType === 'account') return `New GetPros ${p.service ?? 'account'} — ${p.email ?? 'unknown'}`

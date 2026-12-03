@@ -10,6 +10,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { adminRefundBooking } from "@/lib/payments.functions";
 import { adminSetProviderVerification } from "@/lib/provider-verification.functions";
 import { formatCents } from "@/lib/pricing";
+import { MyOrders } from "@/components/getpros/MyOrders";
 
 export const Route = createFileRoute("/_authenticated/admin/providers")({
   head: () => ({
@@ -90,6 +91,7 @@ function AdminProviders() {
         <AdminHeader title="Approve pros" subtitle="New pros can't be booked until you approve them here." />
         {error && <p className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
         <RefundBox />
+        <div className="mt-6"><MyOrders admin /></div>
         {list.isLoading && <Center><Loader2 className="h-5 w-5 animate-spin" /></Center>}
 
         <h2 className="mt-6 text-sm font-bold uppercase tracking-wider text-muted-foreground">Waiting for approval ({waiting.length})</h2>

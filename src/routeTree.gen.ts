@@ -20,6 +20,7 @@ import { Route as HistoryRouteImport } from './routes/history'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as OrderRouteImport } from './routes/order'
 import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -109,6 +110,11 @@ const LegalRoute = LegalRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderRoute = OrderRouteImport.update({
+  id: '/order',
+  path: '/order',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanRoute = PlanRouteImport.update({
@@ -311,6 +317,7 @@ export interface FileRoutesByFullPath {
   '/how-it-works': typeof HowItWorksRoute
   '/legal': typeof LegalRoute
   '/login': typeof LoginRoute
+  '/order': typeof OrderRoute
   '/plan': typeof PlanRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -359,6 +366,7 @@ export interface FileRoutesByTo {
   '/how-it-works': typeof HowItWorksRoute
   '/legal': typeof LegalRoute
   '/login': typeof LoginRoute
+  '/order': typeof OrderRoute
   '/plan': typeof PlanRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -407,6 +415,7 @@ export interface FileRoutesById {
   '/how-it-works': typeof HowItWorksRoute
   '/legal': typeof LegalRoute
   '/login': typeof LoginRoute
+  '/order': typeof OrderRoute
   '/plan': typeof PlanRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
@@ -457,6 +466,7 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/legal'
     | '/login'
+    | '/order'
     | '/plan'
     | '/pricing'
     | '/privacy'
@@ -505,6 +515,7 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/legal'
     | '/login'
+    | '/order'
     | '/plan'
     | '/pricing'
     | '/privacy'
@@ -552,6 +563,7 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/legal'
     | '/login'
+    | '/order'
     | '/plan'
     | '/pricing'
     | '/privacy'
@@ -602,6 +614,7 @@ export interface RootRouteChildren {
   HowItWorksRoute: typeof HowItWorksRoute
   LegalRoute: typeof LegalRoute
   LoginRoute: typeof LoginRoute
+  OrderRoute: typeof OrderRoute
   PlanRoute: typeof PlanRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -702,6 +715,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order': {
+      id: '/order'
+      path: '/order'
+      fullPath: '/order'
+      preLoaderRoute: typeof OrderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/plan': {
@@ -1030,6 +1050,7 @@ const rootRouteChildren: RootRouteChildren = {
   HowItWorksRoute: HowItWorksRoute,
   LegalRoute: LegalRoute,
   LoginRoute: LoginRoute,
+  OrderRoute: OrderRoute,
   PlanRoute: PlanRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,

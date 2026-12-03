@@ -1,11 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { Camera, CheckCircle2, ShieldCheck, Clock, CalendarDays } from "lucide-react";
 import { AppShell } from "@/components/getpros/AppShell";
 import { getService, formatPrice } from "@/lib/catalog";
-import { recallLocation } from "@/lib/search-intent";
 import { serviceScene, categoryScene } from "@/lib/scenes";
 import { ServiceCard } from "@/components/getpros/ServiceCards";
+import { packagesFor, packagePriceDollars } from "@/lib/order-packages";
 
 export const Route = createFileRoute("/services/$category/$service")({
   loader: ({ params }) => {
@@ -59,21 +58,15 @@ export const Route = createFileRoute("/services/$category/$service")({
   component: ServicePage,
 });
 
-const PACKAGES: Record<string, Array<[string, string, number]>> = {
-  cleaning: [["Studio / 1 bedroom", "Up to 1 bed, 1 bath", 1], ["2–3 bedrooms", "Most homes", 1.6], ["4+ bedrooms", "Large homes", 2.3]],
-  _default: [["Small job", "Quick fix or a single item", 1], ["Standard job", "Most common scope", 1.45], ["Large job", "More time, parts or rooms", 2]],
-};
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 
 function ServicePage() {
   const params = Route.useParams();
   const { category, service } = getService(params.category, params.service)!;
   const img = serviceScene(category.slug, service.slug) ?? categoryScene(category.slug);
-  const pkgs = PACKAGES[category.slug] ?? PACKAGES["_default"]!;
+  const pkgs = packagesFor(category.slug);
   const more = category.services.filter((x) => x.slug !== service.slug).slice(0, 3);
-  const [savedLoc, setSavedLoc] = useState("");
-  useEffect(() => setSavedLoc(recallLocation()), []);
-  const bookSearch = { q: service.name, loc: savedLoc, pros: 1 } as never;
+  const orderSearch = { category: category.slug, service: service.slug };
 
   return (
     <AppShell>
@@ -101,11 +94,11 @@ function ServicePage() {
             <section id="book" className="gp-panel scroll-mt-24 p-4 md:p-6">
               <h2 className="mb-3 text-lg font-extrabold md:mb-4 md:text-xl">Choose a package</h2>
               <ul className="flex flex-col gap-3">
-                {pkgs.map(([name, sub, mult]) => (
-                  <li key={name}>
-                    <Link to="/search" search={bookSearch} className="flex items-center justify-between gap-3 rounded-[12px] border border-border p-3.5 transition-colors hover:border-secondary md:p-4">
+                {pkgs.map(({ id, name, sub, multiplier }) => (
+                  <li key={id}>
+                    <Link to="/order" search={{ ...orderSearch, package: id }} className="flex items-center justify-between gap-3 rounded-[12px] border border-border p-3.5 transition-colors hover:border-secondary md:p-4">
                       <div className="min-w-0"><b className="block text-[15px]">{name}</b><span className="text-[13px] text-muted-foreground md:text-sm">{sub}</span></div>
-                      <b className="shrink-0 text-primary">from {usd(service.priceLow * mult)}</b>
+                      <b className="shrink-0 text-primary">{usd(packagePriceDollars(service.priceLow, multiplier))}</b>
                     </Link>
                   </li>
                 ))}
@@ -116,7 +109,7 @@ function ServicePage() {
           <aside className="gp-panel hidden flex-col gap-4 p-6 md:flex lg:sticky lg:top-28">
             <div className="text-sm text-muted-foreground">Typical price</div>
             <div className="text-3xl font-extrabold">{formatPrice(service.priceLow, service.priceHigh)}</div>
-            <Link to="/search" search={bookSearch} className="gp-btn gp-btn-cta gp-btn-lg"><CalendarDays className="h-[18px] w-[18px]" />Book Now</Link>
+            <Link to="/order" search={orderSearch} className="gp-btn gp-btn-cta gp-btn-lg"><CalendarDays className="h-[18px] w-[18px]" />Book Now</Link>
             <Link to="/snap" className="gp-btn gp-btn-secondary"><Camera className="h-[17px] w-[17px]" />Not sure? Show GP</Link>
             <ul className="flex flex-col gap-2 border-t border-border pt-4 text-sm">
               {["Verified, approved pros only", "Price breakdown before you pay", "Free cancellation 24h+ before"].map((t) => (
@@ -138,7 +131,7 @@ function ServicePage() {
           <span className="block text-[12px] text-muted-foreground">Typical price</span>
           <b className="text-[17px]">{formatPrice(service.priceLow, service.priceHigh)}</b>
         </div>
-        <Link to="/search" search={bookSearch} className="gp-btn gp-btn-cta"><CalendarDays className="h-[17px] w-[17px]" />Book Now</Link>
+        <Link to="/order" search={orderSearch} className="gp-btn gp-btn-cta"><CalendarDays className="h-[17px] w-[17px]" />Book Now</Link>
       </div>
     </AppShell>
   );

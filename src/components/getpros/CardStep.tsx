@@ -12,6 +12,10 @@ export function CardStep(props: {
   amounts: Amounts;
   proName: string;
   onSaved: (setupIntentId: string) => Promise<void>;
+  /** Overrides the explanation under the title (used by service orders). */
+  note?: string;
+  buttonLabel?: string;
+  returnPath?: string;
 }) {
   const [stripeInstance, setStripeInstance] = useState<Stripe | null>(null);
   useEffect(() => {
@@ -28,7 +32,7 @@ export function CardStep(props: {
   );
 }
 
-function CardForm({ amounts, proName, onSaved }: Parameters<typeof CardStep>[0]) {
+function CardForm({ amounts, proName, onSaved, note, buttonLabel, returnPath }: Parameters<typeof CardStep>[0]) {
   const stripe = useStripe();
   const elements = useElements();
   const [busy, setBusy] = useState(false);
@@ -41,7 +45,7 @@ function CardForm({ amounts, proName, onSaved }: Parameters<typeof CardStep>[0])
     const { error: err, setupIntent } = await stripe.confirmSetup({
       elements,
       redirect: "if_required",
-      confirmParams: { return_url: typeof window !== "undefined" ? `${window.location.origin}/dashboard` : "https://getpros.ai/dashboard" },
+      confirmParams: { return_url: typeof window !== "undefined" ? `${window.location.origin}${returnPath ?? "/dashboard"}` : `https://getpros.ai${returnPath ?? "/dashboard"}` },
     });
     if (err || !setupIntent) {
       setError(err?.message ?? "We couldn't save your card. Please try again.");
@@ -55,8 +59,7 @@ function CardForm({ amounts, proName, onSaved }: Parameters<typeof CardStep>[0])
     <div className="surface-card p-5 sm:p-6">
       <h2 className="text-xl font-black">Add a card</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        You won't be charged now. We place a hold 2 days before the job and charge only after {proName} finishes and
-        you approve (or 48 hours after completion).
+        {note ?? `You won't be charged now. We place a hold 2 days before the job and charge only after ${proName} finishes and you approve (or 48 hours after completion).`}
       </p>
       <dl className="mt-4 space-y-1.5 rounded-xl border border-border p-4 text-sm">
         <div className="flex justify-between"><dt className="text-muted-foreground">Job price</dt><dd>{formatCents(amounts.subtotal_cents)}</dd></div>
@@ -73,7 +76,7 @@ function CardForm({ amounts, proName, onSaved }: Parameters<typeof CardStep>[0])
         style={{ background: "var(--gradient-primary)" }}
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
-        Save card and send request
+        {buttonLabel ?? "Save card and send request"}
       </button>
       <p className="mt-3 text-center text-xs text-muted-foreground">
         Free cancellation until 24 hours before the start. Later cancellations cost {formatCents(2500)}.

@@ -19,7 +19,9 @@ const PAID_LABEL: Record<string, string> = {
 };
 
 /** Branded GetPros receipt for one booking. "Download PDF" uses the browser's Save-as-PDF print dialog. */
-export function BookingReceipt({ booking, onClose }: { booking: Booking; onClose: () => void }) {
+export type ReceiptBooking = Pick<Booking, "id" | "service" | "created_at" | "subtotal_cents" | "service_fee_cents" | "total_cents" | "scheduled_date" | "scheduled_time" | "provider_name_snapshot" | "service_address" | "currency"> & { payment_status: string; completed_at?: string | null; receipt_no?: string };
+
+export function BookingReceipt({ booking, onClose }: { booking: ReceiptBooking; onClose: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
@@ -27,7 +29,7 @@ export function BookingReceipt({ booking, onClose }: { booking: Booking; onClose
     return () => { window.removeEventListener("keydown", onKey); document.body.classList.remove("gp-receipt-open"); };
   }, [onClose]);
 
-  const ref = `GP-${booking.id.slice(0, 8).toUpperCase()}`;
+  const ref = booking.receipt_no ?? `GP-${booking.id.slice(0, 8).toUpperCase()}`;
   const issued = new Date(booking.completed_at ?? booking.created_at).toLocaleDateString("en-US", { dateStyle: "medium" });
   const status = PAID_LABEL[booking.payment_status] ?? booking.payment_status.replace("_", " ");
   const paid = status === "Paid";

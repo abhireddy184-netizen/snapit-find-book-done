@@ -3,6 +3,7 @@ import { AppShell } from "@/components/getpros/AppShell";
 import { AccountFrame } from "@/components/getpros/AccountFrame";
 import { BookingHistory } from "@/components/getpros/BookingHistory";
 import { useAuth } from "@/lib/auth";
+import { MyOrders } from "@/components/getpros/MyOrders";
 
 export const Route = createFileRoute("/_authenticated/bookings")({
   head: () => ({
@@ -20,6 +21,7 @@ function BookingsPage() {
   return (
     <AppShell>
       <AccountFrame title="My bookings">
+        <MyOrders userId={user?.id} />
         <BookingHistory userId={user?.id} />
       </AccountFrame>
     </AppShell>
