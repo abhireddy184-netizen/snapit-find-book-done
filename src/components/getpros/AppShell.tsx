@@ -9,7 +9,7 @@ import { FloatingProCta } from "./FloatingProCta";
 import { LocationGate } from "./LocationPicker";
 import { ThemeToggle } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
-import { setPreferredLanguage } from "@/lib/language-preference";
+import { setPreferredLanguage, usePreferredLanguage } from "@/lib/language-preference";
 import {
   Sheet,
   SheetClose,
@@ -74,7 +74,7 @@ function TopBar() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/60 bg-white/75 shadow-[0_6px_24px_-18px_rgba(18,44,107,.35)] backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-background/80">
       <div className="gp-wrap flex h-16 items-center gap-3 lg:h-[72px]">
-        <Logo />
+        <Logo wordmarkClassName="max-md:!text-[25px]" />
         <nav aria-label="Main" className="mx-auto hidden items-center gap-0.5 xl:flex">
           {NAV.map((n) => (
             <Link
@@ -128,7 +128,7 @@ function TopBar() {
         </div>
       </div>
       {showProEntry && !user && (
-        <nav aria-label="Pro recruitment languages" className="border-t border-secondary/10 bg-secondary/5">
+        <nav aria-label="Pro recruitment languages" className="hidden md:block border-t border-secondary/10 bg-secondary/5">
           <div className="gp-wrap flex h-[30px] items-center justify-between gap-3 text-[10px] leading-none sm:justify-center sm:text-[11px]">
             <span className="whitespace-nowrap font-medium text-muted-foreground">No lead fees for Pros</span>
             <Link
@@ -230,6 +230,7 @@ function MobileMenu() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const dashboardTo = profile?.role === "provider" ? "/provider-dashboard" : "/dashboard";
   const isPro = !!user && profile?.role === "provider";
+  const { language, chooseLanguage } = usePreferredLanguage();
   const row = "flex min-h-[48px] items-center justify-between rounded-[12px] px-3 font-semibold";
   return (
     <Sheet>
@@ -298,6 +299,23 @@ function MobileMenu() {
               <Link to="/pro/login" className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-dashed border-border text-sm font-semibold text-secondary-strong hover:bg-muted">Are you a Pro? Pro sign in</Link>
             </SheetClose>
           )}
+          <div className="flex min-h-11 items-center justify-between rounded-xl bg-muted/60 px-3">
+            <span className="text-sm font-semibold">Language</span>
+            <div role="group" aria-label="Language" className="inline-flex rounded-full bg-card p-0.5 text-[13px] font-semibold ring-1 ring-border">
+              {(["en", "es"] as const).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  lang={l}
+                  aria-pressed={language === l}
+                  onClick={() => chooseLanguage(l)}
+                  className={cn("min-h-8 rounded-full px-3", language === l ? "bg-secondary text-secondary-foreground" : "text-muted-foreground")}
+                >
+                  {l === "en" ? "English" : "Español"}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="flex min-h-11 items-center justify-between rounded-xl bg-muted/60 px-3">
             <span className="text-sm font-semibold">Appearance</span>
             <ThemeToggle />

@@ -42,14 +42,17 @@ export function Logo({
   onColor = false,
   /** The tagline belongs in the footer; the header lockup stays a single line. */
   showTagline = false,
+  /** Extra wordmark classes, e.g. a larger mobile size in the header. */
+  wordmarkClassName = "",
 }: {
+  wordmarkClassName?: string;
   compact?: boolean;
   onColor?: boolean;
   showTagline?: boolean;
 }) {
   return (
     <Link to="/" className="flex min-w-0 items-center" aria-label="GetPros.ai home">
-      <Wordmark size={compact ? 19 : 22} onColor={onColor} className="sm:text-[24px]" />
+      <Wordmark size={compact ? 19 : 22} onColor={onColor} className={`sm:text-[24px] ${wordmarkClassName}`} />
       {showTagline && (
         <span
           className={`ml-3 hidden truncate text-xs font-medium sm:block ${onColor ? "text-white/80" : "text-muted-foreground"}`}

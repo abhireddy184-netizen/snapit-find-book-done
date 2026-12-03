@@ -189,7 +189,7 @@ export function HomeHeroCarousel() {
                         {...(c.params ? { params: c.params as never } : {})}
                         {...(c.search ? { search: c.search as never } : {})}
                         tabIndex={k === i ? 0 : -1}
-                        className={`${j === 0 ? "inline-flex" : "hidden sm:inline-flex"} min-h-12 items-center gap-2 rounded-full px-5 text-sm font-bold transition-transform hover:scale-[1.01] md:min-h-[52px] md:px-7 md:text-base ${ctaCls[c.kind]}`}
+                        className={`${j === 0 ? "inline-flex" : "hidden sm:inline-flex"} ${c.label === PRO_CTA.label ? "min-h-[52px] px-6 text-[15.5px]" : "min-h-12 px-5 text-sm"} items-center gap-2 rounded-full font-bold transition-transform hover:scale-[1.01] md:min-h-[52px] md:px-7 md:text-base ${ctaCls[c.kind]}`}
                         style={c.kind === "cta" ? { background: "linear-gradient(120deg, #2453c9 0%, #0a7fc0 50%, #00a8ad 100%)" } : undefined}
                       >
                         {c.icon === "cam" && <Camera className="h-[18px] w-[18px]" />}

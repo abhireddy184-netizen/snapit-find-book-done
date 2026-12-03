@@ -14,7 +14,7 @@ import {
   type ScriptKey,
 } from "@/lib/pulse-copy";
 import { cn } from "@/lib/utils";
-import { LANGUAGE_PREFERENCE_KEY } from "@/lib/language-preference";
+import { LANGUAGE_CHANGE_EVENT, LANGUAGE_PREFERENCE_KEY } from "@/lib/language-preference";
 import { markPulseGreetingSeen, shouldShowPulseGreeting } from "@/lib/pulse-greeting";
 import { GpaMark } from "./GpaMark";
 
@@ -120,6 +120,16 @@ export function SupportChat() {
   };
   useEffect(() => { launcherEntered = true; }, []);
   const t = PULSE_COPY[lang];
+
+  // Follow site language switches made elsewhere (header menu, sign-up toggle).
+  useEffect(() => {
+    const onChange = (e: Event) => {
+      const next = (e as CustomEvent).detail;
+      if (next === "en" || next === "es") setLang(next);
+    };
+    window.addEventListener(LANGUAGE_CHANGE_EVENT, onChange);
+    return () => window.removeEventListener(LANGUAGE_CHANGE_EVENT, onChange);
+  }, []);
 
   // While the first-visit greeting shows, the home trust chips step aside on mobile.
   useEffect(() => {
