@@ -45,7 +45,7 @@ export async function eligibleProviderIds(admin: Admin, categorySlug: string, zi
   const ids = pros.map((p) => p.user_id);
   const [svc, pay, hrs] = await Promise.all([
     admin.from("provider_services").select("user_id, category_slug").in("user_id", ids),
-    admin.from("provider_payout_accounts").select("provider_id").in("user_id", ids).eq("charges_enabled", true).eq("payouts_enabled", true),
+    admin.from("provider_payout_accounts").select("provider_id").in("provider_id", ids).eq("charges_enabled", true).eq("payouts_enabled", true),
     admin.from("provider_availability").select("provider_id").in("provider_id", ids),
   ]);
   if (svc.error || pay.error || hrs.error) throw svc.error ?? pay.error ?? hrs.error;
