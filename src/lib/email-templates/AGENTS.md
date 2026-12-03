@@ -1,0 +1,1 @@
+- All email templates share the dark GetPros email system in src/lib/email-templates/brand.tsx (EmailShell/EmailHero/ShareBlock/EmailFooter, email-only tokens); pro emails share the Pro sign-up link, customer emails share https://getpros.ai; why: one consistent look without touching site colours.
