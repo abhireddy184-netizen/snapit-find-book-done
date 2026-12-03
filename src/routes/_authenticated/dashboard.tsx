@@ -7,7 +7,7 @@ import { computeBookingAmounts, formatCents } from "@/lib/pricing";
 import { CardStep } from "@/components/getpros/CardStep";
 import { BookingReceipt } from "@/components/getpros/BookingReceipt";
 import { CONTACT_EMAIL } from "@/lib/brand";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarDays, Bookmark, MessageCircle, User, MapPin, Star, ShieldCheck, Camera, LogOut, Loader2, ClipboardList, ArrowRight, Trash2, Receipt } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -39,8 +39,15 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
       { name: "twitter:description", content: "Bookings, messages and saved pros — all in one place." },
     ],
   }),
-  component: Dashboard,
+  validateSearch: (search: Record<string, unknown>): { tab?: string } =>
+    typeof search["tab"] === "string" ? { tab: search["tab"] as string } : {},
+  component: DashboardRoute,
 });
+
+function DashboardRoute() {
+  const { tab } = Route.useSearch();
+  return <Dashboard initialTab={tab ?? "jobs"} />;
+}
 
 const tabs = [
   { id: "jobs", label: "Jobs", icon: ClipboardList },
@@ -50,8 +57,18 @@ const tabs = [
   { id: "profile", label: "Profile", icon: User },
 ];
 
-function Dashboard() {
-  const [tab, setTab] = useState("jobs");
+/** Shared account frame. /dashboard, /bookings and /profile each render it with their own section. */
+export function Dashboard({ initialTab = "jobs" }: { initialTab?: string }) {
+  const [tab, setTabState] = useState(initialTab);
+  const navigate = useNavigate();
+  useEffect(() => setTabState(initialTab), [initialTab]);
+  // Bookings and Profile are their own pages; the other sections live on /dashboard.
+  const setTab = (id: string) => {
+    if (id === "bookings") void navigate({ to: "/bookings" });
+    else if (id === "profile") void navigate({ to: "/profile" });
+    else if (initialTab === "bookings" || initialTab === "profile") void navigate({ to: "/dashboard", search: { tab: id } });
+    else setTabState(id);
+  };
   const { profile, user } = useAuth();
   const firstName = (profile?.full_name || "").split(" ")[0] || "there";
 

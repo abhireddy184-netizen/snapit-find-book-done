@@ -283,12 +283,12 @@ function BottomNav() {
     { key: "home", to: "/", label: "Home", icon: Home },
     { key: "services", to: "/services", label: "Services", icon: LayoutGrid },
   ];
-  const right: Array<{ key: string; to: "/dashboard" | "/login"; label: string; icon: typeof Home }> = [
-    { key: "bookings", to: "/dashboard", label: "Bookings", icon: CalendarDays },
-    user ? { key: "profile", to: "/dashboard", label: "Profile", icon: User } : { key: "login", to: "/login", label: "Log in", icon: User },
+  const right: Array<{ key: string; to: "/bookings" | "/profile" | "/login"; label: string; icon: typeof Home }> = [
+    { key: "bookings", to: "/bookings", label: "Bookings", icon: CalendarDays },
+    user ? { key: "profile", to: "/profile", label: "Profile", icon: User } : { key: "login", to: "/login", label: "Profile", icon: User },
   ];
   const Tab = ({ it }: { it: { key: string; to: string; label: string; icon: typeof Home } }) => {
-    const active = it.key === "home" ? pathname === "/" : pathname.startsWith(it.to) && it.key !== "profile";
+    const active = it.key === "home" ? pathname === "/" : pathname.startsWith(it.to) || (it.key === "login" && pathname.startsWith("/register"));
     const Icon = it.icon;
     return (
       <Link
