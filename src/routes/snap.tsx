@@ -457,11 +457,10 @@ function SnapPage() {
         )}
         {!analysis && !loading && !image && (
         <div className="pt-2">
-          <h1 className="text-3xl font-black tracking-tight md:text-4xl">Show GP the problem.</h1>
-          <p className="mt-1 text-sm font-semibold text-muted-foreground">
-            Show it <span aria-hidden>→</span> AI understands <span aria-hidden>→</span> Get matched <span aria-hidden>→</span> Book
+          <h1 className="text-[clamp(26px,4vw,40px)] font-extrabold leading-tight tracking-[-0.03em]">Show GP the Problem</h1>
+          <p className="mt-1.5 max-w-2xl text-[14.5px] text-muted-foreground md:text-[17px]">
+            Take a photo, record a video, speak or type. GP helps you understand the problem and find the right professional.
           </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">No account needed to start.</p>
         </div>
         )}
 
@@ -492,34 +491,46 @@ function SnapPage() {
         />
 
         {!image && !analysis && (
-          <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <CaptureTile
-              icon={Camera}
-              label="Photo"
-              hint="Snap it"
-              onClick={() => cameraRef.current?.click()}
+          <div className="gp-panel mt-5 p-4 md:p-6">
+            <div className="flex items-center gap-3">
+              <span className="gp-bg-brand grid h-12 w-12 shrink-0 place-items-center rounded-full shadow-[0_0_0_3px_var(--card),0_6px_16px_-6px_rgba(18,44,107,.6)]">
+                <GpaMark className="w-8" accent="#6ff2ea" />
+              </span>
+              <div className="min-w-0">
+                <b className="block text-lg font-extrabold leading-tight">Show GP the Problem</b>
+                <span className="text-[13.5px] text-muted-foreground">Photo, video, voice or text. No need to know the trade.</span>
+              </div>
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2.5">
+              {([
+                [Camera, "Photo", () => cameraRef.current?.click()],
+                [Video, "Video", () => (canUseGuidedScan() ? setScanOpen(true) : videoRef.current?.click())],
+                [Upload, "Upload", () => uploadRef.current?.click()],
+              ] as const).map(([Ic, label, go]) => (
+                <button key={label} type="button" onClick={go}
+                  className="flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-[14px] border border-border bg-muted/60 text-[13.5px] font-semibold transition-colors hover:border-secondary hover:text-primary">
+                  <Ic className="h-5 w-5 text-primary" />{label}
+                </button>
+              ))}
+            </div>
+            <label htmlFor="gp-describe" className="mt-5 block text-sm font-bold">Describe the problem</label>
+            <textarea
+              id="gp-describe"
+              value={describeText}
+              onChange={(e) => setDescribeText(e.target.value)}
+              rows={4}
+              placeholder="e.g. Water is pooling under the kitchen sink and the cabinet floor is soft."
+              className="gp-input mt-2 min-h-[110px] resize-y py-3"
             />
-            <CaptureTile
-              icon={Video}
-              label="Video scan"
-              hint="5–10 sec"
-              onClick={() => (canUseGuidedScan() ? setScanOpen(true) : videoRef.current?.click())}
-            />
-            <CaptureTile
-              icon={Upload}
-              label="Upload"
-              hint="From gallery"
-              className="hidden lg:flex"
-              onClick={() => uploadRef.current?.click()}
-            />
-            <CaptureTile
-              icon={MessageCircle}
-              label="Describe it"
-              hint="No photo needed"
-              active={describeMode}
-              className="col-span-2 lg:col-span-1"
-              onClick={() => setDescribeMode((v) => !v)}
-            />
+            <button
+              type="button"
+              onClick={() => void runTextAnalysis()}
+              disabled={describeText.trim().length < 4 || loading}
+              className="gp-btn gp-btn-cta gp-btn-lg mt-4 w-full"
+            >
+              <Sparkles className="h-[18px] w-[18px]" /> Find the right pro
+            </button>
+            <p className="mt-3 text-center text-xs text-muted-foreground">GP gives a first read, not an inspection. Your pro confirms on site. No account needed to start.</p>
           </div>
         )}
 
@@ -535,41 +546,6 @@ function SnapPage() {
               void handleFile(file, "video");
             }}
           />
-        )}
-
-        {/* Mobile: the photo library stays available, but as a quiet secondary
-            action so the camera remains the primary way in. */}
-        {!image && !analysis && (
-          <button
-            type="button"
-            onClick={() => uploadRef.current?.click()}
-            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-border/60 bg-card/60 px-4 text-sm font-semibold text-muted-foreground hover:bg-muted lg:hidden"
-          >
-            <Upload className="h-4 w-4" /> Choose from photo library
-          </button>
-        )}
-
-        {!image && !analysis && describeMode && (
-          <div className="mb-24 mt-4 rounded-3xl border border-secondary/30 bg-card p-5 shadow-sm animate-fade-in md:mb-0">
-            <label className="block text-sm font-bold">Tell us what you need</label>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Plain language is perfect — e.g. “the seat on my sofa has sunk down and feels soft underneath”.
-            </p>
-            <textarea
-              value={describeText}
-              onChange={(e) => setDescribeText(e.target.value)}
-              rows={4}
-              placeholder="Describe the problem or the job you want done…"
-              className="mt-3 w-full resize-none rounded-2xl border border-border/60 bg-background p-3 text-sm outline-none focus:border-secondary"
-            />
-            <GradientButton
-              onClick={() => void runTextAnalysis()}
-              disabled={describeText.trim().length < 4 || loading}
-              className="mt-3 w-full justify-center"
-            >
-              <Sparkles className="h-4 w-4" /> Find the right service
-            </GradientButton>
-          </div>
         )}
 
         {!image && error && (
