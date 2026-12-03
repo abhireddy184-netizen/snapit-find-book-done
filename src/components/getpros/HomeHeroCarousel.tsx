@@ -37,7 +37,7 @@ const SLIDES: Slide[] = [
     body: "Explore detailing, oil changes, batteries and tires. Customer booking becomes available only after local activation.",
     ctas: [PRO_CTA, { label: "Explore auto", to: "/services/$category", params: { category: "auto-mobile" }, kind: "glass" }] },
   { img: teamAsset.url, alt: "A team of GetPros professionals", focus: "50% 35%", eyebrow: "Founding Pros offer", title: "Keep 100% of your", accent: "first 3 jobs",
-    body: "Then keep 85%. No lead fees. Valid through Dec 31, 2026.",
+    body: "Then keep 85%. No lead fees, free sign-up. Ends December 31, 2026.",
     ctas: [{ ...PRO_CTA, kind: "accent" }, { label: "Pro sign-up details", to: "/provider-interest", kind: "glass" }] },
 ];
 
@@ -49,7 +49,6 @@ const HERO_COPY = {
     body: "Set your services, hours and service area.",
     customer: "I need a service",
     soon: "→ coming soon",
-    lastBody: "Then keep 85%. No lead fees. Valid through Dec 31, 2026.",
     service: "Plumbing",
   },
   es: {
@@ -59,7 +58,6 @@ const HERO_COPY = {
     body: "Define tus servicios, horarios y área de servicio.",
     customer: "Necesito un servicio",
     soon: "→ próximamente",
-    lastBody: "Después conserva el 85%. Sin cargos por contactos. Válido hasta el 31 de dic. de 2026.",
     service: "Plomería",
   },
 } as const;
@@ -129,7 +127,6 @@ export function HomeHeroCarousel() {
       >
         <div className="relative h-[540px] sm:h-[500px] lg:h-[540px]" style={{ background: "#061436" }}>
           {SLIDES.map((s, k) => {
-            const isTeam = s.img === teamAsset.url;
             const isFirst = k === 0;
             return (
               <div
@@ -145,14 +142,21 @@ export function HomeHeroCarousel() {
                   alt={s.alt}
                   loading={k === 0 ? "eager" : "lazy"}
                   decoding="async"
-                  className={`absolute inset-x-0 bottom-0 w-full object-cover ${isTeam ? "h-[130%] [object-position:center_bottom] md:h-full md:[object-position:var(--hero-focus)]" : "h-full [object-position:var(--hero-focus)]"}`}
+                  className={isFirst
+                    ? "absolute inset-x-0 bottom-0 h-[130%] w-full object-cover [object-position:center_bottom] md:h-full md:[object-position:var(--hero-focus)]"
+                    : "absolute inset-0 h-full w-full object-cover [object-position:var(--hero-focus)]"}
                   style={{ "--hero-focus": s.focus } as CSSProperties}
                 />
-                <div className="absolute inset-0 md:hidden" style={{ background: "linear-gradient(180deg, rgba(6,20,54,0) 0%, rgba(6,20,54,0) 34%, rgba(6,20,54,.2) 44%, rgba(6,20,54,.68) 52%, rgba(4,12,34,.88) 66%, rgba(3,10,28,.96) 100%)" }} />
+                <div
+                  className="absolute inset-0 md:hidden"
+                  style={{ background: isFirst
+                    ? "linear-gradient(180deg, rgba(6,20,54,0) 0%, rgba(6,20,54,0) 34%, rgba(6,20,54,.2) 44%, rgba(6,20,54,.68) 52%, rgba(4,12,34,.88) 66%, rgba(3,10,28,.96) 100%)"
+                    : "linear-gradient(180deg, rgba(6,20,54,.25) 0%, rgba(6,20,54,.35) 35%, rgba(4,12,34,.92) 100%)" }}
+                />
                 <div className="absolute inset-0 hidden md:block" style={{ background: "linear-gradient(90deg, rgba(4,14,40,.92) 0%, rgba(6,20,54,.72) 38%, rgba(6,20,54,.18) 70%, rgba(6,20,54,0) 100%)" }} />
                 <div className="absolute inset-0 hidden md:block" style={{ background: "radial-gradient(60% 90% at 0% 100%, rgba(0,168,173,.28) 0, transparent 60%)" }} />
 
-                <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 pb-[88px] sm:p-8 sm:pb-[92px] md:inset-y-0 md:max-w-[620px] md:justify-center md:gap-5 md:p-12 lg:p-16">
+                <div className={`absolute inset-x-0 bottom-0 flex flex-col sm:p-8 sm:pb-[92px] md:inset-y-0 md:max-w-[620px] md:justify-center md:gap-5 md:p-12 lg:p-16 ${isFirst ? "gap-2 p-4 pb-[88px]" : "gap-2.5 p-5 pb-[84px]"}`}>
                   <span className="inline-flex items-center gap-2 self-start whitespace-nowrap rounded-full border border-white/20 bg-black/25 py-1 pl-1 pr-3 text-[11px] font-semibold text-white backdrop-blur-md sm:text-[12.5px] md:text-[13.5px]">
                     {isFirst ? (
                       <span className="grid h-[22px] w-[22px] place-items-center rounded-full" style={{ background: "linear-gradient(135deg,#1b387b,#006199 55%,#00959b)" }}><GpaMark className="w-[14px]" accent="#6ff2ea" /></span>
@@ -173,7 +177,7 @@ export function HomeHeroCarousel() {
                     </h2>
                   )}
                   <p className={`max-w-md text-white/85 ${isFirst ? "text-[13.5px] leading-snug md:text-[17px] md:leading-relaxed" : "text-[14.5px] leading-relaxed md:text-[17px]"}`}>
-                    {isFirst ? copy.body : k === SLIDES.length - 1 ? copy.lastBody : s.body}
+                    {isFirst ? copy.body : s.body}
                   </p>
                   {s.offer && <OfferHighlight language={language} />}
                   <div className="mt-1 flex flex-wrap gap-2.5 md:gap-3">
