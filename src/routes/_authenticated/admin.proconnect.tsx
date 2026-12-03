@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Loader2, ShieldAlert, PhoneOff, PhoneCall, RefreshCw, Plus, FlaskConical, Ban, CheckCircle2, CircleDashed, ChevronDown, Lock } from "lucide-react";
 import { AppShell, GradientButton } from "@/components/getpros/AppShell";
-import { AdminHeader } from "@/components/getpros/AdminHeader";
+import { AdminFrame, AdminHeader } from "@/components/getpros/AdminHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { catalog, getCategoryBySlug } from "@/lib/catalog";
@@ -103,13 +103,13 @@ function Dashboard() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl py-4">
+    <AdminFrame><div className="py-0">
       <AdminHeader
         title="GetPros ProConnect"
         subtitle="Track Dallas–Fort Worth Pro recruitment leads, consent and do-not-call status. No calls are placed from this page."
         badges={<>
-          <span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">AI Calling Agent</span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#6ff2ea]/20 px-2.5 py-1 text-xs font-bold text-[#6ff2ea]"><FlaskConical className="h-3.5 w-3.5" /> Simulation mode</span>
+          <span className="rounded-full bg-secondary/15 px-2.5 py-1 text-xs font-bold text-secondary-strong">AI Calling Agent</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground"><FlaskConical className="h-3.5 w-3.5" /> Simulation mode</span>
         </>}
       />
       {msg && <p className={`mt-3 rounded-xl px-3 py-2 text-sm ${msg.kind === "ok" ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>{msg.text}</p>}
@@ -152,7 +152,7 @@ function Dashboard() {
         {!leads.isLoading && filtered.length === 0 && <p className="surface-card p-4 text-sm text-muted-foreground">No leads match these filters.</p>}
         {filtered.map((l) => <LeadCard key={l.id} lead={l} onChanged={refresh} />)}
       </div>
-    </div>
+    </div></AdminFrame>
   );
 }
 

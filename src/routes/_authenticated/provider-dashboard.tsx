@@ -72,52 +72,82 @@ function ProviderDashboard() {
     // Verified pro with an incomplete profile gets one "complete your profile" email (server dedupes).
     if (user?.id) void ensureOnboarding({ data: undefined }).catch(() => {});
   }, [user?.id, ensureOnboarding]);
+  const { signOut } = useAuth();
+  const PHONE_TABS = tabs.slice(0, 4);
   return (
-    <AppShell>
-      <div className="pt-4">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 sm:flex sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-black md:text-3xl">{profile?.full_name || "Your business"}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Manage incoming job requests and your business profile.</p>
+    <AppShell hideBottomNav>
+      <div className="grid gap-6 pb-[calc(84px+env(safe-area-inset-bottom))] pt-1 lg:grid-cols-[230px_minmax(0,1fr)] lg:pb-4 lg:pt-4">
+        {/* Desktop side rail, matched to the GetPros Partner app */}
+        <nav aria-label="Partner" className="gp-panel sticky top-24 hidden h-fit p-2 lg:block">
+          <div className="px-3 pb-2 pt-1 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Partner</div>
+          {tabs.map((t) => {
+            const Icon = t.icon;
+            const on = tab === t.id;
+            return (
+              <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={on ? "page" : undefined}
+                className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-[14.5px] font-semibold transition-colors ${on ? "gp-bg-brand text-white" : "hover:bg-muted"}`}>
+                <Icon className={`h-[17px] w-[17px] ${on ? "" : "text-secondary-strong"}`} />{t.label}
+              </button>
+            );
+          })}
+          <button type="button" onClick={() => void signOut().then(() => window.location.replace("/login"))}
+            className="mt-1 flex min-h-[44px] w-full items-center gap-2.5 rounded-[12px] border-t border-border px-3 text-[14.5px] font-semibold text-[#b2382e] hover:bg-[#fdecea]">
+            <LogOut className="h-[17px] w-[17px]" />Log out
+          </button>
+        </nav>
+
+        <main className="min-w-0">
+          <section className="relative mb-5 overflow-hidden rounded-[24px] bg-[#061436] p-5 text-white md:p-7">
+            <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(0,168,173,.55),transparent_65%)]" />
+            <div className="relative">
+              <p className="text-[13px] font-semibold text-white/70">GetPros Partner</p>
+              <h1 className="truncate text-[22px] font-extrabold tracking-[-0.02em] md:text-[28px]">{profile?.full_name || "Your business"}</h1>
+              <p className="mt-1 text-[13.5px] text-white/75">Manage incoming job requests and your business profile.</p>
+            </div>
+          </section>
+          {profile?.role === "provider" && <ResumeSetupCta userId={user?.id} />}
+          {profile && profile.role !== "provider" && (
+            <div className="mb-4 flex items-start gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-700 dark:text-amber-400">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                Your account is registered as a customer. You can still set up a business profile below, or head to your{" "}
+                <Link to="/dashboard" className="font-semibold underline">customer dashboard</Link>.
+              </span>
+            </div>
+          )}
+          <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:hidden">
+            {tabs.map((t) => {
+              const Icon = t.icon;
+              return (
+                <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-pressed={tab === t.id} className="gp-chip">
+                  <Icon className="h-[15px] w-[15px]" />{t.label}
+                </button>
+              );
+            })}
           </div>
-        </div>
-        {profile?.role === "provider" && <ResumeSetupCta userId={user?.id} />}
-        {profile && profile.role !== "provider" && (
-          <div className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-700 dark:text-amber-400">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>
-              Your account is registered as a customer. You can still set up a business profile below, or head to your{" "}
-              <Link to="/dashboard" className="font-semibold underline">customer dashboard</Link>.
-            </span>
-          </div>
-        )}
+          <h2 className="mb-4 hidden text-[26px] font-extrabold tracking-[-0.02em] lg:block">{tabs.find((t) => t.id === tab)?.label}</h2>
+          {tab === "requests" && <Requests userId={user?.id} />}
+          {tab === "schedule" && <Schedule userId={user?.id} />}
+          {tab === "work" && <ProviderWorkSettings userId={user?.id} />}
+          {tab === "profile" && <BusinessProfile />}
+          {tab === "documents" && <ProviderDocuments userId={user?.id} />}
+        </main>
       </div>
 
-      <div className="mt-6 flex gap-2 overflow-x-auto border-b border-border/60">
-        {tabs.map((t) => {
+      {/* Phone tabs, matched to the Partner app */}
+      <nav aria-label="Partner tabs" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-card/95 px-1 pt-1.5 backdrop-blur-md lg:hidden" style={{ paddingBottom: "calc(6px + env(safe-area-inset-bottom))", boxShadow: "0 -10px 28px -18px rgba(25,35,53,.3)" }}>
+        {PHONE_TABS.map((t) => {
           const Icon = t.icon;
-          const active = tab === t.id;
+          const on = tab === t.id;
           return (
-            <button
-              key={t.id}
-              ref={active ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
-              aria-current={active ? "page" : undefined}
-              onClick={() => setTab(t.id)}
-              className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold ${active ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}
-            >
-              <Icon className="h-4 w-4" /> {t.label}
+            <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={on ? "page" : undefined}
+              className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold ${on ? "text-primary" : "text-muted-foreground"}`}>
+              <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${on ? "bg-[color-mix(in_srgb,var(--secondary)_14%,white)]" : ""}`}><Icon className="h-5 w-5" /></span>
+              <span className="max-w-full truncate px-1">{t.label.split(" ")[0]}</span>
             </button>
           );
         })}
-      </div>
-
-      <div className="mt-6">
-        {tab === "requests" && <Requests userId={user?.id} />}
-        {tab === "schedule" && <Schedule userId={user?.id} />}
-        {tab === "work" && <ProviderWorkSettings userId={user?.id} />}
-        {tab === "profile" && <BusinessProfile />}
-        {tab === "documents" && <ProviderDocuments userId={user?.id} />}
-      </div>
+      </nav>
     </AppShell>
   );
 }

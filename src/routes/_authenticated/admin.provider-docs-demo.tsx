@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, ShieldAlert } from "lucide-react";
+import { AdminFrame } from "@/components/getpros/AdminHeader";
 import { AppShell } from "@/components/getpros/AppShell";
 import { ProviderDocuments } from "@/components/getpros/ProviderDocuments";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,7 +51,7 @@ function DocsDemo() {
     );
   return (
     <AppShell>
-      <div className="mx-auto max-w-3xl space-y-4 py-4">
+      <AdminFrame><div className="space-y-4 py-0">
         <Link to="/admin/providers" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">← Back to Approve pros</Link>
         <div role="note" className="rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm">
           <p className="font-bold">Demo with sample data — admin only</p>
@@ -61,7 +62,7 @@ function DocsDemo() {
           </p>
         </div>
         <ProviderDocuments userId={undefined} demoDocs={SAMPLE} />
-      </div>
+      </div></AdminFrame>
     </AppShell>
   );
 }

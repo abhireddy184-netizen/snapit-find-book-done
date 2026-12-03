@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Check, Loader2, ShieldAlert, ShieldCheck, X, Mail, Phone, MapPin } from "lucide-react";
 import { AppShell, GradientButton } from "@/components/getpros/AppShell";
-import { AdminHeader } from "@/components/getpros/AdminHeader";
+import { AdminFrame, AdminHeader } from "@/components/getpros/AdminHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useServerFn } from "@tanstack/react-start";
@@ -86,7 +86,7 @@ function AdminProviders() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-4xl py-4">
+      <AdminFrame><div className="py-0">
         <AdminHeader title="Approve pros" subtitle="New pros can't be booked until you approve them here." />
         {error && <p className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
         <RefundBox />
@@ -118,7 +118,7 @@ function AdminProviders() {
             </Row>
           ))}
         </div>
-      </div>
+      </div></AdminFrame>
     </AppShell>
   );
 }

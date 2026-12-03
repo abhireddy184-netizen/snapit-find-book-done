@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { ArrowLeft, Clock, EyeOff, FileText, Loader2, Mail, MapPin, ShieldAlert, ShieldCheck } from "lucide-react";
+import { AdminFrame } from "@/components/getpros/AdminHeader";
 import { AppShell, Avatar } from "@/components/getpros/AppShell";
 import { DocStatus } from "@/components/getpros/ProviderDocuments";
 import { supabase } from "@/integrations/supabase/client";
@@ -63,7 +64,7 @@ function AdminProviderReview() {
   const p = preview.data;
   return (
     <AppShell>
-      <div className="mx-auto max-w-3xl py-4">
+      <AdminFrame><div className="py-0">
         <Link to="/admin/providers" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">
           <ArrowLeft className="h-4 w-4" /> Back to approvals
         </Link>
@@ -108,7 +109,7 @@ function AdminProviderReview() {
             <AdminDocuments userId={id} />
           </>
         )}
-      </div>
+      </div></AdminFrame>
     </AppShell>
   );
 }

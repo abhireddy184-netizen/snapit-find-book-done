@@ -55,40 +55,71 @@ function Dashboard() {
   const { profile, user } = useAuth();
   const firstName = (profile?.full_name || "").split(" ")[0] || "there";
 
+  const { signOut } = useAuth();
+  const fullName = profile?.full_name || user?.email || "Your account";
+  const initials = fullName.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   return (
     <AppShell>
-      <div className="pt-4">
-        <h1 className="text-2xl font-black md:text-3xl">Welcome back, {firstName}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Here's what's happening with your bookings.</p>
-        {profile?.role === "provider" && (
-          <Link to="/provider-dashboard" className="mt-3 inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs font-semibold hover:bg-muted">
-            Switch to provider dashboard
-          </Link>
-        )}
-      </div>
+      <div className="pb-10 pt-1 lg:pt-4">
+        {/* Banner (all sizes), matched to the GetPros account area */}
+        <section className="relative mb-6 overflow-hidden rounded-[24px] bg-[#061436] p-5 text-white md:mb-8 md:p-7">
+          <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(0,168,173,.55),transparent_65%)]" />
+          <div className="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(36,83,201,.6),transparent_65%)]" />
+          <div className="relative flex flex-wrap items-center gap-4">
+            <span className="gp-bg-brand grid h-14 w-14 shrink-0 place-items-center rounded-full text-lg font-extrabold ring-4 ring-white/20 md:h-16 md:w-16">{initials}</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-semibold text-white/70">Welcome back</p>
+              <p className="truncate text-[22px] font-extrabold tracking-[-0.02em] md:text-[28px]">{firstName === "there" ? fullName : (profile?.full_name ?? firstName)}</p>
+              {user?.email && <p className="truncate text-[13.5px] text-white/75">{user.email}</p>}
+            </div>
+            <div className="flex w-full gap-2 sm:w-auto">
+              {profile?.role === "provider" && (
+                <Link to="/provider-dashboard" className="gp-btn flex-1 border-white/35 bg-white/15 text-white backdrop-blur-md hover:bg-white/25 sm:flex-none">Pro dashboard</Link>
+              )}
+              <Link to="/services" className="gp-btn gp-btn-cta flex-1 sm:flex-none">Book a service</Link>
+            </div>
+          </div>
+        </section>
 
-      <div className="mt-6 flex gap-2 overflow-x-auto border-b border-border/60">
-        {tabs.map((t) => {
-          const Icon = t.icon;
-          const active = tab === t.id;
-          return (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold ${active ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}
-            >
-              <Icon className="h-4 w-4" /> {t.label}
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-8">
+          {/* Desktop sidebar */}
+          <nav aria-label="Account" className="gp-panel sticky top-28 hidden p-2 lg:block">
+            {tabs.map((t) => {
+              const Icon = t.icon;
+              const on = tab === t.id;
+              return (
+                <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={on ? "page" : undefined}
+                  className={`flex min-h-[46px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-[14.5px] font-semibold transition-colors ${on ? "gp-bg-brand text-white shadow-[0_10px_22px_-14px_rgba(18,44,107,.8)]" : "hover:bg-muted"}`}>
+                  <Icon className={`h-[17px] w-[17px] ${on ? "" : "text-secondary-strong"}`} />{t.label}
+                </button>
+              );
+            })}
+            <button type="button" onClick={() => void signOut().then(() => window.location.replace("/"))}
+              className="mt-1 flex min-h-[46px] w-full items-center gap-2.5 rounded-[12px] border-t border-border px-3 text-[14.5px] font-semibold text-[#b2382e] hover:bg-[#fdecea]">
+              <LogOut className="h-[17px] w-[17px]" />Log out
             </button>
-          );
-        })}
-      </div>
+          </nav>
 
-      <div className="mt-6">
-        {tab === "jobs" && <Jobs userId={user?.id} />}
-        {tab === "bookings" && <Bookings userId={user?.id} />}
-        {tab === "saved" && <Saved />}
-        {tab === "messages" && <Messages />}
-        {tab === "profile" && <Profile />}
+          <div className="min-w-0">
+            {/* Phone/tablet chips */}
+            <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:hidden">
+              {tabs.map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-pressed={tab === t.id} className="gp-chip">
+                    <Icon className="h-[15px] w-[15px]" />{t.label}
+                  </button>
+                );
+              })}
+            </div>
+            <h2 className="mb-4 hidden text-[26px] font-extrabold tracking-[-0.02em] lg:block">{tabs.find((t) => t.id === tab)?.label}</h2>
+            {tab === "jobs" && <Jobs userId={user?.id} />}
+            {tab === "bookings" && <Bookings userId={user?.id} />}
+            {tab === "saved" && <Saved />}
+            {tab === "messages" && <Messages />}
+            {tab === "profile" && <Profile />}
+          </div>
+        </div>
       </div>
     </AppShell>
   );
