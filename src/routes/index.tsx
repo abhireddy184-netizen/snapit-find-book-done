@@ -78,7 +78,7 @@ const Dot = ({ children }: { children: ReactNode }) => <span className="gp-bg-br
 const FAQS: Array<[string, string]> = [
   ["Do I need to know which kind of pro I need?", "No. Show GP a photo, video or description and GP works out the service, the skills needed and the right verified pro for you."],
   ["Is the AI result an inspection?", "No. GP gives a first read based on what you share. It is not an onsite inspection; your pro confirms the cause and the final price on site."],
-  ["How are pros verified?", "Pros apply, verify their identity and licences where required, and are reviewed by the GetPros team. Only approved, active pros can receive bookings."],
+  ["How are pros verified?", "Pros apply, verify their identity and licenses where required, and are reviewed by the GetPros team. Only approved, active pros can receive bookings."],
   ["When do I pay?", "You see the price breakdown before you book. Payment is taken securely through our payment provider; GetPros never stores your card details."],
   ["What happens to my photos and videos?", "They are stored privately, used only to understand your request, shared only with the pro you book, and you can delete them at any time."],
   ["Can I cancel or reschedule?", "Yes. Free cancellation more than 24 hours before your slot. Within 24 hours a pro's late fee may apply."],

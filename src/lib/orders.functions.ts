@@ -150,3 +150,49 @@ export const confirmServiceOrder = createServerFn({ method: "POST" })
       return { ok: false, message: "We couldn't confirm your card. Please try again." };
     }
   });
+
+/** Admin: verified pros that can take an order (payout-ready first). */
+export const listAssignablePros = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ id: string; name: string; payoutReady: boolean }[]> => {
+    const { data: isAdmin } = await context.supabase.rpc("is_admin");
+    if (isAdmin !== true) return [];
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: pros } = await supabaseAdmin
+      .from("provider_profiles").select("user_id, business_name").eq("verification_status", "verified").eq("accepting_bookings", true);
+    const { data: pay } = await supabaseAdmin
+      .from("provider_payout_accounts").select("provider_id").eq("charges_enabled", true).eq("payouts_enabled", true);
+    const ready = new Set((pay ?? []).map((r) => r.provider_id));
+    return (pros ?? [])
+      .map((r) => ({ id: r.user_id, name: r.business_name, payoutReady: ready.has(r.user_id) }))
+      .sort((a, b) => Number(b.payoutReady) - Number(a.payoutReady));
+  });
+
+/** Admin: assign a verified pro to a placed order. */
+export const assignOrderPro = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ orderId: z.string().uuid(), providerId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }): Promise<{ ok: boolean; message?: string }> => {
+    const { data: isAdmin } = await context.supabase.rpc("is_admin");
+    if (isAdmin !== true) return { ok: false, message: "Only admins can assign pros." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: pro } = await supabaseAdmin
+      .from("provider_profiles").select("user_id").eq("user_id", data.providerId).eq("verification_status", "verified").maybeSingle();
+    if (!pro) return { ok: false, message: "Only verified pros can be assigned." };
+    const { data: row } = await supabaseAdmin
+      .from("service_orders").update({ matched_provider_id: data.providerId, status: "matched" })
+      .eq("id", data.orderId).in("status", ["placed", "matched"]).select("id").maybeSingle();
+    return row ? { ok: true } : { ok: false, message: "This order can't be reassigned now." };
+  });
+
+/** Admin: the job is done — charge the saved card and pay the pro. */
+export const chargeOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ orderId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }): Promise<{ ok: true } | { ok: false; message: string }> => {
+    const { data: isAdmin } = await context.supabase.rpc("is_admin");
+    if (isAdmin !== true) return { ok: false, message: "Only admins can charge orders." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { chargeCompletedOrder } = await import("./orders.server");
+    return chargeCompletedOrder(supabaseAdmin, data.orderId);
+  });

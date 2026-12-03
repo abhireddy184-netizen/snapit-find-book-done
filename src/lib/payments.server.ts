@@ -326,5 +326,17 @@ export async function loadBooking(admin: Admin, id: string) {
   return data as (BookingRow & { status: string; start_at: string | null; category_slug: string | null }) | null;
 }
 
+/** The pro's earlier jobs that were paid or completed (for the Founding Pros free-jobs count). */
+export async function countProPaidJobs(admin: Admin, providerId: string, excludeBookingId: string) {
+  const { count, error } = await admin
+    .from("bookings")
+    .select("id", { count: "exact", head: true })
+    .eq("provider_id", providerId)
+    .neq("id", excludeBookingId)
+    .or("status.eq.completed,payment_status.in.(authorized,captured,partially_refunded)");
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export { computeBookingAmounts };
 export type { Stripe };

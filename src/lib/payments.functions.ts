@@ -44,12 +44,15 @@ export const startBookingPayment = createServerFn({ method: "POST" })
       if (b.total_cents != null && b.payment_status !== "unpaid") {
         // A card was saved before: keep the locked price.
         const sub = (b.total_cents ?? 0) - (b.service_fee_cents ?? 0);
-        amounts = computeBookingAmounts(sub);
+        amounts = { ...computeBookingAmounts(sub), platform_fee_cents: b.platform_fee_cents ?? 0 };
+        amounts.application_fee_cents = amounts.platform_fee_cents + amounts.service_fee_cents;
       } else {
         // Priced from the category stored on the booking, never from the browser.
         const price = await p.getProPriceCents(supabaseAdmin, b.provider_id, b.category_slug);
         if (!price) return { error: "This pro hasn't set a price yet." };
-        amounts = computeBookingAmounts(price);
+        const { isFoundingProFeeWaived } = await import("./pricing");
+        const priorJobs = await p.countProPaidJobs(supabaseAdmin, b.provider_id, b.id);
+        amounts = computeBookingAmounts(price, { waivePlatformFee: isFoundingProFeeWaived(priorJobs) });
         await supabaseAdmin
           .from("bookings")
           .update({

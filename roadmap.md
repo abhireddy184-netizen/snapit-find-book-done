@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Launch audit fixes: Founding Pros 0% fee on first 3 jobs, admin assign Pro + charge order, US spelling, iPhone heights, sitemap /order, scheduling test.
+- [ ] Spanish order page (waits on a site-wide customer language switch; only Pro signup is bilingual today).
+- [ ] Owner: Stripe live keys, Pro payout onboarding, review 6 pending documents.
+
 - [x] Apply booking deletion removal, public provider column grants, provider job/customer quote guards and exact linked job-media reads; cap supported images at 10 MB; migration 0027 applied with temporary trigger regressions, no real rows or emails changed.
 - [ ] Freeze profile role/capability fields (blocked: permission needed to replace the new-Google-Pro signup's direct role update with a protected database call; freezing now would break that flow).
 - [x] Verify security hardening: 45 database regression checks + 24 existing setup tests passed (69 total); applied migration also exercised actual trigger/auth readers in temporary fixtures. Basic Lovable security scan reports no issues; deep code/dependency scans are stale/not rerun. Build OK. An extra existing scheduling suite has 12 passed/1 failed (buffer cutoff expects 19:00, code gives 18:30); left unchanged outside security scope. No publish, real account writes, payments or emails.

@@ -1,4 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { assignOrderPro, chargeOrder, listAssignablePros } from "@/lib/orders.functions";
 import { useState } from "react";
 import { ClipboardList, Receipt } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,6 +52,7 @@ export function MyOrders({ userId, admin = false }: { userId?: string | undefine
             </div>
             <div className="flex flex-col items-end gap-2">
               <b className="text-primary">{formatCents(o.total_cents)}</b>
+              {admin && <AdminOrderActions orderId={o.id} status={o.status} paymentStatus={o.payment_status} />}
               <button type="button" onClick={() => setReceipt(o)} className="inline-flex items-center gap-1 text-xs font-semibold text-primary"><Receipt className="h-3.5 w-3.5" />Receipt</button>
             </div>
           </li>
@@ -68,5 +71,38 @@ export function MyOrders({ userId, admin = false }: { userId?: string | undefine
         />
       )}
     </section>
+  );
+}
+
+/** Admin-only: assign a verified pro, then charge the saved card once the job is done. */
+function AdminOrderActions({ orderId, status, paymentStatus }: { orderId: string; status: string; paymentStatus: string }) {
+  const qc = useQueryClient();
+  const list = useServerFn(listAssignablePros);
+  const assign = useServerFn(assignOrderPro);
+  const charge = useServerFn(chargeOrder);
+  const [pro, setPro] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const pros = useQuery({ queryKey: ["assignable-pros"], queryFn: () => list(), enabled: status === "placed" || status === "matched" });
+  const done = (r: { ok: boolean; message?: string }) => {
+    setMsg(r.ok ? "Done" : (r.message ?? "Something went wrong"));
+    void qc.invalidateQueries({ queryKey: ["service-orders"] });
+  };
+  const assignM = useMutation({ mutationFn: () => assign({ data: { orderId, providerId: pro } }), onSuccess: done });
+  const chargeM = useMutation({ mutationFn: () => charge({ data: { orderId } }), onSuccess: done });
+  if (status !== "placed" && status !== "matched") return null;
+  return (
+    <div className="flex flex-col items-end gap-1.5">
+      <div className="flex items-center gap-1.5">
+        <select aria-label="Assign a pro" value={pro} onChange={(e) => setPro(e.target.value)} className="gp-input h-8 max-w-[150px] text-xs">
+          <option value="">Assign a pro…</option>
+          {(pros.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}{p.payoutReady ? "" : " (no payouts)"}</option>)}
+        </select>
+        <button type="button" disabled={!pro || assignM.isPending} onClick={() => assignM.mutate()} className="gp-btn gp-btn-secondary gp-btn-sm">Assign</button>
+      </div>
+      {status === "matched" && paymentStatus !== "captured" && (
+        <button type="button" disabled={chargeM.isPending} onClick={() => chargeM.mutate()} className="gp-btn gp-btn-brand gp-btn-sm">Job done — charge card</button>
+      )}
+      {msg && <span role="status" className="text-[11px] text-muted-foreground">{msg}</span>}
+    </div>
   );
 }

@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 
 export function AppShell({ children, hideBottomNav = false }: { children: ReactNode; hideBottomNav?: boolean }) {
   return (
-    <div className="gp-page-wash min-h-screen text-foreground antialiased">
+    <div className="gp-page-wash min-h-dvh text-foreground antialiased">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-background"
@@ -57,7 +57,7 @@ const NAV: Array<{ to: string; params?: Record<string, string>; label: string; m
   { to: "/services/$category", params: { category: "mounting-installation" }, label: "Installation", match: (p) => p.startsWith("/services/mounting-installation") },
 ];
 
-/** Header matched to the GetPros web app: glass bar, wordmark, centred nav (xl), search, Become a Pro, round menu button. */
+/** Header matched to the GetPros web app: glass bar, wordmark, centered nav (xl), search, Become a Pro, round menu button. */
 function TopBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();

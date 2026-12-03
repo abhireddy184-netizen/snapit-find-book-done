@@ -50,12 +50,12 @@ describe("duration and travel buffer", () => {
     expect(Math.max(...slots)).toBe(20 * 60 - 120);
   });
 
-  it("keeps the buffer out of the service window but inside the busy check", () => {
+  it("fits job plus travel buffer before 8:00 PM", () => {
     const withBuffer = slotsForDate(MONDAY, {
       durationMinutes: 60, bufferMinutes: 30, timeZone: CENTRAL, hours, notBefore,
     });
-    // The buffer may run past 8 PM, so the last start is unchanged by it.
-    expect(Math.max(...withBuffer)).toBe(20 * 60 - 60);
+    // A pro is never held past 8 PM, so the buffer moves the last start earlier.
+    expect(Math.max(...withBuffer)).toBe(20 * 60 - 60 - 30);
   });
 
   it("blocks a slot whose travel buffer would overlap the next job", () => {

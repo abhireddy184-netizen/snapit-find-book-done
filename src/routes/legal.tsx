@@ -96,7 +96,7 @@ function LegalPage() {
         <Section id="accessibility" title="Accessibility">
           <p>
             We build GetPros to be usable with a keyboard and with screen readers, at readable text sizes, from small phones
-            up to desktop. Status messages announce themselves, controls have labels, and colour is never the only way we
+            up to desktop. Status messages announce themselves, controls have labels, and color is never the only way we
             convey meaning.
           </p>
           <p>

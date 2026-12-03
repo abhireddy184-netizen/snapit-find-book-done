@@ -38,3 +38,5 @@
 - No demo/sample providers, quotes, messages or testimonials are shown to customers; /book without a provider suggests only real verified accepting pros (fetchSuggestedProviders), prefills from a diagnosed job, and ends on a confirmation screen with the BookingReceipt; why: honest marketplace, diagnose once then book.
 - Customer location lives only in customer-location.ts (mirrored to customer_addresses); all flows prefill from it; why: never ask for a ZIP twice.
 - Service orders (/order, table service_orders) are written only by orders.functions.ts with server-side prices from order-packages.ts; card saved, not charged at order; Book Now goes to /order, not /search; why: no ZIP loops.
+- Founding Pros fee waiver: only isFoundingProFeeWaived in pricing.ts, applied server-side; why: one rule for the public promise.
+- Orders are assigned/charged only by admin server fns in orders.functions.ts; why: charge after the job to a payout-ready pro.

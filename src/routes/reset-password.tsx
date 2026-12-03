@@ -118,8 +118,8 @@ function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-10">
+    <div className="min-h-dvh bg-background">
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10">
         <Logo />
         <h1 className="mt-8 text-3xl font-black">
           {stage === "request" ? "Reset your password" : "Choose a new password"}

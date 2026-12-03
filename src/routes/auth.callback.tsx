@@ -81,7 +81,7 @@ function CallbackPage() {
   }, [navigate]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-6 pt-[env(safe-area-inset-top)]">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-6 pt-[env(safe-area-inset-top)]">
       {error ? (
         <div className="max-w-sm text-center">
           <AlertCircle className="mx-auto h-8 w-8 text-destructive" />

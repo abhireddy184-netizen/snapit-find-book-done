@@ -816,7 +816,7 @@ function ScanningOverlay({
           <div className="absolute right-2 top-2 h-5 w-5 rounded-tr-md border-r-2 border-t-2 border-white/70" />
           <div className="absolute bottom-2 left-2 h-5 w-5 rounded-bl-md border-b-2 border-l-2 border-white/70" />
           <div className="absolute bottom-2 right-2 h-5 w-5 rounded-br-md border-b-2 border-r-2 border-white/70" />
-          {/* GPA sits dead-centre over the photo while it scans */}
+          {/* GPA sits dead-center over the photo while it scans */}
           <div className="pointer-events-none absolute inset-0 grid place-items-center">
             <div className="relative grid place-items-center">
               <span className="absolute h-24 w-24 rounded-full border-2 border-[#6ff2ea]/60 animate-[gparing_2s_ease-out_infinite]" />
