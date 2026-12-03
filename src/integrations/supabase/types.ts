@@ -73,6 +73,7 @@ export type Database = {
           service_address: string
           service_fee_cents: number | null
           service_request_id: string | null
+          service_slug: string | null
           service_timezone: string | null
           service_zip: string | null
           start_at: string | null
@@ -116,6 +117,7 @@ export type Database = {
           service_address: string
           service_fee_cents?: number | null
           service_request_id?: string | null
+          service_slug?: string | null
           service_timezone?: string | null
           service_zip?: string | null
           start_at?: string | null
@@ -158,6 +160,7 @@ export type Database = {
           service_address?: string
           service_fee_cents?: number | null
           service_request_id?: string | null
+          service_slug?: string | null
           service_timezone?: string | null
           service_zip?: string | null
           start_at?: string | null
@@ -375,9 +378,88 @@ export type Database = {
           },
         ]
       }
+      launch_areas: {
+        Row: {
+          active: boolean
+          category_slug: string
+          city: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          service_slug: string | null
+          state: string | null
+          zip: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          category_slug: string
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          service_slug?: string | null
+          state?: string | null
+          zip: string
+        }
+        Update: {
+          active?: boolean
+          category_slug?: string
+          city?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          service_slug?: string | null
+          state?: string | null
+          zip?: string
+        }
+        Relationships: []
+      }
+      launch_rate_limits: {
+        Row: {
+          attempts: number
+          key: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          key: string
+          window_start: string
+        }
+        Update: {
+          attempts?: number
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      launch_settings: {
+        Row: {
+          id: boolean
+          mode: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: boolean
+          mode?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       launch_waitlist: {
         Row: {
           category_slug: string
+          city: string | null
           consent_at: string
           created_at: string
           email: string
@@ -388,12 +470,14 @@ export type Database = {
           service_label: string | null
           service_slug: string | null
           source: string
+          state: string | null
           user_id: string | null
           zip: string
         }
         ComputedFields: never
         Insert: {
           category_slug: string
+          city?: string | null
           consent_at: string
           created_at?: string
           email: string
@@ -404,11 +488,13 @@ export type Database = {
           service_label?: string | null
           service_slug?: string | null
           source?: string
+          state?: string | null
           user_id?: string | null
           zip: string
         }
         Update: {
           category_slug?: string
+          city?: string | null
           consent_at?: string
           created_at?: string
           email?: string
@@ -419,6 +505,7 @@ export type Database = {
           service_label?: string | null
           service_slug?: string | null
           source?: string
+          state?: string | null
           user_id?: string | null
           zip?: string
         }
@@ -1616,6 +1703,23 @@ export type Database = {
         Args: { _user_id: string }
         Returns: number
       }
+      consume_launch_waitlist_attempt: {
+        Args: { _key: string; _limit: number; _window_start: string }
+        Returns: boolean
+      }
+      customer_booking_launch_allowed:
+        | {
+            Args: { _category_slug: string; _service_address: string }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              _category_slug: string
+              _service_address: string
+              _service_slug: string
+            }
+            Returns: boolean
+          }
       extract_service_zip: { Args: { _address: string }; Returns: string }
       get_my_provider_profile: {
         Args: Record<PropertyKey, never>

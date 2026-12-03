@@ -23,17 +23,17 @@ import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "GetPros.ai — Show, Say or Type the Service You Need" },
-      { name: "description", content: "Show GP a photo, speak it in any language, or type it. We work out the service you need and find a local pro — home, cleaning, repairs, moving, errands and auto." },
-      { property: "og:title", content: "GetPros.ai — Show, Say or Type the Service You Need" },
+      { title: "GetPros.ai — Early Access for Customers and Pros" },
+      { name: "description", content: "Browse all GetPros services, try the GP photo/voice demo, or join as a Pro. Customer booking is rolling out area by area across the US." },
+      { property: "og:title", content: "GetPros.ai — Early Access for Customers and Pros" },
       { property: "og:site_name", content: "GetPros.ai" },
       { property: "og:image", content: SITE_URL + "/brand/og-getpros.jpg?v=gp7" },
       { name: "twitter:image", content: SITE_URL + "/brand/og-getpros.jpg?v=gp7" },
-      { property: "og:description", content: "Show, say or type what you need. GetPros finds the right local pro." },
+      { property: "og:description", content: "Explore services, try the GP demo, or join as a Pro during nationwide early access." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "GetPros.ai — Show, Say or Type the Service You Need" },
-      { name: "twitter:description", content: "Show, say or type what you need. GetPros finds the right local pro." },
+      { name: "twitter:title", content: "GetPros.ai — Early Access for Customers and Pros" },
+      { name: "twitter:description", content: "Explore services, try the GP demo, or join as a Pro during nationwide early access." },
     ],
     scripts: [ORGANIZATION_JSONLD],
   }),
@@ -79,7 +79,7 @@ const FAQS: Array<[string, string]> = [
   ["Do I need to know which kind of pro I need?", "No. Show GP a photo, video or description and GP works out the service, the skills needed and the right verified pro for you."],
   ["Is the AI result an inspection?", "No. GP gives a first read based on what you share. It is not an onsite inspection; your pro confirms the cause and the final price on site."],
   ["How are pros verified?", "Pros apply, verify their identity and licenses where required, and are reviewed by the GetPros team. Only approved, active pros can receive bookings."],
-  ["When do I pay?", "You see the price breakdown before you book. Payment is taken securely through our payment provider; GetPros never stores your card details."],
+  ["When do I pay?", "Customer booking is closed during early access. When your area opens, you’ll see the price breakdown before booking; GetPros never stores your card details."],
   ["What happens to my photos and videos?", "They are stored privately, used only to understand your request, shared only with the pro you book, and you can delete them at any time."],
   ["Can I cancel or reschedule?", "Yes. Free cancellation more than 24 hours before your slot. Within 24 hours a pro's late fee may apply."],
 ];
@@ -104,6 +104,10 @@ function Landing() {
   const popular = popularServices();
   return (
     <AppShell>
+      <div role="note" className="mb-3 flex flex-col gap-1 rounded-[18px] border border-secondary/25 bg-secondary/10 px-4 py-3 text-center sm:flex-row sm:items-center sm:justify-center sm:gap-2">
+        <span className="text-xs font-extrabold uppercase tracking-wider text-secondary-strong">Early access · Nationwide</span>
+        <p className="text-[13px] font-medium text-foreground">We’re welcoming skilled Pros across the US. Customer booking is coming area by area.</p>
+      </div>
       {/* HERO */}
       <section className="relative pb-2 pt-1 md:pt-2">
         <div className="mb-2.5 lg:hidden"><LocationSelect /></div>
@@ -151,16 +155,16 @@ function Landing() {
                 </Link>
               ))}
             </div>
-            <Link to="/snap" className="gp-btn gp-btn-cta gp-btn-lg mt-5 w-full"><Camera className="h-[18px] w-[18px]" /> Show GP the Problem</Link>
-            <p className="mt-3 text-center text-xs text-muted-foreground">GP gives a first read, not an inspection. Your pro confirms on site.</p>
+            <Link to="/snap" className="gp-btn gp-btn-cta gp-btn-lg mt-5 w-full"><Camera className="h-[18px] w-[18px]" /> Try the GP Demo</Link>
+            <p className="mt-3 text-center text-xs text-muted-foreground">Demo only — no booking or payment. GP gives a first read, not an inspection.</p>
           </div>
         </div>
       </section>
 
       {/* POPULAR */}
       <section className={sec}>
-        <SectionHead eyebrow="Popular" title="Most booked services" sub="Swipe through what neighbours book most." action={<Link to="/services" className="gp-link inline-flex items-center gap-1">See all<ArrowRight className="h-4 w-4" /></Link>} />
-        <AutoRail label="Most booked services" speed={30}>
+        <SectionHead eyebrow="Popular" title="Popular services to explore" sub="Browse common home, auto and personal services." action={<Link to="/services" className="gp-link inline-flex items-center gap-1">See all<ArrowRight className="h-4 w-4" /></Link>} />
+        <AutoRail label="Popular services to explore" speed={30}>
           {popular.map(({ cat, sv }) => {
             const img = serviceScene(cat.slug, sv.slug) ?? categoryScene(cat.slug);
             return (
@@ -252,7 +256,7 @@ function Landing() {
 
       {/* BOOKING */}
       <section className={sec}>
-        <SectionHead eyebrow="Booking" title="How booking works" />
+        <SectionHead eyebrow="Booking" title="How booking will work" />
         <ol className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:px-0 lg:grid-cols-4">
           {([[User, "Choose your pro", "Accept GP’s match or pick from the shortlist."], [CalendarDays, "Pick date & time", "Real openings, address, package and notes."], [CreditCard, "Review & pay securely", "Service, visit charge, extras, tax, coupon."], [CheckCircle2, "Track & review", "From confirmed to completed, then rate it."]] as const).map(([Ic, t, b], i) => (
             <li key={t} className="gp-panel flex w-[70%] shrink-0 flex-col gap-2.5 !rounded-[16px] p-4 sm:w-[44%] md:w-auto md:gap-3 md:p-5">

@@ -1,5 +1,11 @@
 # Roadmap
 
+- [x] Early Access Launch Mode: nationwide prelaunch default, Pro-first homepage, labeled photo/voice demo, and every customer booking/payment entry gated.
+- [x] Waitlist: validated consented persistence, city/state resolution, durable abuse protection, duplicate handling, and admin demand filters/counts.
+- [x] Admin-only launch controls for global mode and future ZIP/service activation; preserve existing payments, bookings, providers, and webhooks.
+- [x] Test direct server bypass, waitlist persistence/duplicates/errors, Pro signup/admin authorization, responsive layouts; no UI publish.
+- [ ] Owner approval before publishing Early Access UI; backend launch policy is applied and remains prelaunch; notification emails remain gated by LAUNCH_NOTIFY_EMAIL_ENABLED.
+
 - [x] Smart Launch Mode (availability gate, notify-me list, admin demand, gated notice email) and Pro-only navigation.
 - [ ] Set LAUNCH_NOTIFY_EMAIL_ENABLED=true when ready to send "now available" emails (owner decision).
 

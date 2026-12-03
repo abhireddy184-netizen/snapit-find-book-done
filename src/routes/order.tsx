@@ -13,8 +13,9 @@ import { startServiceOrder, confirmServiceOrder, type PlacedOrder } from "@/lib/
 import { listMyAddresses, locationFromZip, setActiveLocation, useActiveLocation, type SavedAddress } from "@/lib/customer-location";
 import { serviceScene, categoryScene } from "@/lib/scenes";
 import { supabase } from "@/integrations/supabase/client";
-import { LaunchModal, ProAccountNotice } from "@/components/getpros/LaunchModal";
+import { EarlyAccessGate, LaunchModal, ProAccountNotice } from "@/components/getpros/LaunchModal";
 import { checkServiceAvailability } from "@/lib/launch.functions";
+import { useLaunchMode } from "@/lib/use-launch-mode";
 
 type OrderSearch = { category?: string; service?: string; package?: string; job?: string };
 
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/order")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: OrderPage,
+  component: OrderGate,
 });
 
 const DRAFT_KEY = "getpros:order-draft";
@@ -63,6 +64,26 @@ function longDate(iso: string) {
 }
 function newKey() {
   return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function OrderGate() {
+  const search = Route.useSearch();
+  const launch = useLaunchMode();
+  if (launch.loading) return <AppShell><Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-primary" aria-label="Checking early access status" /></AppShell>;
+  if (launch.mode === "prelaunch") {
+    const category = search.category ? catalog.find((c) => c.slug === search.category) : undefined;
+    const hit = search.category && search.service ? getService(search.category, search.service) : undefined;
+    return (
+      <AppShell>
+        <EarlyAccessGate
+          categorySlug={hit?.category.slug ?? category?.slug ?? "general"}
+          serviceLabel={hit?.service.name ?? category?.name ?? "GetPros services"}
+          {...(hit ? { serviceSlug: hit.service.slug } : {})}
+        />
+      </AppShell>
+    );
+  }
+  return <OrderPage />;
 }
 
 function OrderPage() {
@@ -168,7 +189,7 @@ function OrderPage() {
     if (!hit || !/^\d{5}$/.test(zip)) { setAvail("unknown"); return; }
     let off = false;
     setAvail("unknown");
-    checkAvail({ data: { categorySlug: hit.category.slug, zip } })
+    checkAvail({ data: { categorySlug: hit.category.slug, zip, serviceSlug: hit.service.slug } })
       .then((r) => { if (off) return; setAvail(r.available ? "yes" : "no"); if (!r.available) setLaunchOpen(true); })
       .catch(() => { if (!off) setAvail("no"); });
     return () => { off = true; };

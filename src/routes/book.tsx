@@ -2,7 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, MapPin, Loader2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
-import { ProAccountNotice } from "@/components/getpros/LaunchModal";
+import { EarlyAccessGate, ProAccountNotice } from "@/components/getpros/LaunchModal";
+import { useLaunchMode } from "@/lib/use-launch-mode";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
@@ -87,10 +88,26 @@ function categoryFor(provider: PublicProvider | null, slug?: string): MasterCate
   );
 }
 
-/** Pro accounts never see the customer booking flow. */
+/** Pro accounts keep their own dashboard; customer direct URLs fail closed during prelaunch. */
 function BookGate() {
   const { user, profile } = useAuth();
+  const search = Route.useSearch();
+  const launch = useLaunchMode();
   if (user && profile?.role === "provider") return <AppShell><ProAccountNotice /></AppShell>;
+  if (launch.loading) return <AppShell><Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-primary" aria-label="Checking early access status" /></AppShell>;
+  if (launch.mode === "prelaunch") {
+    const category = search.category ? getCategoryBySlug(search.category) : undefined;
+    const selected = category?.services.find((s) => s.slug === search.service || s.name === search.service);
+    return (
+      <AppShell>
+        <EarlyAccessGate
+          categorySlug={category?.slug ?? "general"}
+          serviceLabel={selected?.name ?? category?.name ?? "GetPros services"}
+          {...(selected ? { serviceSlug: selected.slug } : {})}
+        />
+      </AppShell>
+    );
+  }
   return <BookPage />;
 }
 
@@ -396,6 +413,7 @@ function BookPage() {
       buffer_minutes: bufferMinutes,
       service_timezone: location.timeZone,
       category_slug: category?.slug ?? null,
+      service_slug: category?.services.find((s) => s.name === service || s.slug === service)?.slug ?? null,
       status: "pending",
       // A retry of the same request can never become a second booking.
       idempotency_key: requestKey,

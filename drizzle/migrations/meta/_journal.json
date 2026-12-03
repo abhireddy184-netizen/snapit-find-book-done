@@ -225,6 +225,20 @@
       "when": 1796321111608,
       "tag": "0031_launch_waitlist",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796322808240,
+      "tag": "0032_early_access_launch_controls",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796323495749,
+      "tag": "0033_early_access_service_level_bookings",
+      "breakpoints": true
     }
   ]
 }

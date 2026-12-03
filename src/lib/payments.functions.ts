@@ -36,6 +36,12 @@ export const startBookingPayment = createServerFn({ method: "POST" })
       if (!b || b.customer_id !== context.userId) return { error: "We couldn't find that booking." };
       const { data: me } = await supabaseAdmin.from("profiles").select("role").eq("id", context.userId).maybeSingle();
       if (me?.role === "provider") return { error: "You're signed in with a Pro account. Use a customer account to book services." };
+      const { extractZip } = await import("./us-zip");
+      const zip = extractZip(b.service_address ?? "");
+      const { isServiceAvailable } = await import("./launch.server");
+      if (!b.category_slug || !zip || !(await isServiceAvailable(supabaseAdmin, b.category_slug, zip, b.service_slug ?? undefined))) {
+        return { error: "Customer booking is currently in early access. Join the availability list instead." };
+      }
       if (!p.canSaveCard(b.status, b.payment_status)) {
         return { error: "This booking's payment is already set up." };
       }

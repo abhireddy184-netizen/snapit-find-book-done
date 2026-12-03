@@ -1,8 +1,35 @@
-// Server-only: Smart Launch Mode availability, waitlist and "now available" notices.
-import { isProEligible, type ProCandidate } from "./launch-eligibility";
+// Server-only: Early Access Launch Mode, provider eligibility and waitlist notices.
+import { isProEligible, launchModeAllows, isLaunchMode, type LaunchMode, type ProCandidate } from "./launch-eligibility";
 import { haversineMiles, lookupZip } from "./us-zip";
 
 type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
+
+/** Missing settings or a database failure always means prelaunch (default deny). */
+export async function getLaunchMode(admin: Admin): Promise<LaunchMode> {
+  try {
+    const { data, error } = await admin.from("launch_settings").select("mode").eq("id", true).maybeSingle();
+    if (error || !isLaunchMode(data?.mode)) return "prelaunch";
+    return data.mode;
+  } catch {
+    return "prelaunch";
+  }
+}
+
+async function hasActiveLaunchArea(admin: Admin, categorySlug: string, zip: string, serviceSlug?: string): Promise<boolean> {
+  let query = admin
+    .from("launch_areas")
+    .select("id")
+    .eq("active", true)
+    .eq("zip", zip)
+    .eq("category_slug", categorySlug)
+    .limit(1);
+  query = serviceSlug
+    ? query.or(`service_slug.is.null,service_slug.eq.${serviceSlug}`)
+    : query.is("service_slug", null);
+  const { data, error } = await query;
+  if (error) throw error;
+  return Boolean(data?.length);
+}
 
 /** IDs of approved, accepting, payout-ready pros with hours who serve this category at this ZIP. */
 export async function eligibleProviderIds(admin: Admin, categorySlug: string, zip: string): Promise<string[]> {
@@ -18,7 +45,7 @@ export async function eligibleProviderIds(admin: Admin, categorySlug: string, zi
   const ids = pros.map((p) => p.user_id);
   const [svc, pay, hrs] = await Promise.all([
     admin.from("provider_services").select("user_id, category_slug").in("user_id", ids),
-    admin.from("provider_payout_accounts").select("provider_id").in("provider_id", ids).eq("charges_enabled", true).eq("payouts_enabled", true),
+    admin.from("provider_payout_accounts").select("provider_id").in("user_id", ids).eq("charges_enabled", true).eq("payouts_enabled", true),
     admin.from("provider_availability").select("provider_id").in("provider_id", ids),
   ]);
   if (svc.error || pay.error || hrs.error) throw svc.error ?? pay.error ?? hrs.error;
@@ -43,24 +70,29 @@ export async function eligibleProviderIds(admin: Admin, categorySlug: string, zi
   return out;
 }
 
-export async function isServiceAvailable(admin: Admin, categorySlug: string, zip: string) {
+/** Prelaunch blocks everyone; selected/live areas still require a real eligible pro. */
+export async function isServiceAvailable(admin: Admin, categorySlug: string, zip: string, serviceSlug?: string) {
+  const mode = await getLaunchMode(admin);
+  if (mode === "prelaunch") return false;
+  const areaActive = mode === "selected" ? await hasActiveLaunchArea(admin, categorySlug, zip, serviceSlug) : false;
+  if (!launchModeAllows(mode, areaActive)) return false;
   return (await eligibleProviderIds(admin, categorySlug, zip)).length > 0;
 }
 
-/** Sends one "now available" email per waitlist entry once a real pro can serve it. Off unless LAUNCH_NOTIFY_EMAIL_ENABLED === "true". */
+/** Sends one notice per waitlist entry only after its launch area and a real pro are both available. */
 export async function processLaunchWaitlist(admin: Admin) {
   if (process.env["LAUNCH_NOTIFY_EMAIL_ENABLED"] !== "true") return { skipped: "disabled" };
   const { data: rows } = await admin
     .from("launch_waitlist")
-    .select("id, email, zip, category_slug, service_label, notify_attempts")
+    .select("id, email, zip, category_slug, service_slug, service_label, notify_attempts")
     .is("notified_at", null)
     .lt("notify_attempts", 5)
     .limit(200);
   const cache = new Map<string, boolean>();
   let sent = 0;
   for (const r of rows ?? []) {
-    const key = `${r.category_slug}|${r.zip}`;
-    if (!cache.has(key)) cache.set(key, await isServiceAvailable(admin, r.category_slug, r.zip));
+    const key = `${r.category_slug}|${r.service_slug ?? ""}|${r.zip}`;
+    if (!cache.has(key)) cache.set(key, await isServiceAvailable(admin, r.category_slug, r.zip, r.service_slug ?? undefined));
     if (!cache.get(key)) continue;
     // Claim first so concurrent runs never double-send.
     const { data: claimed } = await admin

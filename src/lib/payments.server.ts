@@ -69,10 +69,11 @@ type BookingRow = {
   platform_fee_cents: number | null;
   payment_method_id: string | null;
   payment_status: string;
+  service_address: string;
 };
 
 const BOOKING_COLS =
-  "id, customer_id, provider_id, total_cents, service_fee_cents, platform_fee_cents, payment_method_id, payment_status";
+  "id, customer_id, provider_id, total_cents, service_fee_cents, platform_fee_cents, payment_method_id, payment_status, service_address";
 
 /** Places the manual-capture hold on the saved card. Never throws. */
 export async function placeHold(admin: Admin, b: BookingRow): Promise<boolean> {
@@ -322,8 +323,8 @@ async function flagStaleHolds(admin: Admin) {
 }
 
 export async function loadBooking(admin: Admin, id: string) {
-  const { data } = await admin.from("bookings").select(`${BOOKING_COLS}, status, start_at, category_slug`).eq("id", id).maybeSingle();
-  return data as (BookingRow & { status: string; start_at: string | null; category_slug: string | null }) | null;
+  const { data } = await admin.from("bookings").select(`${BOOKING_COLS}, status, start_at, category_slug, service_slug`).eq("id", id).maybeSingle();
+  return data as (BookingRow & { status: string; start_at: string | null; category_slug: string | null; service_slug: string | null }) | null;
 }
 
 /** The pro's earlier jobs that were paid or completed (for the Founding Pros free-jobs count). */

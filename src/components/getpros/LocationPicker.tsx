@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Check, ChevronDown, Loader2, LocateFixed, MapPin, X } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useLaunchMode } from "@/lib/use-launch-mode";
 import {
   detectLocation, fromSaved, listMyAddresses, locationFromZip, markLocationAsked, readActiveLocation,
   saveMyAddress, setActiveLocation, shortLocation, useActiveLocation, wasLocationAsked,
@@ -34,12 +35,15 @@ async function persistIfNew(loc: ActiveLocation, coords?: { lat: number; lng: nu
  */
 export function LocationGate() {
   const { user, loading } = useAuth();
+  const launch = useLaunchMode();
   const active = useActiveLocation();
   const [open, setOpen] = useState(false);
   const synced = useRef<string | null>(null);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || launch.loading) return;
+    // Early Access needs no automatic GPS/address prompt; manual browsing stays available.
+    if (launch.mode === "prelaunch") { setOpen(false); return; }
     if (user && synced.current !== user.id) {
       synced.current = user.id;
       void (async () => {
@@ -60,7 +64,7 @@ export function LocationGate() {
       return;
     }
     if (!user && !readActiveLocation() && !wasLocationAsked()) setOpen(true);
-  }, [user, loading]);
+  }, [user, loading, launch.loading, launch.mode]);
 
   useEffect(() => { if (active) setOpen(false); }, [active]);
 

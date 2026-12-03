@@ -10,10 +10,8 @@ import { matchTradeWord, tradeHeadline, topServicesForTrade } from "@/lib/trade-
 import { fetchPublicProviders, matchProviders, isFullyBookable, type ProviderMatch } from "@/lib/providers";
 import { useResolvedLocation } from "@/lib/us-zip";
 import { useActiveLocation } from "@/lib/customer-location";
-import { useServerFn } from "@tanstack/react-start";
-import { submitEarlyAccess } from "@/lib/early-access.functions";
-import { useAuth } from "@/lib/auth";
-import { Bell, CheckCircle2 } from "lucide-react";
+import { LaunchModal } from "@/components/getpros/LaunchModal";
+import { Bell } from "lucide-react";
 
 type SearchParams = { q: string; loc: string; pros?: number };
 
@@ -351,95 +349,33 @@ function RealProviderCard({ match }: { match: ProviderMatch }) {
   );
 }
 
-/** No pro serves this search yet: friendly message + real email signup (stored in the waitlist). */
+/** No pro serves this search yet: use the same consented, service-specific launch modal. */
 function ComingSoonNotify({ service, location, place }: {
   service: string;
   location: string;
   place: { zip: string; city: string; state: string } | null;
 }) {
-  const { user, profile } = useAuth();
-  const submit = useServerFn(submitEarlyAccess);
-  const [email, setEmail] = useState("");
-  const [consent, setConsent] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => { if (user?.email) setEmail((e) => e || user.email!); }, [user?.email]);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    const value = email.trim();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) || value.length > 255) return setError("Please enter a valid email address.");
-    if (!location.trim()) return setError("Add your ZIP code or city in the search above so we know where you are.");
-    if (!consent) return setError("Please agree to receive this email update.");
-    setBusy(true);
-    try {
-      await submit({ data: {
-        fullName: profile?.full_name ?? "", email: value, location: location.trim(),
-        city: place?.city ?? null, state: place?.state ?? null, zip: place?.zip ?? null,
-        serviceInterest: service || "Any service", source: "search_area_waitlist",
-      } });
-      setDone(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-    } finally { setBusy(false); }
-  }
-
+  const [open, setOpen] = useState(false);
+  const hit = service.trim() ? searchServices(service, 1)[0] : undefined;
+  const zip = place?.zip ?? (/^\d{5}$/.test(location.trim()) ? location.trim() : undefined);
   return (
-    <div
-      className="relative mt-3 overflow-hidden rounded-[28px] border border-primary/15 p-6 text-center sm:p-8"
-      style={{ background: "var(--gradient-waitlist)", boxShadow: "var(--shadow-glow)" }}
-    >
-      <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-30 blur-3xl" style={{ background: "var(--gradient-accent)" }} />
-      <div aria-hidden className="relative mx-auto grid h-20 w-20 place-items-center">
-        <span className="absolute inset-0 animate-pulse rounded-full opacity-25 blur-md" style={{ background: "var(--gradient-primary)" }} />
-        <span className="relative grid h-16 w-16 place-items-center rounded-full text-primary-foreground shadow-elegant" style={{ background: "var(--gradient-primary)" }}>
-          <MapPin className="h-7 w-7" />
-        </span>
-        <span className="absolute -right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-card text-accent shadow-card"><Bell className="h-3.5 w-3.5" /></span>
+    <div className="relative mt-3 overflow-hidden rounded-[28px] border border-primary/15 p-6 text-center sm:p-8" style={{ background: "var(--gradient-waitlist)", boxShadow: "var(--shadow-glow)" }}>
+      <span className="gp-bg-brand mx-auto grid h-16 w-16 place-items-center rounded-full text-white"><Bell className="h-7 w-7" aria-hidden /></span>
+      <h3 className="mt-4 text-xl font-black sm:text-2xl">Something Great Is Coming Your Way!</h3>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">We're currently welcoming skilled professionals to our network. Be the first to know when {service || "GetPros services"} becomes available in your area.</p>
+      <button type="button" onClick={() => setOpen(true)} className="gp-btn gp-btn-cta mt-5 min-h-12 w-full sm:w-auto">Notify Me When Available</button>
+      <div className="mt-4 flex flex-wrap justify-center gap-3 text-xs">
+        <Link to="/snap" className="inline-flex min-h-11 items-center font-bold text-primary">Try the GP demo <ArrowRight className="ml-1 h-3.5 w-3.5" /></Link>
+        <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="inline-flex min-h-11 items-center font-bold text-primary">Join as a Pro</Link>
       </div>
-      <h3 className="relative mx-auto mt-4 max-w-md text-xl font-black leading-tight sm:text-2xl">
-        Great services are coming to{" "}
-        <span className="bg-clip-text text-transparent" style={{ backgroundImage: "var(--gradient-primary)" }}>your area!</span>
-      </h3>
-      <p className="relative mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
-        We’re bringing trusted local professionals to your neighborhood. Get notified by email when GetPros services become available near you.
-      </p>
-      {location && (
-        <p className="relative mt-3 inline-flex max-w-full items-center gap-1.5 rounded-full bg-card/80 px-3 py-1 text-xs font-semibold text-foreground shadow-card">
-          <MapPin className="h-3.5 w-3.5 shrink-0 text-accent" /> <span className="truncate">{service ? `${service} · ` : ""}{location}</span>
-        </p>
-      )}
-      <div className="relative mx-auto mt-5 max-w-md text-left">
-      {done ? (
-        <p className="mt-4 inline-flex items-start gap-2 rounded-2xl bg-card/90 px-4 py-3 text-sm font-semibold text-primary shadow-card">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> You’re on the list. We’ll email {email.trim()} when {service ? `${service} services are` : "services are"} available{location ? ` near ${location}` : ""}. No booking was made and you haven’t been charged.
-        </p>
-      ) : (
-        <form onSubmit={onSubmit} noValidate className="mt-4 space-y-3">
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <label className="sr-only" htmlFor="notify-email">Email</label>
-            <input id="notify-email" type="email" inputMode="email" autoComplete="email" maxLength={255} required
-              value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
-              className="min-h-12 min-w-0 flex-1 rounded-full border border-border bg-card px-5 shadow-card text-sm outline-none focus:border-primary" />
-            <GradientButton type="submit" disabled={busy} className="min-h-12 w-full px-6 text-base sm:w-auto">
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />} Notify Me
-            </GradientButton>
-          </div>
-          <label className="flex items-start gap-2 text-xs text-muted-foreground">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
-            <span>Email me when {service ? `${service} services are` : "services are"} available{location ? ` near ${location}` : ""}. See our <Link to="/privacy" className="underline">Privacy Policy</Link>.</span>
-          </label>
-          {error && <p role="alert" className="text-xs font-medium text-destructive">{error}</p>}
-        </form>
-      )}
-      </div>
-      <div className="relative mt-5 flex flex-wrap justify-center gap-2 border-t border-primary/10 pt-4 text-xs">
-        <Link to="/snap" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">Show us the problem <ArrowRight className="h-3.5 w-3.5" /></Link>
-        <span className="text-muted-foreground">·</span>
-        <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="font-bold text-primary hover:underline">Are you a pro? Join GetPros</Link>
-      </div>
+      <LaunchModal
+        open={open}
+        onOpenChange={setOpen}
+        categorySlug={hit?.category.slug ?? "general"}
+        serviceLabel={hit?.service.name ?? service ?? "GetPros services"}
+        {...(hit ? { serviceSlug: hit.service.slug } : {})}
+        {...(zip ? { zip } : {})}
+      />
     </div>
   );
 }

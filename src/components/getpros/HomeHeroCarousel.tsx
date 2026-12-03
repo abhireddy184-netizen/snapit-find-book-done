@@ -14,28 +14,29 @@ import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 type Cta = { label: string; to: string; params?: Record<string, string>; search?: Record<string, unknown>; kind: "cta" | "glass" | "accent"; icon?: "cam" | "arrow" };
 type Slide = { img: string; alt: string; eyebrow: string; title: string; accent: string; body: string; focus: string; ctas: Cta[] };
 
+const PRO_CTA: Cta = { label: "Join as a Pro", to: "/register", search: { redirect: undefined, role: "provider" }, kind: "cta", icon: "arrow" };
 const SLIDES: Slide[] = [
-  { img: handymanAsset.url, alt: "A GetPros handyman at work", focus: "70% 30%", eyebrow: "AI-powered home services", title: "What can we help you", accent: "fix today?",
-    body: "Show us the problem. GP understands it and connects you with the right verified pro.",
-    ctas: [{ label: "Show GP the Problem", to: "/snap", kind: "cta", icon: "cam" }, { label: "Explore services", to: "/services", kind: "glass" }] },
-  { img: cleaningAsset.url, alt: "A cleaner tidying a bright home", focus: "60% 40%", eyebrow: "Cleaning", title: "A spotless home,", accent: "ordered in minutes",
-    body: "Standard, deep and move-out cleans from approved local pros.",
-    ctas: [{ label: "Book Cleaning", to: "/services/$category", params: { category: "cleaning" }, kind: "cta", icon: "arrow" }, { label: "Explore services", to: "/services", kind: "glass" }] },
-  { img: plumbingAsset.url, alt: "A plumber repairing pipes under a sink", focus: "55% 45%", eyebrow: "Plumbing", title: "Leaks and clogs,", accent: "fixed right",
-    body: "Drains, faucets, water heaters and hidden leaks. See a typical price before you book.",
-    ctas: [{ label: "Book a Plumber", to: "/services/$category", params: { category: "plumbing" }, kind: "cta", icon: "arrow" }, { label: "Show GP a photo", to: "/snap", kind: "glass" }] },
-  { img: electricalAsset.url, alt: "An electrician installing a light fixture", focus: "60% 40%", eyebrow: "Electrical & HVAC", title: "Power and comfort,", accent: "handled by pros",
-    body: "Outlets, lighting, panels, AC repair and tune-ups by qualified technicians.",
-    ctas: [{ label: "Book Electrical", to: "/services/$category", params: { category: "electrical" }, kind: "cta", icon: "arrow" }, { label: "Heating & Cooling", to: "/services/$category", params: { category: "hvac" }, kind: "glass" }] },
-  { img: beautyAsset.url, alt: "A stylist blow-drying a client's hair at home", focus: "40% 35%", eyebrow: "Beauty at home", title: "Salon services,", accent: "in your living room",
-    body: "Haircuts, color, nails, makeup and massage from approved pros who come to you.",
-    ctas: [{ label: "Book beauty", to: "/services/$category", params: { category: "beauty-at-home" }, kind: "cta", icon: "arrow" }, { label: "Explore services", to: "/services", kind: "glass" }] },
-  { img: autoAsset.url, alt: "A detailer polishing a car in a driveway", focus: "55% 45%", eyebrow: "Auto & mobile", title: "Car care that", accent: "comes to you",
-    body: "Detailing, oil changes, batteries and tires in your driveway.",
-    ctas: [{ label: "Book auto", to: "/services/$category", params: { category: "auto-mobile" }, kind: "cta", icon: "arrow" }, { label: "Explore services", to: "/services", kind: "glass" }] },
+  { img: handymanAsset.url, alt: "A GetPros handyman at work", focus: "70% 30%", eyebrow: "Early access · Nationwide", title: "Skilled Pros,", accent: "build what’s next.",
+    body: "We’re welcoming professionals across the US. Browse services and try the GP demo while customer booking rolls out area by area.",
+    ctas: [PRO_CTA, { label: "Explore services", to: "/services", kind: "glass" }] },
+  { img: cleaningAsset.url, alt: "A cleaner tidying a bright home", focus: "60% 40%", eyebrow: "Cleaning · Early access", title: "A spotless home,", accent: "starting with the right Pro",
+    body: "Explore standard, deep and move-out cleaning services. Customer booking is not open yet.",
+    ctas: [PRO_CTA, { label: "Explore cleaning", to: "/services/$category", params: { category: "cleaning" }, kind: "glass" }] },
+  { img: plumbingAsset.url, alt: "A plumber repairing pipes under a sink", focus: "55% 45%", eyebrow: "Plumbing · Early access", title: "Leaks and clogs,", accent: "understood by GP",
+    body: "Try the photo demo for drains, faucets, water heaters and hidden leaks. No booking or payment is collected.",
+    ctas: [PRO_CTA, { label: "Try the GP demo", to: "/snap", kind: "glass", icon: "cam" }] },
+  { img: electricalAsset.url, alt: "An electrician installing a light fixture", focus: "60% 40%", eyebrow: "Electrical & HVAC · Early access", title: "Power and comfort,", accent: "built with skilled Pros",
+    body: "Explore outlets, lighting, panels, AC repair and tune-ups while we welcome qualified technicians.",
+    ctas: [PRO_CTA, { label: "Explore services", to: "/services", kind: "glass" }] },
+  { img: beautyAsset.url, alt: "A stylist blow-drying a client's hair at home", focus: "40% 35%", eyebrow: "Beauty at home · Early access", title: "Salon services,", accent: "coming area by area",
+    body: "Browse haircuts, color, nails, makeup and massage services. Join the Pro network or explore the GP demo.",
+    ctas: [PRO_CTA, { label: "Explore beauty", to: "/services/$category", params: { category: "beauty-at-home" }, kind: "glass" }] },
+  { img: autoAsset.url, alt: "A detailer polishing a car in a driveway", focus: "55% 45%", eyebrow: "Auto & mobile · Early access", title: "Car care that", accent: "starts with local Pros",
+    body: "Explore detailing, oil changes, batteries and tires. Customer booking becomes available only after local activation.",
+    ctas: [PRO_CTA, { label: "Explore auto", to: "/services/$category", params: { category: "auto-mobile" }, kind: "glass" }] },
   { img: teamAsset.url, alt: "A team of GetPros professionals", focus: "50% 35%", eyebrow: "Founding Pros offer", title: "Keep 100% of your", accent: "first 3 jobs",
     body: "Then keep 85%. No lead fees, free sign-up. Ends December 31, 2026.",
-    ctas: [{ label: "Join as a Pro", to: "/register", search: { redirect: undefined, role: "provider" }, kind: "accent", icon: "arrow" }, { label: "Pro sign-up details", to: "/provider-interest", kind: "glass" }] },
+    ctas: [{ ...PRO_CTA, kind: "accent" }, { label: "Pro sign-up details", to: "/provider-interest", kind: "glass" }] },
 ];
 
 const ctaCls: Record<Cta["kind"], string> = {

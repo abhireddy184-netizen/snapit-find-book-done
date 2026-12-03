@@ -15,31 +15,34 @@ type Props = {
   zip?: string | undefined;
 };
 
-/** Smart Launch Mode: shown when no approved, payout-ready pro can serve this service at this ZIP yet. */
+/** One responsive Early Access modal for every customer booking entry point. */
 export function LaunchModal({ open, onOpenChange, categorySlug, serviceSlug, serviceLabel, zip }: Props) {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const join = useServerFn(joinLaunchWaitlist);
   const [email, setEmail] = useState("");
   const [zipIn, setZipIn] = useState(zip ?? "");
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const [duplicate, setDuplicate] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { if (user?.email && !email) setEmail(user.email); }, [user, email]);
   useEffect(() => { if (zip) setZipIn(zip); }, [zip]);
-  useEffect(() => { if (open) { setState("idle"); setError(null); } }, [open]);
+  useEffect(() => { if (open) { setState("idle"); setDuplicate(false); setError(null); } }, [open]);
 
   const zipOk = /^\d{5}$/.test(zipIn);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const service = serviceLabel?.trim() || "this service";
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailOk || !zipOk || !consent) return;
     setState("busy"); setError(null);
     try {
       const r = await join({ data: { email: email.trim(), zip: zipIn, categorySlug, consent: true, ...(serviceSlug ? { serviceSlug } : {}), ...(serviceLabel ? { serviceLabel } : {}) } });
-      if (!r.ok) { setError(r.message ?? "Please try again."); setState("idle"); return; }
+      if (!r.ok) { setError(r.message); setState("idle"); return; }
+      setDuplicate(r.duplicate);
       setState("done");
     } catch {
-      setError("Please try again."); setState("idle");
+      setError("We couldn't save your request. Check your details and try again."); setState("idle");
     }
   };
 
@@ -48,33 +51,34 @@ export function LaunchModal({ open, onOpenChange, categorySlug, serviceSlug, ser
       <DialogContent className="max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-md overflow-y-auto rounded-[24px] p-0">
         <div className="gp-bg-brand rounded-t-[24px] px-6 pb-6 pt-7 text-white">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-white/15"><Sparkles className="h-6 w-6" aria-hidden /></span>
-          <DialogTitle className="mt-4 text-2xl font-extrabold leading-tight text-white">Great Things Are Coming to Your Neighborhood!</DialogTitle>
-          <DialogDescription className="mt-2 text-[14.5px] text-white/85">
-            We don't have an approved pro for {serviceLabel ?? "this service"}{zip ? ` in ${zip}` : ""} yet. Leave your email and we'll tell you as soon as one is ready to book.
+          <DialogTitle className="mt-4 text-2xl font-extrabold leading-tight text-white">Something Great Is Coming Your Way!</DialogTitle>
+          <DialogDescription className="mt-2 text-[14.5px] leading-relaxed text-white/85">
+            We're currently welcoming skilled professionals to our network. Be the first to know when {service} becomes available in your area.
           </DialogDescription>
         </div>
-        <div className="p-6">
+        <div className="p-5 sm:p-6">
           {state === "done" ? (
             <div role="status" className="text-center">
               <CheckCircle2 className="mx-auto h-10 w-10 text-success" aria-hidden />
-              <p className="mt-3 font-bold">You're on the list!</p>
-              <p className="mt-1 text-sm text-muted-foreground">We'll email you once, when a pro can take this job in {zipIn}.</p>
+              <p className="mt-3 font-bold">{duplicate ? "You're already on the list!" : "You're on the list!"}</p>
+              <p className="mt-1 text-sm text-muted-foreground">Your request for {service} in {zipIn} is saved. We'll email you once when it becomes available.</p>
+              <p className="mt-2 text-xs text-muted-foreground">No booking was made and no payment was collected.</p>
               <button type="button" onClick={() => onOpenChange(false)} className="gp-btn gp-btn-secondary mt-5 w-full">Keep browsing</button>
             </div>
           ) : (
             <form onSubmit={submit} className="space-y-3" noValidate>
               <div>
                 <label htmlFor="launch-email" className="mb-1 block text-sm font-semibold">Email</label>
-                <input id="launch-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="gp-input w-full" />
+                <input id="launch-email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={(e) => setEmail(e.target.value)} className="gp-input w-full" placeholder="you@example.com" />
               </div>
               <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-3">
                 <div className="min-w-0">
                   <label htmlFor="launch-zip" className="mb-1 block text-sm font-semibold">ZIP code</label>
-                  <input id="launch-zip" inputMode="numeric" maxLength={5} autoComplete="postal-code" required value={zipIn} onChange={(e) => setZipIn(e.target.value.replace(/\D/g, "").slice(0, 5))} className="gp-input w-full" />
+                  <input id="launch-zip" inputMode="numeric" maxLength={5} autoComplete="postal-code" required value={zipIn} onChange={(e) => setZipIn(e.target.value.replace(/\D/g, "").slice(0, 5))} className="gp-input w-full" placeholder="92131" />
                 </div>
                 <div className="min-w-0">
-                  <span className="mb-1 block text-sm font-semibold">Service</span>
-                  <p className="gp-input flex w-full items-center truncate bg-muted/50">{serviceLabel ?? categorySlug}</p>
+                  <label htmlFor="launch-service" className="mb-1 block text-sm font-semibold">Service</label>
+                  <output id="launch-service" className="gp-input flex w-full items-center truncate bg-muted/50">{service}</output>
                 </div>
               </div>
               <label className="flex items-start gap-2.5 text-[13px] text-muted-foreground">
@@ -82,18 +86,39 @@ export function LaunchModal({ open, onOpenChange, categorySlug, serviceSlug, ser
                 <span>Yes, email me once when this service is available in my area. No marketing. See our <Link to="/privacy" className="font-semibold text-primary underline">Privacy Policy</Link>.</span>
               </label>
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-              <button type="submit" disabled={!emailOk || !zipOk || !consent || state === "busy"} className="gp-btn gp-btn-cta w-full disabled:opacity-50">
+              <button type="submit" disabled={!emailOk || !zipOk || !consent || state === "busy"} className="gp-btn gp-btn-cta min-h-12 w-full disabled:opacity-50">
                 {state === "busy" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Bell className="h-4 w-4" aria-hidden />} Notify Me When Available
               </button>
-              {!user && (
-                <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="gp-btn gp-btn-secondary w-full">Are you a pro? Join as a Pro</Link>
+              {profile?.role !== "provider" && (
+                <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="gp-btn gp-btn-secondary min-h-12 w-full">Join as a Pro</Link>
               )}
-              <button type="button" onClick={() => onOpenChange(false)} className="w-full py-2 text-sm font-semibold text-muted-foreground hover:text-primary">Keep browsing</button>
+              <button type="button" onClick={() => onOpenChange(false)} className="min-h-11 w-full py-2 text-sm font-semibold text-muted-foreground hover:text-primary">Keep browsing</button>
             </form>
           )}
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Direct /book and /order URLs never expose a booking form during prelaunch. */
+export function EarlyAccessGate(props: { categorySlug: string; serviceSlug?: string; serviceLabel?: string; zip?: string }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="mx-auto max-w-lg py-5 md:py-10">
+      <div className="gp-panel p-6 text-center md:p-8">
+        <span className="gp-bg-brand mx-auto grid h-12 w-12 place-items-center rounded-full text-white"><Sparkles className="h-6 w-6" aria-hidden /></span>
+        <p className="gp-eyebrow mt-4 justify-center">Early access · Nationwide</p>
+        <h1 className="mt-2 text-2xl font-extrabold">Customer booking is coming soon</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">You can browse every service and try the GP photo/voice demo now. Join the availability list without entering booking or payment details.</p>
+        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+          <button type="button" onClick={() => setOpen(true)} className="gp-btn gp-btn-cta min-h-12">Notify Me When Available</button>
+          <Link to="/services" className="gp-btn gp-btn-secondary min-h-12">Browse services</Link>
+        </div>
+        <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary">Join as a Pro</Link>
+      </div>
+      <LaunchModal {...props} open={open} onOpenChange={setOpen} />
+    </div>
   );
 }
 

@@ -42,7 +42,7 @@ export const startServiceOrder = createServerFn({ method: "POST" })
       const { data: me } = await supabaseAdmin.from("profiles").select("role").eq("id", context.userId).maybeSingle();
       if (me?.role === "provider") return { ok: false, message: "You're signed in with a Pro account. Use a customer account to book services." };
       const { isServiceAvailable } = await import("./launch.server");
-      if (!(await isServiceAvailable(supabaseAdmin, est.hit.category.slug, data.zip))) {
+      if (!(await isServiceAvailable(supabaseAdmin, est.hit.category.slug, data.zip, est.hit.service.slug))) {
         return { ok: false, message: "UNAVAILABLE" };
       }
 

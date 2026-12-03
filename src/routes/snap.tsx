@@ -1,4 +1,5 @@
-import { EarlyAccessSection } from "@/components/getpros/EarlyAccess";
+import { LaunchModal } from "@/components/getpros/LaunchModal";
+import { useLaunchMode } from "@/lib/use-launch-mode";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -44,7 +45,6 @@ import { useHistoryScope } from "@/lib/use-history-scope";
 import { useAuth } from "@/lib/auth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { createJobFromAnalysis } from "@/lib/jobs";
-import { notifyPendingMatch } from "@/lib/booking-actions.functions";
 import { prepareMediaForAnalysis, withTimeout, type PreparedMedia } from "@/lib/snap-media";
 import { takePendingPhoto } from "@/lib/pending-photo";
 import { GuidedVideoScan, canUseGuidedScan } from "@/components/getpros/GuidedVideoScan";
@@ -71,14 +71,14 @@ export const Route = createFileRoute("/snap")({
 
   head: () => ({
     meta: [
-      { title: "Snap a photo — GetPros.ai" },
-      { name: "description", content: "Snap a photo or video of any problem. GetPros's AI explains what it likely needs, builds a standardized job scope and helps you compare quotes from service pros." },
-      { property: "og:title", content: "Snap a photo — GetPros.ai" },
-      { property: "og:description", content: "Snap a photo. GP identifies the problem and suggests the right service." },
+      { title: "GP Photo & Voice Demo — GetPros.ai" },
+      { name: "description", content: "Try the GetPros photo, video, voice and text matching demo. Explore likely services during early access; no booking or payment is collected." },
+      { property: "og:title", content: "GP Photo & Voice Demo — GetPros.ai" },
+      { property: "og:description", content: "Try the GP photo, video, voice and text matching demo during GetPros early access." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Snap a photo — GetPros.ai" },
-      { name: "twitter:description", content: "Snap a photo. GP identifies the problem and suggests the right service." },
+      { name: "twitter:title", content: "GP Photo & Voice Demo — GetPros.ai" },
+      { name: "twitter:description", content: "Try the GP photo, video, voice and text matching demo during GetPros early access." },
     ],
   }),
   component: SnapPage,
@@ -460,8 +460,11 @@ function SnapPage() {
         <div className="pt-2">
           <h1 className="text-[clamp(26px,4vw,40px)] font-extrabold leading-tight tracking-[-0.03em]">Show GP the Problem</h1>
           <p className="mt-1.5 max-w-2xl text-[14.5px] text-muted-foreground md:text-[17px]">
-            Take a photo, record a video, speak or type. GP helps you understand the problem and find the right professional.
+            Take a photo, record a video, speak or type. GP helps you understand the problem and find the right service.
           </p>
+          <div className="mt-3 rounded-2xl border border-secondary/25 bg-secondary/10 px-4 py-3 text-[13px] leading-relaxed text-foreground">
+            <b className="text-secondary-strong">Interactive demo:</b> explore GP’s photo, video, voice and text matching during early access. No booking or payment is collected. Please don’t upload people, IDs or private documents.
+          </div>
         </div>
         )}
 
@@ -927,119 +930,31 @@ function CaptureTile({
 
 
 
-const TIME_WINDOWS = ["Morning (8 AM–12 PM)", "Afternoon (12–4 PM)", "Evening (4–8 PM)", "Any time"];
-
-/** Shown when no verified pro covers the ZIP yet: capture the job so we can match it by hand. */
+/** AI results offer only the consented launch modal, never a hidden booking/request form. */
 function RequestProCard({
   analysis,
-  image,
   defaultLocation,
 }: {
   analysis: SnapAnalysis;
-  image: string | null;
+  image?: string | null;
   defaultLocation: string;
 }) {
-  const { user } = useAuth();
-  const navigate = useNavigate();
-  const notify = useServerFn(notifyPendingMatch);
-  const [address, setAddress] = useState(defaultLocation);
-  const activeLoc = useActiveLocation();
-  useEffect(() => { if (activeLoc) setAddress((a) => (extractZip(a) ? a : formatLocation(activeLoc))); }, [activeLoc]);
-  const [date, setDate] = useState("");
-  const [windowLabel, setWindowLabel] = useState(TIME_WINDOWS[0]!);
-  const [phone, setPhone] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
-  const today = new Date().toISOString().slice(0, 10);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErr(null);
-    if (!user) {
-      await navigate({ to: "/login", search: { redirect: "/snap" } });
-      return;
-    }
-    const zip = extractZip(address.trim()) ?? (isZipCode(address.trim()) ? address.trim() : null);
-    if (!address.trim() || !zip) return setErr("Add the service address with a 5-digit US ZIP code.");
-    if (!(await lookupZip(zip))) return setErr("That ZIP code doesn't look like a US ZIP. Please check it.");
-    if (!date || date < today) return setErr("Pick a preferred date (today or later).");
-    if (phone.replace(/\D/g, "").length < 10) return setErr("Add a contact phone number with area code.");
-    setBusy(true);
-    try {
-      const job = await createJobFromAnalysis({
-        customerId: user.id,
-        analysis,
-        imageDataUrl: image,
-        request: { address: address.trim(), date, window: windowLabel, phone: phone.trim() },
-      });
-      void notify({ data: { jobId: job.id } }).catch(() => {});
-      setDone(true);
-    } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : "We couldn't send your request. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (done) {
-    return (
-      <div className="rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/5 to-card p-5 text-center shadow-sm">
-        <CheckCircle2 className="mx-auto h-8 w-8 text-primary" />
-        <h3 className="mt-2 text-lg font-black">We're matching you with a verified pro.</h3>
-        <p className="mt-1 text-sm text-muted-foreground">Nothing is booked or charged yet.</p>
-      </div>
-    );
-  }
-
+  const [open, setOpen] = useState(false);
+  const zip = extractZip(defaultLocation) ?? (isZipCode(defaultLocation) ? defaultLocation : undefined);
   return (
-    <form onSubmit={submit} noValidate className="rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/5 to-card p-5 shadow-sm">
-      <h3 className="text-lg font-black">Request a pro</h3>
-      <p className="mt-1 text-sm text-muted-foreground">
-        No verified {analysis.category || "service"} pro covers this area yet. Place an order and we'll assign one — $0 today, charged only after the job is done.
-      </p>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={async () => {
-          setBusy(true);
-          let jobId: string | null = null;
-          if (user) {
-            jobId = await createJobFromAnalysis({ customerId: user.id, analysis, imageDataUrl: image }).then((j) => j.id).catch(() => null);
-          }
-          await navigate({ to: "/order", search: { ...(analysis.categorySlug ? { category: analysis.categorySlug } : {}), ...(jobId ? { job: jobId } : {}) } });
-        }}
-        className="gp-btn gp-btn-cta mt-3 w-full"
-      >
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}Order this service
-      </button>
-      <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Or just send a request (no card)</p>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <label className="block sm:col-span-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service address (with ZIP)</span>
-          <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="123 Main St, Katy, TX 77494" autoComplete="street-address" className="mt-1 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-primary" />
-        </label>
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Preferred date</span>
-          <input type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-primary" />
-        </label>
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Time window</span>
-          <select value={windowLabel} onChange={(e) => setWindowLabel(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-primary">
-            {TIME_WINDOWS.map((w) => <option key={w} value={w}>{w}</option>)}
-          </select>
-        </label>
-        <label className="block sm:col-span-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Contact phone</span>
-          <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(555) 123-4567" autoComplete="tel" className="mt-1 w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-primary" />
-        </label>
-      </div>
-      {err && <p role="alert" className="mt-3 text-xs font-medium text-destructive">{err}</p>}
-      <GradientButton type="submit" disabled={busy} className="mt-4 w-full justify-center py-4 text-base">
-        {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ArrowRight className="h-5 w-5" />}
-        {user ? "Request a pro" : "Sign in to request a pro"}
-      </GradientButton>
-    </form>
+    <div className="rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/5 to-card p-5 text-center shadow-sm">
+      <CheckCircle2 className="mx-auto h-8 w-8 text-primary" aria-hidden />
+      <h3 className="mt-2 text-lg font-black">Your demo result is ready</h3>
+      <p className="mt-1 text-sm text-muted-foreground">Customer booking is in early access. Get notified about {analysis.category || "this service"} without entering an address, phone, schedule or card.</p>
+      <button type="button" onClick={() => setOpen(true)} className="gp-btn gp-btn-cta mt-4 min-h-12 w-full">Notify Me When Available</button>
+      <LaunchModal
+        open={open}
+        onOpenChange={setOpen}
+        categorySlug={analysis.categorySlug || "general"}
+        serviceLabel={analysis.category || "this service"}
+        {...(zip ? { zip } : {})}
+      />
+    </div>
   );
 }
 
@@ -1107,6 +1022,7 @@ function AnalysisView({
 }) {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const launch = useLaunchMode();
   // One job brief per analysis, reused by every "Book" tap so the booking is
   // linked to this brief and its price estimate.
   const jobIdRef = useRef<Promise<string | null> | null>(null);
@@ -1118,6 +1034,11 @@ function AnalysisView({
     return jobIdRef.current;
   };
   const bookWith = async (providerId: string) => {
+    // Prelaunch navigation goes straight to the route gate; no job brief is created first.
+    if (launch.mode === "prelaunch") {
+      await navigate({ to: "/book", search: { provider: providerId, ...(analysis.categorySlug ? { category: analysis.categorySlug } : {}) } });
+      return;
+    }
     const jobId = await ensureJobId();
     await navigate({
       to: "/book",
@@ -1134,7 +1055,7 @@ function AnalysisView({
   const showPricing = analysis.hasPriceEstimate;
   // Once the service is known we always progress to professionals — a missing
   // price estimate must never block the customer from reaching someone.
-  const showPros = analysis.responseKind === "diagnosis" && Boolean(analysis.categorySlug);
+  const showPros = analysis.responseKind === "diagnosis" && Boolean(analysis.categorySlug) && (launch.mode === "selected" || launch.mode === "live");
   const sourceLabel: Record<string, string> = {
     detected: "Detected issue",
     possible: "Possible issue",
@@ -1270,6 +1191,10 @@ function AnalysisView({
           )}
         </div>
       </div>
+
+      {launch.mode === "prelaunch" && analysis.responseKind === "diagnosis" && (
+        <RequestProCard analysis={analysis} image={image} defaultLocation={locText || knownZip || ""} />
+      )}
 
       {showPros && (
         <div className="rounded-3xl border border-primary/30 bg-card p-4 shadow-sm sm:p-5">
@@ -1470,18 +1395,7 @@ function AnalysisView({
           <ShieldCheck className="h-5 w-5" /> Browse {matched.length} available {matched.length === 1 ? "pro" : "pros"}
         </GradientButton>
       ) : (
-        <div className="space-y-4">
-          <RequestProCard analysis={analysis} image={image} defaultLocation={locText || knownZip || ""} />
-          <div className="rounded-3xl border border-border/60 bg-muted/40 p-5 text-sm">
-            <div className="font-black">Prefer to wait? Join early access.</div>
-            <p className="mt-1 text-muted-foreground">
-              We only show real, verified GetPros professionals — never a sample profile.
-            </p>
-            <div className="-mt-6">
-              <EarlyAccessSection />
-            </div>
-          </div>
-        </div>
+        <RequestProCard analysis={analysis} image={image} defaultLocation={locText || knownZip || ""} />
       )}
 
       {matched.length > 0 && (
