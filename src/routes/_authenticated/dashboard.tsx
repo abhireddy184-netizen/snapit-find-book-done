@@ -5,9 +5,10 @@ import { approveAndPay, confirmCardSaved, startBookingPayment, syncMyPayments } 
 import { deleteMyAccount } from "@/lib/account.functions";
 import { computeBookingAmounts, formatCents } from "@/lib/pricing";
 import { CardStep } from "@/components/getpros/CardStep";
+import { BookingReceipt } from "@/components/getpros/BookingReceipt";
 import { CONTACT_EMAIL } from "@/lib/brand";
 import { useState } from "react";
-import { CalendarDays, Bookmark, MessageCircle, User, MapPin, Star, ShieldCheck, Camera, LogOut, Loader2, ClipboardList, ArrowRight, Trash2 } from "lucide-react";
+import { CalendarDays, Bookmark, MessageCircle, User, MapPin, Star, ShieldCheck, Camera, LogOut, Loader2, ClipboardList, ArrowRight, Trash2, Receipt } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   AlertDialog,
@@ -271,6 +272,7 @@ function BookingCard({ booking }: { booking: Booking }) {
   const confirmCard = useServerFn(confirmCardSaved);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [showReceipt, setShowReceipt] = useState(false);
   const [setup, setSetup] = useState<{ clientSecret: string; publishableKey: string; amounts: ReturnType<typeof computeBookingAmounts> } | null>(null);
   const needsCard =
     (booking.status === "pending" && (booking.payment_status === "unpaid" || booking.payment_status === "failed")) ||
@@ -303,6 +305,11 @@ function BookingCard({ booking }: { booking: Booking }) {
             {booking.total_cents != null && " · "}
             {PAYMENT_LABEL[booking.payment_status] ?? booking.payment_status}
           </span>
+          {booking.total_cents != null && (
+            <button type="button" onClick={() => setShowReceipt(true)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 font-semibold hover:bg-muted">
+              <Receipt className="h-3.5 w-3.5" /> Receipt
+            </button>
+          )}
           {canApprove && (
             <button
               type="button"
@@ -359,6 +366,7 @@ function BookingCard({ booking }: { booking: Booking }) {
         </div>
       )}
       {msg && <p role="status" className="mt-2 text-xs font-medium text-foreground">{msg}</p>}
+      {showReceipt && <BookingReceipt booking={booking} onClose={() => setShowReceipt(false)} />}
     </div>
   );
 }
