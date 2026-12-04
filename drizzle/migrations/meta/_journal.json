@@ -239,6 +239,13 @@
       "when": 1796323495749,
       "tag": "0033_early_access_service_level_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796401299786,
+      "tag": "0034_revoke_trigger_definer_rpc",
+      "breakpoints": true
     }
   ]
 }

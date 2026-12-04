@@ -4,7 +4,16 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   profile: { role: "provider", is_provider: true },
 }));
-vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc: mocks.rpc } }));
+vi.mock("@/integrations/supabase/client.server", () => {
+  const q: Record<string, unknown> = {};
+  Object.assign(q, {
+    select: () => q,
+    eq: async () => ({ count: 1, error: null }),
+    update: () => q,
+    insert: async () => ({ error: null }),
+  });
+  return { supabaseAdmin: { rpc: mocks.rpc, from: () => q } };
+});
 import { saveBoundProviderSetup } from "../provider-setup-save.server";
 import { catalog } from "../catalog";
 
