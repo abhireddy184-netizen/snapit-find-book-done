@@ -102,7 +102,7 @@ export function LaunchModal({ open, onOpenChange, categorySlug, serviceSlug, ser
                 {state === "busy" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Bell className="h-4 w-4" aria-hidden />} {t.notify}
               </button>
               {profile?.role !== "provider" && (
-                <Link to="/register" search={{ redirect: undefined, role: "provider", lang: language }} onClick={() => chooseLanguage(language)} className="gp-btn gp-btn-secondary min-h-12 w-full">{t.joinPro}</Link>
+                <Link to="/pro/register" search={{ lang: language }} onClick={() => chooseLanguage(language)} className="gp-btn gp-btn-secondary min-h-12 w-full">{t.joinPro}</Link>
               )}
               <button type="button" onClick={() => onOpenChange(false)} className="min-h-11 w-full py-2 text-sm font-semibold text-muted-foreground hover:text-primary">{t.keepBrowsing}</button>
             </form>
@@ -127,7 +127,7 @@ export function EarlyAccessGate(props: { categorySlug: string; serviceSlug?: str
           <button type="button" onClick={() => setOpen(true)} className="gp-btn gp-btn-cta min-h-12">Notify Me When Available</button>
           <Link to="/services" className="gp-btn gp-btn-secondary min-h-12">Browse services</Link>
         </div>
-        <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary">Join as a Pro</Link>
+        <Link to="/pro/register" search={{ }} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary">Join as a Pro</Link>
       </div>
       <LaunchModal {...props} open={open} onOpenChange={setOpen} />
     </div>

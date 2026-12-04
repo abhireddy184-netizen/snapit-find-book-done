@@ -27,7 +27,7 @@ export const PULSE_CATEGORIES = [
   { slug: "appliances", en: "Appliance Repair", es: "Reparación de electrodomésticos" },
 ] as const;
 
-export const PRO_SIGNUP_PATH = "/register?role=provider";
+export const PRO_SIGNUP_PATH = "/pro/register";
 
 type Copy = {
   title: string;

@@ -366,7 +366,7 @@ function ComingSoonNotify({ service, location, place }: {
       <button type="button" onClick={() => setOpen(true)} className="gp-btn gp-btn-cta mt-5 min-h-12 w-full sm:w-auto">Notify Me When Available</button>
       <div className="mt-4 flex flex-wrap justify-center gap-3 text-xs">
         <Link to="/snap" className="inline-flex min-h-11 items-center font-bold text-primary">Try the GP demo <ArrowRight className="ml-1 h-3.5 w-3.5" /></Link>
-        <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="inline-flex min-h-11 items-center font-bold text-primary">Join as a Pro</Link>
+        <Link to="/pro/register" search={{ }} className="inline-flex min-h-11 items-center font-bold text-primary">Join as a Pro</Link>
       </div>
       <LaunchModal
         open={open}

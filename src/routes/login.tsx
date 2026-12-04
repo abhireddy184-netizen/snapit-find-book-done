@@ -13,11 +13,13 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Log in — GetPros.ai" },
-      { name: "description", content: "Log in to GetPros as a customer or service provider." },
+      { name: "description", content: "Log in to your GetPros customer account." },
       { property: "og:title", content: "Log in — GetPros.ai" },
-      { property: "og:description", content: "Log in to GetPros as a customer or service provider." },
+      { property: "og:description", content: "Log in to your GetPros customer account." },
       { name: "twitter:title", content: "Log in — GetPros.ai" },
-      { name: "twitter:description", content: "Log in to GetPros as a customer or service provider." },
+      { name: "twitter:description", content: "Log in to your GetPros customer account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
     scripts: [ORGANIZATION_JSONLD],
@@ -43,7 +45,7 @@ function LoginPage() {
     <AuthForm
       mode="login"
       title="Welcome back"
-      subtitle="Log in to book services or manage your business."
+      subtitle="Log in to browse services and manage your customer account."
       redirectTo={next ?? redirect}
       topNotice={confirmed ? "Your email is confirmed. Log in to continue." : undefined}
       footer={

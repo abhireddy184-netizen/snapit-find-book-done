@@ -144,6 +144,14 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
             ))}
           </div>
         </div>
+        <nav aria-label={lang === "es" ? "Cuenta Pro" : "Pro account"} className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-sm font-semibold">
+          <Link to="/pro/login" className="flex min-h-10 items-center justify-center rounded-full text-muted-foreground hover:text-foreground">
+            {lang === "es" ? "Iniciar sesión" : "Sign in"}
+          </Link>
+          <Link to="/pro/register" search={{ lang }} aria-current="page" className="flex min-h-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            {lang === "es" ? "Únete como Pro" : "Join as a Pro"}
+          </Link>
+        </nav>
         <div className="relative mt-8 overflow-hidden rounded-[22px] p-5 text-white shadow-[0_24px_50px_-28px_rgba(6,20,54,.7)] sm:p-6" style={{ background: "radial-gradient(70% 120% at 100% 0%, rgba(0,168,173,.4) 0, transparent 60%), linear-gradient(135deg,#061436 0%,#1b387b 55%,#006199 100%)" }}>
           <div className="flex items-center gap-3">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl" style={{ background: "linear-gradient(120deg,#2453c9,#0a7fc0 50%,#00a8ad)" }}>

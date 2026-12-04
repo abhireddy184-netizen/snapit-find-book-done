@@ -8,6 +8,10 @@ export const Route = createFileRoute("/pro/login")({
     meta: [
       { title: "Pro sign in — GetPros.ai Partners" },
       { name: "description", content: "Sign in to your GetPros Pro account to manage job requests, schedule and business profile." },
+      { property: "og:title", content: "Pro sign in — GetPros.ai Partners" },
+      { property: "og:description", content: "Sign in to your GetPros Pro account to manage job requests, schedule and business profile." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -25,7 +29,7 @@ function ProLoginPage() {
       redirectTo={next ?? "/provider-dashboard"}
       footer={
         <div className="space-y-1.5">
-          <p>New to GetPros? <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="gp-link">Join as a Pro</Link></p>
+          <p>New to GetPros? <Link to="/pro/register" search={{ }} className="gp-link">Join as a Pro</Link></p>
           <p className="text-[13px]">Booking a service? <Link to="/login" search={{ redirect: undefined }} className="gp-link">Customer sign in</Link></p>
         </div>
       }

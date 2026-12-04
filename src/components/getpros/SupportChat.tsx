@@ -35,7 +35,7 @@ type Msg =
 
 /** Pages where a floating widget could cover sign-in, checkout or camera UI. */
 const HIDDEN_PREFIXES = [
-  "/login", "/register", "/reset-password", "/auth", "/book", "/snap",
+  "/login", "/register", "/pro", "/reset-password", "/auth", "/book", "/snap",
   "/job", "/tracking", "/dashboard", "/provider-dashboard", "/admin", "/unsubscribe",
 ];
 
@@ -459,8 +459,8 @@ export function SupportChat() {
                   {m === last && m.cta && (
                     <div className="gp-pulse-msg-in pl-10">
                       <Link
-                        to="/register"
-                        search={{ redirect: undefined, role: "provider" }}
+                        to="/pro/register"
+                        search={{ }}
                         onClick={closeChat}
                         className="inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-bold text-pulse-ink shadow-md transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal focus-visible:ring-offset-2 motion-reduce:hover:scale-100"
                         style={{ background: "var(--gradient-pulse)" }}

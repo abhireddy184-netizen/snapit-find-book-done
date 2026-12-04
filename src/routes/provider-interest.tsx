@@ -1,7 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ProSignup } from "@/components/getpros/ProSignup";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/provider-interest")({
+  validateSearch: (search: Record<string, unknown>): { lang?: "en" | "es" } =>
+    search["lang"] === "es" ? { lang: "es" } : search["lang"] === "en" ? { lang: "en" } : {},
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: "/pro/register", search, replace: true });
+  },
   head: () => ({
     meta: [
       { title: "Grow your business with GetPros — GetPros.ai" },
@@ -14,6 +18,5 @@ export const Route = createFileRoute("/provider-interest")({
       { name: "twitter:description", content: "Join GetPros as a Pro in 30 seconds. Free to join, set your own prices and choose when you work." },
     ],
   }),
-  component: ProSignup,
 });
 

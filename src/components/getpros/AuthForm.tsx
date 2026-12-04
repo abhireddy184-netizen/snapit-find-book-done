@@ -3,7 +3,7 @@ import proAsset from "@/assets/scenes/handyman.webp.asset.json";
 const proPhoto = proAsset.url;
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { User, Briefcase, Mail, Lock, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { User, Mail, Lock, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Logo } from "./Logo";
 import { AppShell } from "./AppShell";
 import { supabase } from "@/integrations/supabase/client";
@@ -45,9 +45,7 @@ export function AuthForm({
   audience?: Audience;
 }) {
   const navigate = useNavigate();
-  const [role, setRole] = useState<Role>(initialRole);
-  // Follow in-app navigation between /register and /register?role=provider.
-  useEffect(() => setRole(initialRole), [initialRole]);
+  const role: Role = initialRole;
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -288,23 +286,11 @@ export function AuthForm({
           {audience === "pro" && (
             <div role="tablist" aria-label="Pro account" className="mb-6 grid grid-cols-2 gap-1 rounded-full bg-muted p-1 text-[14px] font-semibold">
               <a href="/pro/login" role="tab" aria-selected={mode === "login"} className={cn("flex min-h-[40px] items-center justify-center rounded-full transition-colors", mode === "login" ? "gp-bg-brand text-white shadow-[0_8px_18px_-10px_rgba(18,44,107,.8)]" : "text-muted-foreground hover:text-foreground")}>Sign in</a>
-              <a href="/register?role=provider" role="tab" aria-selected={mode === "register"} className={cn("flex min-h-[40px] items-center justify-center rounded-full transition-colors", mode === "register" ? "gp-bg-brand text-white shadow-[0_8px_18px_-10px_rgba(18,44,107,.8)]" : "text-muted-foreground hover:text-foreground")}>Join as a Pro</a>
+              <Link to="/pro/register" role="tab" aria-selected={mode === "register"} className={cn("flex min-h-[40px] items-center justify-center rounded-full transition-colors", mode === "register" ? "gp-bg-brand text-white shadow-[0_8px_18px_-10px_rgba(18,44,107,.8)]" : "text-muted-foreground hover:text-foreground")}>Join as a Pro</Link>
             </div>
           )}
           <h1 className="text-[28px] font-extrabold leading-tight tracking-[-0.03em] md:text-[32px]">{title}</h1>
           <p className="mt-1 text-[14.5px] text-muted-foreground">{subtitle}</p>
-
-          {mode === "register" && (
-            <>
-              <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl bg-muted/60 p-1">
-                <RoleTab active={role === "customer"} onClick={() => setRole("customer")} icon={User} label="Customer" />
-                <RoleTab active={role === "provider"} onClick={() => setRole("provider")} icon={Briefcase} label="Service Provider" />
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                {role === "customer" ? "Sign up as a Customer — book trusted local pros." : "Sign up as a Service Provider — grow your business."}
-              </p>
-            </>
-          )}
 
           {topNotice && (
             <div className="mt-6 flex items-start gap-2 rounded-xl border border-mint/40 bg-mint/20 px-3 py-2.5 text-xs font-medium text-mint-ink">
@@ -432,22 +418,6 @@ export function AuthForm({
         </div>
       </div>
     </AppShell>
-  );
-}
-
-function RoleTab({ active, onClick, icon: Icon, label }: { active: boolean; onClick: () => void; icon: React.ComponentType<{ className?: string }>; label: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[13px] font-semibold transition-all min-[400px]:gap-2 min-[400px]:px-3 min-[400px]:text-sm",
-        active ? "bg-card text-primary shadow-sm" : "text-muted-foreground"
-      )}
-    >
-      <Icon className="h-4 w-4 shrink-0" />
-      <span className="text-center leading-tight">{label}</span>
-    </button>
   );
 }
 

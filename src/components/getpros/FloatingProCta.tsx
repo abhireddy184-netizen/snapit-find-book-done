@@ -7,7 +7,7 @@ import { usePromoOpen } from "@/lib/promo-open";
 
 /** Pages where a floating "Join as a Pro" would be redundant or cover a form/camera/checkout. */
 const HIDDEN_PREFIXES = [
-  "/register", "/login", "/provider-interest", "/provider-setup", "/provider-dashboard",
+  "/register", "/pro", "/login", "/provider-interest", "/provider-setup", "/provider-dashboard",
   "/reset-password", "/auth", "/snap", "/book", "/plan", "/admin", "/dashboard", "/job", "/tracking",
 ];
 
@@ -51,8 +51,8 @@ export function FloatingProCta({ keyboardOpen }: { keyboardOpen: boolean }) {
       aria-hidden={hidden || undefined}
     >
       <Link
-        to="/register"
-        search={{ redirect: undefined, role: "provider" }}
+        to="/pro/register"
+        search={{ }}
         tabIndex={hidden ? -1 : undefined}
         data-analytics-id="provider_signup_cta"
         data-analytics-location="mobile_floating"

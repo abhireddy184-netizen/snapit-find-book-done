@@ -45,7 +45,7 @@ describe("GPA Pulse rules", () => {
     expect(languageInstruction("es")).toMatch(/Spanish/);
   });
   it("pro signup goes to the provider registration page", () => {
-    expect(PRO_SIGNUP_PATH).toBe("/register?role=provider");
+    expect(PRO_SIGNUP_PATH).toBe("/pro/register");
     expect(PULSE_CATEGORIES.map((c) => c.slug)).toEqual(["plumbing", "electrical", "cleaning", "hvac", "handyman", "appliances"]);
   });
 });

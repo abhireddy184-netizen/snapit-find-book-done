@@ -5,3 +5,5 @@
 - [ ] Phase 4–5: order lifecycle (respondToServiceOrder, progress, order_status_history), live updates — must not change frozen charge code, which requires status "matched"
 - [ ] Phase 6: Priority 2 UI/content fixes
 - [ ] Phase 7: SEO, FAQ, Spanish
+
+- [x] Current scoped request: consolidate customer/Pro login and signup pages and Join links; preserve admin and existing auth.

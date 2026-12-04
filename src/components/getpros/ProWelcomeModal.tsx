@@ -114,8 +114,8 @@ export function ProWelcomeModal() {
               <p className="mt-1 pl-6 text-[11.5px] leading-relaxed text-muted-foreground">then 85%, valid through Dec 31, 2026</p>
             </div>
             <Link
-              to="/register"
-              search={{ redirect: undefined, role: "provider", lang: "en" }}
+              to="/pro/register"
+              search={{ lang: "en" }}
               onClick={() => register("en")}
               data-analytics-id="provider_signup_cta"
               data-analytics-location="home_welcome_modal"
@@ -134,8 +134,8 @@ export function ProWelcomeModal() {
               <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">después 85%, válido hasta el 31 de dic. de 2026</p>
             </div>
             <Link
-              to="/register"
-              search={{ redirect: undefined, role: "provider", lang: "es" }}
+              to="/pro/register"
+              search={{ lang: "es" }}
               onClick={() => register("es")}
               data-analytics-id="provider_signup_cta"
               data-analytics-location="home_welcome_modal_spanish"

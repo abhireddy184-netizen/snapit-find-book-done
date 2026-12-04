@@ -17,7 +17,7 @@ import teamSlide1Asset from "@/assets/founding-pros-team-slide1.jpg.asset.json";
 type Cta = { label: string; to: string; params?: Record<string, string>; search?: Record<string, unknown>; kind: "cta" | "glass" | "accent"; icon?: "cam" | "arrow" };
 type Slide = { img: string; alt: string; eyebrow: string; title: string; accent: string; body: string; focus: string; mobileFocusCls?: string; ctas: Cta[]; offer?: boolean };
 
-const PRO_CTA: Cta = { label: "Join as a Pro", to: "/register", search: { redirect: undefined, role: "provider" }, kind: "cta", icon: "arrow" };
+const PRO_CTA: Cta = { label: "Join as a Pro", to: "/pro/register", kind: "cta", icon: "arrow" };
 const SLIDES: Slide[] = [
   { img: teamSlide1Asset.url, alt: "A team of skilled GetPros professionals", focus: "50% 35%", eyebrow: "Now welcoming pros across America", title: "Your Skills. Your Business.", accent: "Your Future.",
     body: "Set your services, hours and service area.", offer: true,
@@ -39,7 +39,7 @@ const SLIDES: Slide[] = [
     ctas: [PRO_CTA, { label: "Explore auto", to: "/services/$category", params: { category: "auto-mobile" }, kind: "glass" }] },
   { img: teamAsset.url, alt: "A team of GetPros professionals", focus: "50% 35%", eyebrow: "Founding Pros offer", title: "Keep 100% of your", accent: "first 3 jobs",
     body: "Then keep 85%. No lead fees, free sign-up. Ends December 31, 2026.",
-    ctas: [{ ...PRO_CTA, kind: "accent" }, { label: "Pro sign-up details", to: "/provider-interest", kind: "glass" }] },
+    ctas: [{ ...PRO_CTA, kind: "accent" }, { label: "Pro sign-up details", to: "/pro/register", kind: "glass" }] },
 ];
 
 const HERO_COPY = {

@@ -249,7 +249,7 @@ function Landing() {
           <p className="max-w-lg text-[14.5px] text-muted-foreground md:text-base">Top-rated pros appear here once they’re approved and have real reviews from completed jobs. We don’t show made-up ratings.</p>
           <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:gap-3">
             <Link to="/snap" className="gp-btn gp-btn-brand">Show GP the Problem</Link>
-            <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="gp-btn gp-btn-secondary">Are you a pro? Apply</Link>
+            <Link to="/pro/register" search={{ }} className="gp-btn gp-btn-secondary">Are you a pro? Apply</Link>
           </div>
         </div>
       </section>
@@ -283,7 +283,7 @@ function Landing() {
                 <li key={t} className="flex items-center gap-2 rounded-[12px] bg-white/[.08] px-3 py-2.5 text-[13px] font-semibold md:px-4 md:py-3 md:text-sm"><Check className="h-4 w-4 shrink-0 text-[#b8f84e]" />{t}</li>
               ))}
             </ul>
-            <Link to="/register" search={{ redirect: undefined, role: "provider" }} className="gp-btn gp-btn-lg w-full bg-[#b8f84e] text-[#061436] hover:brightness-105 sm:w-auto sm:self-start">Join as a Pro</Link>
+            <Link to="/pro/register" search={{ }} className="gp-btn gp-btn-lg w-full bg-[#b8f84e] text-[#061436] hover:brightness-105 sm:w-auto sm:self-start">Join as a Pro</Link>
           </div>
           <div className="relative aspect-[16/10] overflow-hidden rounded-[16px] md:aspect-[4/3]">
             <img src={teamAsset.url} alt="GetPros professionals" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />

@@ -114,8 +114,8 @@ function TopBar() {
             </Link>
           ) : showProEntry ? (
             <Link
-              to="/register"
-              search={{ redirect: undefined, role: "provider", lang: "en" }}
+              to="/pro/register"
+              search={{ lang: "en" }}
               onClick={() => setPreferredLanguage("en")}
               data-analytics-id="provider_signup_cta"
               data-analytics-location="header"
@@ -132,8 +132,8 @@ function TopBar() {
           <div className="gp-wrap flex h-[30px] items-center justify-between gap-3 text-[10px] leading-none sm:justify-center sm:text-[11px]">
             <span className="whitespace-nowrap font-medium text-muted-foreground">No lead fees for Pros</span>
             <Link
-              to="/register"
-              search={{ redirect: undefined, role: "provider", lang: "es" }}
+              to="/pro/register"
+              search={{ lang: "es" }}
               onClick={() => setPreferredLanguage("es")}
               className="flex min-h-[30px] items-center whitespace-nowrap py-1.5 font-semibold text-secondary-strong/80 hover:underline"
               aria-label="Regístrate como profesional en español"
@@ -296,7 +296,7 @@ function MobileMenu() {
           )}
           {!user && (
             <SheetClose asChild>
-              <Link to="/pro/login" className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-dashed border-border text-sm font-semibold text-secondary-strong hover:bg-muted">Are you a Pro? Pro sign in</Link>
+              <Link to="/pro/register" className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-dashed border-border text-sm font-semibold text-secondary-strong hover:bg-muted">Join as a Pro</Link>
             </SheetClose>
           )}
           <div className="flex min-h-11 items-center justify-between rounded-xl bg-muted/60 px-3">

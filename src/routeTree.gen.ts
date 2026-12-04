@@ -42,6 +42,7 @@ import { Route as AuthenticatedProviderSetupRouteImport } from './routes/_authen
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as ProLoginRouteImport } from './routes/pro.login'
+import { Route as ProRegisterRouteImport } from './routes/pro.register'
 import { Route as ProviderIdRouteImport } from './routes/provider.$id'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as TrackingIdRouteImport } from './routes/tracking.$id'
@@ -226,6 +227,11 @@ const ProLoginRoute = ProLoginRouteImport.update({
   path: '/pro/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProRegisterRoute = ProRegisterRouteImport.update({
+  id: '/pro/register',
+  path: '/pro/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProviderIdRoute = ProviderIdRouteImport.update({
   id: '/provider/$id',
   path: '/provider/$id',
@@ -351,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/pro/login': typeof ProLoginRoute
+  '/pro/register': typeof ProRegisterRoute
   '/provider/$id': typeof ProviderIdRoute
   '/tracking/$id': typeof TrackingIdRoute
   '/services/': typeof ServicesIndexRoute
@@ -400,6 +407,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/pro/login': typeof ProLoginRoute
+  '/pro/register': typeof ProRegisterRoute
   '/provider/$id': typeof ProviderIdRoute
   '/tracking/$id': typeof TrackingIdRoute
   '/services': typeof ServicesIndexRoute
@@ -453,6 +461,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/pro/login': typeof ProLoginRoute
+  '/pro/register': typeof ProRegisterRoute
   '/provider/$id': typeof ProviderIdRoute
   '/tracking/$id': typeof TrackingIdRoute
   '/services/': typeof ServicesIndexRoute
@@ -506,6 +515,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/auth/callback'
     | '/pro/login'
+    | '/pro/register'
     | '/provider/$id'
     | '/tracking/$id'
     | '/services/'
@@ -555,6 +565,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/auth/callback'
     | '/pro/login'
+    | '/pro/register'
     | '/provider/$id'
     | '/tracking/$id'
     | '/services'
@@ -607,6 +618,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/auth/callback'
     | '/pro/login'
+    | '/pro/register'
     | '/provider/$id'
     | '/tracking/$id'
     | '/services/'
@@ -654,6 +666,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   ProLoginRoute: typeof ProLoginRoute
+  ProRegisterRoute: typeof ProRegisterRoute
   ProviderIdRoute: typeof ProviderIdRoute
   TrackingIdRoute: typeof TrackingIdRoute
   ApiPublicPaymentsRunDueRoute: typeof ApiPublicPaymentsRunDueRoute
@@ -897,6 +910,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pro/register': {
+      id: '/pro/register'
+      path: '/pro/register'
+      fullPath: '/pro/register'
+      preLoaderRoute: typeof ProRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/provider/$id': {
       id: '/provider/$id'
       path: '/provider/$id'
@@ -1106,6 +1126,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   ProLoginRoute: ProLoginRoute,
+  ProRegisterRoute: ProRegisterRoute,
   ProviderIdRoute: ProviderIdRoute,
   TrackingIdRoute: TrackingIdRoute,
   ApiPublicPaymentsRunDueRoute: ApiPublicPaymentsRunDueRoute,
