@@ -32,7 +32,9 @@ Rules:
 export const verifyJobCompletion = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => Input.parse(input))
-  .handler(async ({ data }): Promise<VerificationVerdict> => {
+  .handler(async ({ data, context }): Promise<VerificationVerdict> => {
+    const { allowAiShared, AI_LIMIT_MESSAGE } = await import("./ai-rate-limit.server");
+    if (!(await allowAiShared("verify", context.userId))) throw new Error(AI_LIMIT_MESSAGE);
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("Missing LOVABLE_API_KEY");
     const gateway = createLovableAiGatewayProvider(key);

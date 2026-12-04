@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { generateText } from "ai";
 import { z } from "zod";
-import { allowAi } from "./ai-rate-limit.server";
+import { allowAiShared } from "./ai-rate-limit.server";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 import {
   PLAN_SYSTEM_PROMPT,
@@ -53,7 +53,7 @@ export const buildPlan = createServerFn({ method: "POST" })
     const nowDate = data.nowDate;
     const timeZone = data.timeZone;
 
-    const key = allowAi("plan") ? process.env['LOVABLE_API_KEY'] : undefined;
+    const key = (await allowAiShared("plan")) ? process.env['LOVABLE_API_KEY'] : undefined;
     if (!key) {
       return {
         kind: "plan",

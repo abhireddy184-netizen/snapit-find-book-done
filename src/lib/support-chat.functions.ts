@@ -43,7 +43,8 @@ export const askSupport = createServerFn({ method: "POST" })
       req?.headers.get("cf-connecting-ip") ??
       req?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
       "anon";
-    if (!allowRequest(ip)) {
+    const { allowAiShared } = await import("./ai-rate-limit.server");
+    if (!allowRequest(ip) || !(await allowAiShared("support"))) {
       return { source: "limited", reply: limitedReply(data.lang) };
     }
 
