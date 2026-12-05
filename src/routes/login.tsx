@@ -3,11 +3,12 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthForm } from "@/components/getpros/AuthForm";
+import { safeInternalPath } from "@/lib/security-inputs";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { redirect?: string; next?: string; confirmed?: "1" } => ({
-    redirect: typeof search['redirect'] === "string" ? (search['redirect'] as string) : undefined,
-    next: typeof search['next'] === "string" ? (search['next'] as string) : undefined,
+    redirect: safeInternalPath(search['redirect']) ?? undefined,
+    next: safeInternalPath(search['next']) ?? undefined,
     confirmed: search['confirmed'] === 1 || search['confirmed'] === "1" ? ("1" as const) : undefined,
   }),
   head: () => ({

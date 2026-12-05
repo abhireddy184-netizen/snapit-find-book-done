@@ -1,10 +1,12 @@
 # Roadmap — GetPros implementation master plan
-- [ ] Security hardening: current database/endpoint/dependency audit and evidence report
-- [ ] Security hardening: provider verification INSERT/UPDATE, role/privacy/registration/notification protections
-- [ ] Security hardening: authenticated paid AI, payload safety, trusted support history, usage limits (custom-limit approval pending)
-- [ ] Security hardening: approved pricing and requests, media revocation, headers, isolated backend authorization tests
+- [x] Security hardening: starting-version deep scan, current basic/dependency scans, database/endpoint review and evidence report
+- [x] Security hardening: provider verification INSERT/UPDATE, role/privacy/registration/notification protections; disposable-account API checks passed
+- [x] Security hardening: authenticated paid AI, payload validation, user-only support history, approved fail-closed atomic usage limits; photo/voice runtime checks passed
+- [x] Security hardening: approved pricing/requests, private schedules, job/quote truth guards, authenticated media downloads, headers; 252 tests passed, 6 skipped
+- [ ] Security release gate: post-change deep scan, complete payment/booking and completed-job verification E2E with eligible isolated fixtures; no real payout-ready Pro available and no payment calls authorized for this test run
+- [ ] Security operations: exact monetary AI spending budget, hosted login/CAPTCHA settings, monitoring alert destination and full CSP enforcement require configuration/review
 - [x] Phase 1: security review (RLS, storage limits, shared AI rate limits, trigger RPC revokes); Pro registration paths checked
-- [ ] Phase 1 follow-up: signed-in cross-account tests with disposable Customer/Pro/Admin accounts
+- [x] Phase 1 follow-up: signed-in disposable Customer/Pro/Admin and anonymous API authorization tests; admin revocation checked with same session
 - [ ] Phase 2–3: Pro dashboard on service_orders, /admin/orders command center, portal login routing
 - [ ] Phase 4–5: order lifecycle (respondToServiceOrder, progress, order_status_history), live updates — must not change frozen charge code, which requires status "matched"
 - [ ] Phase 6: Priority 2 UI/content fixes

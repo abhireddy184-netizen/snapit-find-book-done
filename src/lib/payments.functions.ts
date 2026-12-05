@@ -14,11 +14,12 @@ export const getBookingQuote = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<{ ok: true; amounts: Amounts } | { ok: false; message: string }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getPayoutAccount, getProPriceCents } = await import("./payments.server");
-    if (!(await getPayoutAccount(supabaseAdmin, data.providerId))) {
-      return { ok: false, message: "This pro hasn't finished setting up payments yet, so they can't take bookings right now." };
+    const { data: provider } = await supabaseAdmin.from("provider_profiles").select("verification_status, accepting_bookings").eq("user_id", data.providerId).maybeSingle();
+    if (provider?.verification_status !== "verified" || !provider.accepting_bookings || !(await getPayoutAccount(supabaseAdmin, data.providerId))) {
+      return { ok: false, message: "This pro isn't available for booking right now." };
     }
     const price = await getProPriceCents(supabaseAdmin, data.providerId, data.categorySlug);
-    if (!price) return { ok: false, message: "This pro hasn't set a price yet, so they can't take bookings right now." };
+    if (!price) return { ok: false, message: "An approved price isn't available for this service yet." };
     return { ok: true, amounts: computeBookingAmounts(price) };
   });
 
@@ -48,6 +49,8 @@ export const startBookingPayment = createServerFn({ method: "POST" })
       if (!b.provider_id || !(await p.getPayoutAccount(supabaseAdmin, b.provider_id))) {
         return { error: "This pro can't take paid bookings right now." };
       }
+      const { data: provider } = await supabaseAdmin.from("provider_profiles").select("verification_status, accepting_bookings").eq("user_id", b.provider_id).maybeSingle();
+      if (provider?.verification_status !== "verified" || !provider.accepting_bookings) return { error: "This pro isn't available for booking right now." };
       let amounts: Amounts;
       if (b.total_cents != null && b.payment_status !== "unpaid") {
         // A card was saved before: keep the locked price.
@@ -82,7 +85,8 @@ export const startBookingPayment = createServerFn({ method: "POST" })
         usage: "off_session",
         metadata: { booking_id: b.id },
       });
-      return { clientSecret: si.client_secret!, publishableKey, amounts };
+      if (!si.client_secret) return { error: "We couldn't open the card form. Please try again." };
+      return { clientSecret: si.client_secret, publishableKey, amounts };
     } catch (err) {
       console.error("[payments] start failed:", err instanceof Error ? err.message : err);
       return { error: "We couldn't open the card form right now. Please try again." };

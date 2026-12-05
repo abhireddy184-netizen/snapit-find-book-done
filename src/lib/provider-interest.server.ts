@@ -74,6 +74,7 @@ export async function registerInterest(
       })
       .select("id")
       .single();
+    if (error?.code === "23505") return { status: "registered", emailDelivery: "skipped" };
     if (error || !data) throw new Error("We couldn’t submit that just now. Please try again.");
     rowId = data.id as string;
     status = "registered";

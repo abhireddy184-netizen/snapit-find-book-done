@@ -21,6 +21,8 @@ export const submitEarlyAccess = createServerFn({ method: "POST" })
     source: input?.source === "search_area_waitlist" ? "search_area_waitlist" : undefined,
   }))
   .handler(async ({ data }) => {
+    const { allowPublicSubmission } = await import("./public-submission-limit.server");
+    if (!(await allowPublicSubmission("early-access", data.email))) throw new Error("Please wait a moment and try again.");
     const { saveEarlyAccess } = await import("./early-access.server");
     return saveEarlyAccess(data);
   });

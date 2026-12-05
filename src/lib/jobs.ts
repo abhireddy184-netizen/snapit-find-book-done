@@ -84,8 +84,10 @@ export async function uploadJobMedia(userId: string, dataUrl: string, label: str
 
 export async function signedMediaUrl(path: string | null | undefined): Promise<string | null> {
   if (!path) return null;
-  const { data } = await supabase.storage.from("job-media").createSignedUrl(path, 3600);
-  return data?.signedUrl ?? null;
+  // Kept under the existing helper name for compatibility; this is a local blob,
+  // not a shareable URL with an hour-long authorization window.
+  const { data, error } = await supabase.storage.from("job-media").download(path);
+  return error || !data ? null : URL.createObjectURL(data);
 }
 
 export async function mediaAsDataUrl(path: string | null | undefined): Promise<string | null> {

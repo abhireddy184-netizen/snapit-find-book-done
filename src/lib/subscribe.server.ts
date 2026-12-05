@@ -18,7 +18,7 @@ export function isValidEmail(email: string): boolean {
 }
 
 
-export async function subscribeEmail(rawEmail: string, source: string): Promise<SubscribeOutcome> {
+export async function subscribeEmail(rawEmail: string, source: string, verifiedEmail?: string): Promise<SubscribeOutcome> {
   const email = normalizeEmail(rawEmail);
   if (!isValidEmail(email)) throw new Error("Please enter a valid email address.");
 
@@ -37,6 +37,8 @@ export async function subscribeEmail(rawEmail: string, source: string): Promise<
     if (existing.status === "active") {
       status = "already_subscribed";
     } else {
+      // A public email submission is not proof of renewed consent from its owner.
+      if (normalizeEmail(verifiedEmail ?? "") !== email) return { status: "subscribed", emailDelivery: "skipped" };
       status = "resubscribed";
       const { error } = await supabaseAdmin
         .from("subscribers")
@@ -50,6 +52,7 @@ export async function subscribeEmail(rawEmail: string, source: string): Promise<
       .insert({ email, email_normalized: email, source })
       .select("unsubscribe_token")
       .single();
+    if (error?.code === "23505") return { status: "subscribed", emailDelivery: "skipped" };
     if (error || !data) throw new Error("We couldn't save your subscription. Please try again.");
     token = data.unsubscribe_token as string;
   }
@@ -67,7 +70,8 @@ export async function subscribeEmail(rawEmail: string, source: string): Promise<
     });
   }
 
-  return { status, emailDelivery };
+  // Public callers must not distinguish new, existing or previously opted-out addresses.
+  return { status: "subscribed", emailDelivery: "skipped" };
 }
 
 export async function unsubscribeByToken(token: string): Promise<"unsubscribed" | "not_found"> {

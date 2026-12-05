@@ -30,8 +30,11 @@ export const registerProviderInterest = createServerFn({ method: "POST" })
     attribution: cleanAttribution(input?.attribution),
   }))
   .handler(async ({ data }) => {
+    const { allowPublicSubmission } = await import("./public-submission-limit.server");
+    if (!(await allowPublicSubmission("provider-interest", data.email))) throw new Error("Please wait a moment and try again.");
     const { registerInterest } = await import("./provider-interest.server");
-    return registerInterest(data);
+    await registerInterest(data);
+    return { status: "registered" as const, emailDelivery: "skipped" as const };
   });
 
 /** Pulls any matching provider-interest registration into the provider's profile. */

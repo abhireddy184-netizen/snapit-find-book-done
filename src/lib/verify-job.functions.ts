@@ -1,13 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { generateText } from "ai";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireCurrentUser } from "./current-user-middleware";
+import { ImageDataUrl } from "./security-inputs";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 
 const Input = z.object({
-  beforeImage: z.string().min(10),
-  afterImage: z.string().min(10),
-  scope: z.string().min(1),
+  beforeImage: ImageDataUrl,
+  afterImage: ImageDataUrl,
+  scope: z.string().min(1).max(4000),
+  jobId: z.string().uuid().optional(),
 });
 
 export type VerificationVerdict = {
@@ -30,9 +32,30 @@ Rules:
 - observations: 2-4 short factual visual differences.`;
 
 export const verifyJobCompletion = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireCurrentUser])
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data, context }): Promise<VerificationVerdict> => {
+    let job: { id: string; status: string; before_image_path: string | null; after_image_path: string | null } | null = null;
+    if (data.jobId) {
+      const { data: stored } = await context.supabase.from("service_requests")
+        .select("id,status,before_image_path,after_image_path,scope_of_work,problem_statement")
+        .eq("id", data.jobId).eq("customer_id", context.userId).maybeSingle();
+      if (!stored || stored.status !== "needs_verification") throw new Error("This job is not ready for completion verification.");
+      const { data: bookings } = await context.supabase.from("bookings").select("id")
+        .eq("customer_id", context.userId).eq("status", "completed")
+        .or(`job_id.eq.${stored.id},service_request_id.eq.${stored.id}`).limit(1);
+      if (!bookings?.length || !stored.before_image_path || !stored.after_image_path) throw new Error("Completed work and both photos are required.");
+      const [before, after] = await Promise.all([
+        context.supabase.storage.from("job-media").download(stored.before_image_path),
+        context.supabase.storage.from("job-media").download(stored.after_image_path),
+      ]);
+      if (before.error || after.error || !before.data || !after.data) throw new Error("Could not read the job photos.");
+      if (before.data.size > 2_200_000 || after.data.size > 2_200_000) throw new Error("Use smaller job photos for verification.");
+      data.beforeImage = ImageDataUrl.parse(`data:${before.data.type};base64,${Buffer.from(await before.data.arrayBuffer()).toString("base64")}`);
+      data.afterImage = ImageDataUrl.parse(`data:${after.data.type};base64,${Buffer.from(await after.data.arrayBuffer()).toString("base64")}`);
+      data.scope = (stored.scope_of_work.join("; ") || stored.problem_statement).slice(0, 4000);
+      job = stored;
+    }
     const { allowAiShared, AI_LIMIT_MESSAGE } = await import("./ai-rate-limit.server");
     if (!(await allowAiShared("verify", context.userId))) throw new Error(AI_LIMIT_MESSAGE);
     const key = process.env.LOVABLE_API_KEY;
@@ -60,6 +83,18 @@ export const verifyJobCompletion = createServerFn({ method: "POST" })
       if (!Array.isArray(parsed.observations)) parsed.observations = [];
       if (!["appears_completed", "needs_manual_review", "unable_to_verify"].includes(parsed.result)) {
         parsed.result = "needs_manual_review";
+      }
+      parsed.summary = typeof parsed.summary === "string" ? parsed.summary.slice(0, 1000) : "The job needs manual review.";
+      parsed.observations = parsed.observations.filter((o): o is string => typeof o === "string").slice(0, 6).map((o) => o.slice(0, 500));
+      if (job) {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: updated, error } = await supabaseAdmin.from("service_requests").update({
+          verification_status: parsed.result, verification_note: [parsed.summary, ...parsed.observations].join("\n"),
+          verified_at: new Date().toISOString(),
+          ...(parsed.result === "appears_completed" ? { status: "completed", completed_at: new Date().toISOString() } : {}),
+        }).eq("id", job.id).eq("customer_id", context.userId).eq("status", "needs_verification")
+          .eq("before_image_path", job.before_image_path ?? "").eq("after_image_path", job.after_image_path ?? "").select("id").maybeSingle();
+        if (error || !updated) throw new Error("The job changed. Refresh before checking it again.");
       }
       return parsed;
     } catch {

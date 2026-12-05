@@ -246,6 +246,27 @@
       "when": 1796401299786,
       "tag": "0034_revoke_trigger_definer_rpc",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796486307970,
+      "tag": "0035_security_authorization_and_approved_pricing",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796486476361,
+      "tag": "0036_security_schedule_and_revocation_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796486703100,
+      "tag": "0037_security_job_and_quote_truth",
+      "breakpoints": true
     }
   ]
 }

@@ -18,14 +18,12 @@ import { BookingReceipt } from "@/components/getpros/BookingReceipt";
 import { formatLocation, listMyAddresses, setActiveLocation, fromSaved, useActiveLocation, type SavedAddress } from "@/lib/customer-location";
 import type { Booking } from "@/lib/bookings";
 import { Receipt } from "lucide-react";
-import { fetchAvailability, fetchBusy } from "@/lib/schedule";
-import type { WeeklyHours } from "@/lib/service-hours";
+import { getCustomerAvailability } from "@/lib/customer-availability.functions";
 import {
   addDaysIso,
   formatSlot,
   LEAD_TIME_MINUTES,
   resolveServiceLocation,
-  slotsForDate,
   todayInZone,
   zonedTimeToUtc,
   type ServiceLocation,
@@ -122,8 +120,8 @@ function BookPage() {
   const [providerState, setProviderState] = useState<"loading" | "ready" | "missing">(
     providerParam ? "loading" : "missing",
   );
-  const [hours, setHours] = useState<WeeklyHours[] | null>(null);
-  const [busy, setBusy] = useState<{ startAt: string; endAt: string }[]>([]);
+  const [availableDays, setAvailableDays] = useState<{ iso: string; slots: number[] }[]>([]);
+  const available = useServerFn(getCustomerAvailability);
   const [scheduleLoading, setScheduleLoading] = useState(false);
 
   const [service, setService] = useState(serviceParam || "");
@@ -220,18 +218,17 @@ function BookPage() {
     return () => { cancelled = true; };
   }, [providerState, suggestSlug]);
 
-  // The pro's own weekly hours and busy ranges drive the calendar. Real
-  // openings are only shared with signed-in customers.
+  // Customers receive only available starts, never another person's private busy ranges.
   useEffect(() => {
-    if (!provider || !user) { setHours(null); setBusy([]); return; }
+    if (!provider || !user || !location || !suggestSlug) { setAvailableDays([]); return; }
     let cancelled = false;
     setScheduleLoading(true);
-    void Promise.all([fetchAvailability(provider.user_id), fetchBusy(provider.user_id)])
-      .then(([h, b]) => { if (!cancelled) { setHours(h); setBusy(b); } })
-      .catch(() => { if (!cancelled) { setHours([]); setBusy([]); } })
+    void available({ data: { providerId: provider.user_id, zip: location.zip, categorySlug: suggestSlug } })
+      .then((days) => { if (!cancelled) setAvailableDays(days); })
+      .catch(() => { if (!cancelled) setAvailableDays([]); })
       .finally(() => { if (!cancelled) setScheduleLoading(false); });
     return () => { cancelled = true; };
-  }, [provider, user]);
+  }, [provider, user, location, suggestSlug, available]);
 
   const category = categoryFor(provider, categoryParam ?? jobCategory ?? draftCategory);
   const serviceOptions = category?.services.map((s) => s.name) ?? [];
@@ -307,18 +304,17 @@ function BookPage() {
   const today = timeZone ? todayInZone(timeZone, notBefore) : null;
 
   const days = useMemo(() => {
-    if (!timeZone || !today || !provider || hours == null) {
+    if (!timeZone || !today || !provider) {
       return [] as { iso: string; label: string; slots: number[] }[];
     }
-    return Array.from({ length: 14 }, (_, i) => {
-      const iso = addDaysIso(today, i);
+    return availableDays.map(({ iso, slots }) => {
       return {
         iso,
         label: dayLabel(iso, today),
-        slots: slotsForDate(iso, { durationMinutes, bufferMinutes, timeZone, hours, busy, notBefore }),
+        slots,
       };
     }).filter((d) => d.slots.length > 0);
-  }, [timeZone, today, provider, hours, busy, durationMinutes, bufferMinutes, notBefore]);
+  }, [timeZone, today, provider, availableDays]);
 
   // Keep the selection valid, and tell the customer when their saved slot went
   // away instead of silently moving them to another day. An empty calendar —
@@ -437,7 +433,7 @@ function BookPage() {
       );
       if (taken) {
         setSlotMinute(null);
-        setBusy(await fetchBusy(provider.user_id).catch(() => busy));
+        if (location && suggestSlug) setAvailableDays(await available({ data: { providerId: provider.user_id, zip: location.zip, categorySlug: suggestSlug } }).catch(() => []));
         setStep(3);
       }
       return;

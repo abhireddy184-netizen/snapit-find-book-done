@@ -13,6 +13,7 @@ import {
   normalizeUnderstanding,
 } from "./plan.server";
 import type { GpbPlan, PlanUnderstanding } from "./plan-model";
+import { requireCurrentUser } from "./current-user-middleware";
 
 /** Fast, strongly multilingual model for the understanding stage. */
 const UNDERSTAND_MODEL = "google/gemini-3.7-flash";
@@ -35,6 +36,7 @@ export type PlanResult =
     };
 
 export const buildPlan = createServerFn({ method: "POST" })
+  .middleware([requireCurrentUser])
   .inputValidator((input: unknown) =>
     z
       .object({
@@ -46,14 +48,14 @@ export const buildPlan = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data }): Promise<PlanResult> => {
+  .handler(async ({ data, context }): Promise<PlanResult> => {
     const request = data.request.trim();
     const location = data.location?.trim() ?? "";
     const nowClock = data.nowClock ?? "09:00";
     const nowDate = data.nowDate;
     const timeZone = data.timeZone;
 
-    const key = (await allowAiShared("plan")) ? process.env['LOVABLE_API_KEY'] : undefined;
+    const key = (await allowAiShared("plan", context.userId)) ? process.env['LOVABLE_API_KEY'] : undefined;
     if (!key) {
       return {
         kind: "plan",

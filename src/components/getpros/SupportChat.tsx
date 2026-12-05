@@ -265,8 +265,8 @@ export function SupportChat() {
     setBusy(true);
     try {
       const history = next
-        .filter((m) => !(m.role === "assistant" && (m.retry !== undefined || m.source === "limited")))
-        .map((m) => ({ role: m.role, content: textOf(m).slice(0, 1000) }))
+        .filter((m) => m.role === "user")
+        .map((m) => ({ role: "user" as const, content: textOf(m).slice(0, 1000) }))
         .filter((m) => m.content.length > 0)
         .slice(-10);
       const res = await ask({ data: { messages: history, lang } });

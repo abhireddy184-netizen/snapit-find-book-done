@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { catalog } from "@/lib/catalog";
 import { docTypeLabel, listDocuments, openDocument } from "@/lib/provider-documents";
 import { adminRequestProviderDocuments } from "@/lib/provider-documents.functions";
+import { AdminProviderPrices } from "@/components/getpros/AdminProviderPrices";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -106,6 +107,7 @@ function AdminProviderReview() {
               </div>
             </section>
             <AdminSetupServices userId={id} />
+            <AdminProviderPrices providerId={id} />
             <AdminDocuments userId={id} />
           </>
         )}

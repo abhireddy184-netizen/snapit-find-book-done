@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 /**
  * Public, read-only check for whether pros are actually able to accept a paid
@@ -8,7 +9,7 @@ import { createServerFn } from "@tanstack/react-start";
  * and returns only the provider ids that qualify — never account numbers,
  * balances or any other private payout data.
  */
-export const fetchBookableProviderIds = createServerFn({ method: "GET" }).handler(
+export const fetchBookableProviderIds = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(
   async (): Promise<string[]> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 

@@ -208,6 +208,10 @@ function SnapPage() {
       }
     } catch (e) {
       if (runRef.current !== token) return;
+      if (e instanceof Error && /unauthorized|sign in|invalid token/i.test(e.message)) {
+        setError("Sign in to analyze photos or use AI. You can still browse services.");
+        return;
+      }
       // Text-only recovery: never leave the customer stuck — fall back to the
       // best local catalogue matches instead of a dead end.
       const local = noteText.trim() ? createLocalOptionsAnalysis(noteText, rankServices(noteText, 4)) : null;
@@ -539,7 +543,7 @@ function SnapPage() {
             >
               <Sparkles className="h-[18px] w-[18px]" /> Find the right pro
             </button>
-            <p className="mt-3 text-center text-xs text-muted-foreground">GP gives a first read, not an inspection. Your pro confirms on site. No account needed to start.</p>
+            <p className="mt-3 text-center text-xs text-muted-foreground">GP gives a first read, not an inspection. Your pro confirms on site. Sign in for photo and voice AI.</p>
           </div>
         )}
 
@@ -561,6 +565,7 @@ function SnapPage() {
           <div className="mt-4 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
             <p className="font-semibold">We couldn't finish that</p>
             <p className="mt-1 text-destructive/90">{error}</p>
+            {/sign in/i.test(error) && <Link to="/login" search={{ next: "/snap" }} className="gp-link mt-2 inline-block">Sign in</Link>}
             <div className="mt-3 flex flex-wrap gap-2">
               {describeText.trim().length >= 4 && (
                 <button
@@ -622,7 +627,7 @@ function SnapPage() {
               </button>
             </div>
             {error && (
-              <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>
+              <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}{/sign in/i.test(error) && <Link to="/login" search={{ next: "/snap" }} className="gp-link ml-2">Sign in</Link>}</div>
             )}
           </div>
         )}
@@ -678,7 +683,7 @@ function SnapPage() {
               />
             </label>
             {error && (
-              <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>
+              <div className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}{/sign in/i.test(error) && <Link to="/login" search={{ next: "/snap" }} className="gp-link ml-2">Sign in</Link>}</div>
             )}
             <div className="flex gap-2">
               <GradientButton onClick={runAnalysis} disabled={loading} className="min-h-12 flex-1 justify-center">

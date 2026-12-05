@@ -1049,6 +1049,48 @@ export type Database = {
         }
         Relationships: []
       }
+      provider_price_requests: {
+        Row: {
+          created_at: string
+          id: string
+          proposed_price_cents: number
+          provider_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          service_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          proposed_price_cents: number
+          provider_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          service_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          proposed_price_cents?: number
+          provider_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          service_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provider_price_requests_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "provider_services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       provider_profiles: {
         Row: {
           accepting_bookings: boolean
@@ -1175,32 +1217,41 @@ export type Database = {
       }
       provider_services: {
         Row: {
+          approved_price_cents: number | null
           category_label: string
           category_slug: string
           created_at: string
           id: string
           is_primary: boolean
+          price_approved_at: string | null
+          price_approved_by: string | null
           price_cents: number | null
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          approved_price_cents?: number | null
           category_label?: string
           category_slug: string
           created_at?: string
           id?: string
           is_primary?: boolean
+          price_approved_at?: string | null
+          price_approved_by?: string | null
           price_cents?: number | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          approved_price_cents?: number | null
           category_label?: string
           category_slug?: string
           created_at?: string
           id?: string
           is_primary?: boolean
+          price_approved_at?: string | null
+          price_approved_by?: string | null
           price_cents?: number | null
           updated_at?: string
           user_id?: string
@@ -1335,6 +1386,34 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      security_audit_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          metadata: NonNullable<Json>
+          subject_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          subject_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          metadata?: NonNullable<Json>
+          subject_id?: string | null
+        }
+        Relationships: []
       }
       service_orders: {
         Row: {
@@ -1676,8 +1755,16 @@ export type Database = {
           verification_status: Database["public"]["Enums"]["verification_status"]
         }[]
       }
+      admin_reject_provider_price: {
+        Args: { _service_id: string }
+        Returns: undefined
+      }
       admin_review_provider_document: {
         Args: { _id: string; _note: string; _status: string }
+        Returns: undefined
+      }
+      admin_review_provider_price: {
+        Args: { _price_cents: number; _service_id: string }
         Returns: undefined
       }
       admin_set_provider_verification: {
@@ -1703,6 +1790,7 @@ export type Database = {
         Args: { _user_id: string }
         Returns: number
       }
+      consume_ai_request: { Args: { _reservations: Json }; Returns: boolean }
       consume_launch_waitlist_attempt: {
         Args: { _key: string; _limit: number; _window_start: string }
         Returns: boolean

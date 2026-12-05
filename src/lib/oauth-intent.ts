@@ -1,20 +1,17 @@
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { safeInternalPath } from "./security-inputs";
 
 const KEY = "gp-oauth-intent";
 export const PENDING_ROLE_KEY = "pending_signup_role";
 type Intent = { role: "customer" | "provider" | null; redirect: string | null; at: number };
-
-function safePath(p: string | null | undefined) {
-  return p && p.startsWith("/") && !p.startsWith("//") ? p : null;
-}
 
 /** Start Google/Apple sign-in, remembering the chosen role and return path. */
 export async function startOAuth(
   provider: "google" | "apple",
   opts: { role: "customer" | "provider" | null; redirect?: string | undefined },
 ) {
-  const intent: Intent = { role: opts.role, redirect: safePath(opts.redirect), at: Date.now() };
+  const intent: Intent = { role: opts.role, redirect: safeInternalPath(opts.redirect), at: Date.now() };
   try {
     localStorage.setItem(KEY, JSON.stringify(intent));
     if (opts.role) localStorage.setItem(PENDING_ROLE_KEY, opts.role);
@@ -36,7 +33,7 @@ export function readIntent(): Intent | null {
     if (!raw) return null;
     const v = JSON.parse(raw) as Intent;
     if (Date.now() - v.at > 30 * 60 * 1000) return null;
-    return v;
+    return { ...v, redirect: safeInternalPath(v.redirect) };
   } catch {
     return null;
   }

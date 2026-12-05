@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { SITE_URL } from "./brand";
 
 let client: Stripe | null = null;
 
@@ -21,9 +22,13 @@ export function getPublishableKey(): string {
 
 export function siteOrigin(request?: Request | null): string {
   try {
-    if (request) return new URL(request.url).origin;
+    if (request) {
+      const origin = new URL(request.url).origin;
+      if (origin === SITE_URL || origin === "https://www.getpros.ai") return origin;
+      if (import.meta.env.DEV && origin === "http://localhost:8080") return origin;
+    }
   } catch {
     /* ignore */
   }
-  return "https://getpros.ai";
+  return SITE_URL;
 }

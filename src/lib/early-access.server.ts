@@ -49,6 +49,7 @@ export async function saveEarlyAccess(input: {
     })
     .select("id, created_at")
     .single();
+  if (error?.code === "23505") return { ok: true };
   if (error || !data) {
     console.error("[early-access] Insert failed:", error);
     throw new Error("We couldn’t submit that just now. Please try again in a moment.");

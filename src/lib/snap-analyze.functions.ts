@@ -10,21 +10,22 @@ import {
 import { runVision, type VisionError } from "./vision-providers.server";
 import { detectServiceIntentInText } from "./search-intent";
 import { createFastPathAnalysis } from "./snap-fast-path";
+import { ImageDataUrl } from "./security-inputs";
+import { requireCurrentUser } from "./current-user-middleware";
 
 export type { SnapAnalysis, ServiceOption, IssueSource, ResponseKind } from "./snap-analyze.server";
 
 // ~2.2 MB of base64 per frame keeps the whole request small even for 4 frames.
-const MAX_FRAME_CHARS = 3_000_000;
-
 export const analyzeSnap = createServerFn({ method: "POST" })
+  .middleware([requireCurrentUser])
   .inputValidator((input: unknown) =>
     z
       .object({
-        imageDataUrl: z.string().min(10).max(MAX_FRAME_CHARS).optional(),
-        imageDataUrls: z.array(z.string().min(10).max(MAX_FRAME_CHARS)).max(4).optional(),
+        imageDataUrl: ImageDataUrl.optional(),
+        imageDataUrls: z.array(ImageDataUrl).max(4).optional(),
         note: z.string().max(4000).optional(),
         latestMessage: z.string().max(4000).optional(),
-        askedQuestions: z.array(z.string()).max(12).optional(),
+        askedQuestions: z.array(z.string().max(500)).max(12).optional(),
         turnCount: z.number().int().min(0).max(10).optional(),
         forceResolve: z.boolean().optional(),
         /** Previous attempt found no working vision provider: resolve from words only. */
@@ -37,8 +38,8 @@ export const analyzeSnap = createServerFn({ method: "POST" })
       })
       .parse(input),
   )
-  .handler(async ({ data }) => {
-    if (!(await allowAiShared("snap"))) throw new Error(AI_LIMIT_MESSAGE);
+  .handler(async ({ data, context }) => {
+    if (!(await allowAiShared("snap", context.userId))) throw new Error(AI_LIMIT_MESSAGE);
     const images = data.imageDataUrls?.length ? data.imageDataUrls : data.imageDataUrl ? [data.imageDataUrl] : [];
     const hasMedia = images.length > 0;
     const note = data.note?.trim();

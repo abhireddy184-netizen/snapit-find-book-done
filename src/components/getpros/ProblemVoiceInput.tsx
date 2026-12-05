@@ -3,6 +3,9 @@ import { Loader2, Mic, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { transcribeVoice } from "@/lib/transcribe-voice.functions";
 import { usePreferredLanguage } from "@/lib/language-preference";
+import { useAuth } from "@/lib/auth";
+import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 
 type Status = "idle" | "requesting" | "listening" | "transcribing";
 
@@ -15,8 +18,10 @@ export function ProblemVoiceInput({ value, onChange, onBusyChange, disabled = fa
 }) {
   const { language } = usePreferredLanguage();
   const es = language === "es";
+  const { user } = useAuth();
+  const transcribe = useServerFn(transcribeVoice);
   const [status, setStatus] = useState<Status>("idle");
-  const [error, setError] = useState<"denied" | "unsupported" | "empty" | "failed" | null>(null);
+  const [error, setError] = useState<"denied" | "unsupported" | "empty" | "failed" | "signin" | null>(null);
   const session = useRef(0);
   const active = useRef<{ recorder: MediaRecorder; stream: MediaStream } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -48,6 +53,7 @@ export function ProblemVoiceInput({ value, onChange, onBusyChange, disabled = fa
   const start = async () => {
     if (status !== "idle" || disabled) return;
     setError(null);
+    if (!user) { setError("signin"); return; }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       setError("unsupported");
       return;
@@ -90,7 +96,7 @@ export function ProblemVoiceInput({ value, onChange, onBusyChange, disabled = fa
             reader.readAsDataURL(audio);
           });
           if (session.current !== token) return;
-          const result = await transcribeVoice({ data: { audioDataBase64, mimeType: audio.type } });
+          const result = await transcribe({ data: { audioDataBase64, mimeType: audio.type } });
           if (session.current !== token) return;
           const spoken = result.text.trim();
           if (spoken) onChange(base ? `${base} ${spoken}` : spoken);
@@ -126,11 +132,13 @@ export function ProblemVoiceInput({ value, onChange, onBusyChange, disabled = fa
   };
 
   const messages = es ? {
+    signin: "Inicia sesión para analizar tu grabación.",
     denied: "El acceso al micrófono está bloqueado. Permítelo en tu navegador o escribe el problema.",
     unsupported: "Este navegador no permite grabar audio. Escribe el problema.",
     empty: "No se escuchó ninguna palabra. Inténtalo otra vez o escribe el problema.",
     failed: "No pudimos transcribir el audio. Inténtalo otra vez o escribe el problema.",
   } : {
+    signin: "Sign in to analyze your recording.",
     denied: "Microphone access is blocked. Allow it in your browser or type the problem.",
     unsupported: "This browser cannot record audio. Type the problem instead.",
     empty: "No speech was detected. Try again or type the problem.",
@@ -158,6 +166,7 @@ export function ProblemVoiceInput({ value, onChange, onBusyChange, disabled = fa
         </span>
       </div>
       {error && <p role="alert" className="mt-2 text-sm text-destructive">{messages[error]}</p>}
+      {error === "signin" && <Link to="/login" search={{ next: "/snap" }} className="gp-link">{es ? "Iniciar sesión" : "Sign in"}</Link>}
     </div>
   );
 }

@@ -91,15 +91,19 @@ function JobPassport() {
 
   useEffect(() => {
     let ok = true;
+    const urls: string[] = [];
     void (async () => {
       const b = await signedMediaUrl(job?.before_image_path);
       const a = await signedMediaUrl(job?.after_image_path);
-      if (!ok) return;
+      if (b) urls.push(b);
+      if (a) urls.push(a);
+      if (!ok) { urls.forEach((url) => URL.revokeObjectURL(url)); return; }
       setBeforeUrl(b);
       setAfterUrl(a);
     })();
     return () => {
       ok = false;
+      urls.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [job?.before_image_path, job?.after_image_path]);
 
@@ -521,15 +525,9 @@ function VerificationCard({
       const after = await mediaAsDataUrl(job.after_image_path);
       if (!before || !after) throw new Error("Both a before and an after photo are needed.");
       const verdict = await verify({
-        data: { beforeImage: before, afterImage: after, scope: job.scope_of_work.join("; ") || job.problem_statement },
+        data: { jobId: job.id, beforeImage: before, afterImage: after, scope: job.scope_of_work.join("; ") || job.problem_statement },
       });
-      await updateJob(job.id, {
-        verification_status: verdict.result,
-        verification_note: [verdict.summary, ...verdict.observations.map((o) => `• ${o}`)].join("\n"),
-        verified_at: new Date().toISOString(),
-        status: verdict.result === "appears_completed" ? "completed" : job.status,
-        completed_at: verdict.result === "appears_completed" ? new Date().toISOString() : job.completed_at,
-      });
+      setMsg(verdict.summary);
       onChanged();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "The visual check could not run.");

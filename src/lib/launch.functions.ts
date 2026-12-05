@@ -78,7 +78,8 @@ export const joinLaunchWaitlist = createServerFn({ method: "POST" })
         consent_at: new Date().toISOString(),
         source: "launch_modal",
       });
-      if (error?.code === "23505") return { ok: true, duplicate: true };
+      // The response is identical for a new entry and an existing email/service/location.
+      if (error?.code === "23505") return { ok: true, duplicate: false };
       if (error) throw error;
       return { ok: true, duplicate: false };
     } catch (err) {

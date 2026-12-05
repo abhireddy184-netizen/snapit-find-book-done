@@ -11,19 +11,16 @@ export const AUTO_CAPTURE_MS = 48 * 60 * 60 * 1000;
 /** Customer cancellations inside this window before the start pay the late-cancel fee. */
 export const LATE_CANCEL_MS = 24 * 60 * 60 * 1000;
 
-/** The pro's fixed price for this category (or their starting price), in cents. */
+/** Only the admin-approved price for the exact booking category can authorize payment. */
 export async function getProPriceCents(admin: Admin, providerId: string, categorySlug?: string | null) {
   const { data: services } = await admin
     .from("provider_services")
-    .select("category_slug, is_primary, price_cents")
+    .select("category_slug, is_primary, approved_price_cents")
     .eq("user_id", providerId);
   const match =
-    services?.find((s) => categorySlug && s.category_slug === categorySlug && s.price_cents) ??
-    services?.find((s) => s.is_primary && s.price_cents);
-  if (match?.price_cents) return match.price_cents;
-  const { data: prof } = await admin.from("provider_profiles").select("starting_price").eq("user_id", providerId).maybeSingle();
-  const p = Number(prof?.starting_price);
-  return p > 0 ? Math.round(p * 100) : null;
+    categorySlug ? services?.find((s) => s.category_slug === categorySlug) : services?.find((s) => s.is_primary);
+  const price = match?.approved_price_cents;
+  return typeof price === "number" && Number.isInteger(price) && price >= 100 && price <= 100_000_000 ? price : null;
 }
 
 export async function getPayoutAccount(admin: Admin, providerId: string) {

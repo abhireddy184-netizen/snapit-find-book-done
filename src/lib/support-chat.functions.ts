@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { streamText } from "ai";
-import { z } from "zod";
+import { SupportInput } from "./security-inputs";
 import { createLovableAiGatewayProvider } from "./ai-gateway.server";
 import {
   SUPPORT_SYSTEM_PROMPT,
@@ -21,36 +21,24 @@ export type SupportReply = {
 };
 
 export const askSupport = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
-    z
-      .object({
-        messages: z
-          .array(
-            z.object({
-              role: z.enum(["user", "assistant"]),
-              content: z.string().min(1).max(1000),
-            }),
-          )
-          .min(1)
-          .max(20),
-        lang: z.enum(["en", "es"]).default("en"),
-      })
-      .parse(input),
-  )
+  .inputValidator((input: unknown) => SupportInput.parse(input))
   .handler(async ({ data }): Promise<SupportReply> => {
+    const messages = data.messages;
+    const last = messages.at(-1)?.content ?? "";
+    const fallback = (): SupportReply => ({ source: "faq", reply: fallbackReply(last, data.lang) });
+    const { currentUserId } = await import("./current-user.server");
+    const userId = await currentUserId();
+    // Public help remains available, but never spends credits without a current session.
+    if (!userId) return fallback();
     const req = getRequest();
     const ip =
       req?.headers.get("cf-connecting-ip") ??
       req?.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
       "anon";
     const { allowAiShared } = await import("./ai-rate-limit.server");
-    if (!allowRequest(ip) || !(await allowAiShared("support"))) {
+    if (!allowRequest(ip) || !(await allowAiShared("support", userId))) {
       return { source: "limited", reply: limitedReply(data.lang) };
     }
-
-    const messages = data.messages.slice(-10);
-    const last = messages[messages.length - 1].content;
-    const fallback = (): SupportReply => ({ source: "faq", reply: fallbackReply(last, data.lang) });
 
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return fallback();

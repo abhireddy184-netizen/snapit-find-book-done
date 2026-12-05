@@ -14,6 +14,7 @@ import { SITE_URL } from "@/lib/brand";
 import { startOAuth } from "@/lib/oauth-intent";
 import { notifyNewAccount } from "@/lib/account-notify.functions";
 import { cn } from "@/lib/utils";
+import { safeInternalPath } from "@/lib/security-inputs";
 
 type Role = "customer" | "provider";
 type Audience = "customer" | "pro" | "admin";
@@ -117,14 +118,15 @@ export function AuthForm({
       }
     }
     if (audience === "admin") { window.location.assign("/admin/providers"); return; }
-    if (redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//")) {
-      const path = redirectTo.split(/[?#]/)[0];
+    const safeRedirect = safeInternalPath(redirectTo);
+    if (safeRedirect) {
+      const path = safeRedirect.split(/[?#]/)[0];
       const mismatch =
         (path === "/provider-dashboard" && !isPro) ||
         ((path === "/dashboard" || path === "/bookings" || path === "/profile") && isPro) ||
         path?.startsWith("/admin");
       if (!mismatch) {
-        window.location.assign(redirectTo);
+        window.location.assign(safeRedirect);
         return;
       }
     }

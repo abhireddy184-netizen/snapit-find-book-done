@@ -49,6 +49,9 @@ const securityHeadersMiddleware = createMiddleware().server(async ({ next }) => 
       response.headers.set("X-Frame-Options", "DENY");
       response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
       response.headers.set("Content-Security-Policy-Report-Only", REPORT_ONLY_CSP);
+      response.headers.set("X-Content-Type-Options", "nosniff");
+      response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+      response.headers.set("Strict-Transport-Security", "max-age=31536000");
     }
   }
   return result;

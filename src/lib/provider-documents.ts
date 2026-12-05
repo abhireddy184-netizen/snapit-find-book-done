@@ -2,6 +2,7 @@
 // Files live in the private "provider-documents" bucket under <userId>/...; access is
 // enforced by database policies (owner + admins only). Downloads use short-lived signed URLs.
 import { supabase } from "@/integrations/supabase/client";
+import { recordProviderDocumentAccess } from "./document-access.functions";
 
 export const DOC_BUCKET = "provider-documents";
 export const MAX_DOC_BYTES = 10 * 1024 * 1024;
@@ -64,9 +65,12 @@ export async function removePendingDocument(doc: ProviderDocument) {
   await supabase.storage.from(DOC_BUCKET).remove([doc.storage_path]);
 }
 
-/** 60-second signed link; only works for the owner or an admin (storage policies). */
+/** Each download rechecks current storage permissions; no reusable remote signed link. */
 export async function openDocument(doc: ProviderDocument) {
-  const { data, error } = await supabase.storage.from(DOC_BUCKET).createSignedUrl(doc.storage_path, 60);
+  await recordProviderDocumentAccess({ data: { documentId: doc.id } });
+  const { data, error } = await supabase.storage.from(DOC_BUCKET).download(doc.storage_path);
   if (error || !data) throw error ?? new Error("Could not open file.");
-  window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+  const url = URL.createObjectURL(data);
+  window.open(url, "_blank", "noopener,noreferrer");
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }

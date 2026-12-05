@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 import { allowAiShared, AI_LIMIT_MESSAGE } from "./ai-rate-limit.server";
+import { AudioInput } from "./security-inputs";
+import { requireCurrentUser } from "./current-user-middleware";
 
-const MAX_AUDIO_B64 = 8 * 1024 * 1024;
 const GATEWAY_URL = "https://ai.gateway.lovable.dev/v1/audio/transcriptions";
 const STT_MODEL = "openai/gpt-4o-transcribe";
 // No `language` field is sent: the model auto-detects the spoken language.
@@ -28,25 +28,16 @@ function extFor(mimeType: string): string {
  * Web Speech API (notably iPhone Safari).
  */
 export const transcribeVoice = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) =>
-    z
-      .object({
-        audioDataBase64: z.string().min(100).max(MAX_AUDIO_B64),
-        mimeType: z
-          .string()
-          .regex(/^audio\/[a-z0-9.+-]+(?:\s*;.*)?$/i)
-          .default("audio/mp4"),
-      })
-      .parse(input),
-  )
-  .handler(async ({ data }) => {
-    if (!(await allowAiShared("voice"))) throw new Error(AI_LIMIT_MESSAGE);
+  .middleware([requireCurrentUser])
+  .inputValidator((input: unknown) => AudioInput.parse(input))
+  .handler(async ({ data, context }) => {
+    if (!(await allowAiShared("voice", context.userId))) throw new Error(AI_LIMIT_MESSAGE);
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) throw new Error("Missing LOVABLE_API_KEY");
 
     const bytes = Buffer.from(data.audioDataBase64, "base64");
     if (bytes.byteLength === 0) throw new Error("Empty audio payload");
-    const baseMime = data.mimeType.split(";")[0]!.trim();
+    const baseMime = data.mimeType.split(";")[0]?.trim() ?? "audio/mp4";
     const file = new File([new Uint8Array(bytes)], `voice.${extFor(baseMime)}`, { type: baseMime });
 
     const form = new FormData();
@@ -61,9 +52,9 @@ export const transcribeVoice = createServerFn({ method: "POST" })
       body: form,
     });
     if (!res.ok) {
-      const body = await res.text().catch(() => "");
-      throw new Error(`Transcription failed: ${res.status} ${body.slice(0, 300)}`);
+      console.error("[voice] transcription failed", { status: res.status });
+      throw new Error("We couldn't transcribe that recording. Please try again.");
     }
     const json = (await res.json()) as { text?: string };
-    return { text: (json.text ?? "").trim() };
+    return { text: typeof json.text === "string" ? json.text.trim().slice(0, 8000) : "" };
   });
