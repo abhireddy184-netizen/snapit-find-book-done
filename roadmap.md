@@ -1,4 +1,8 @@
 # Roadmap — GetPros implementation master plan
+- [ ] Security hardening: current database/endpoint/dependency audit and evidence report
+- [ ] Security hardening: provider verification INSERT/UPDATE, role/privacy/registration/notification protections
+- [ ] Security hardening: authenticated paid AI, payload safety, trusted support history, usage limits (custom-limit approval pending)
+- [ ] Security hardening: approved pricing and requests, media revocation, headers, isolated backend authorization tests
 - [x] Phase 1: security review (RLS, storage limits, shared AI rate limits, trigger RPC revokes); Pro registration paths checked
 - [ ] Phase 1 follow-up: signed-in cross-account tests with disposable Customer/Pro/Admin accounts
 - [ ] Phase 2–3: Pro dashboard on service_orders, /admin/orders command center, portal login routing
