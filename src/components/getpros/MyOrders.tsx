@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatCents } from "@/lib/pricing";
 import { TIME_WINDOWS } from "@/lib/order-packages";
 import { BookingReceipt } from "./BookingReceipt";
+import { Button } from "@/components/ui/button";
 
 const STATUS: Record<string, string> = {
   placed: "Finding your pro",
@@ -16,15 +17,13 @@ const STATUS: Record<string, string> = {
   cancelled: "Cancelled",
 };
 const COLS = "id, order_number, service_name, package_label, subtotal_cents, service_fee_cents, total_cents, currency, service_address, preferred_date, preferred_window, payment_status, status, created_at";
-type OrderRow = { id: string; order_number: string; service_name: string; package_label: string; subtotal_cents: number; service_fee_cents: number; total_cents: number; currency: string; service_address: string; preferred_date: string; preferred_window: string; payment_status: string; status: string; created_at: string };
+export type OrderRow = { id: string; order_number: string; service_name: string; package_label: string; subtotal_cents: number; service_fee_cents: number; total_cents: number; currency: string; service_address: string; preferred_date: string; preferred_window: string; payment_status: string; status: string; created_at: string };
 
 const winLabel = (w: string) => { const t = TIME_WINDOWS.find((x) => x.id === w); return t ? `${t.label} (${t.hours})` : w; };
 const dateLabel = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
-/** The customer's service orders (own rows via RLS); hidden when there are none. */
-export function MyOrders({ userId, admin = false }: { userId?: string | undefined; admin?: boolean }) {
-  const [receipt, setReceipt] = useState<OrderRow | null>(null);
-  const q = useQuery({
+export function useServiceOrders(userId: string | undefined, admin = false) {
+  return useQuery({
     queryKey: ["service-orders", admin ? "all" : userId],
     enabled: admin || !!userId,
     queryFn: async () => {
@@ -35,6 +34,11 @@ export function MyOrders({ userId, admin = false }: { userId?: string | undefine
       return (data ?? []) as OrderRow[];
     },
   });
+}
+
+/** The customer's service orders (own rows via RLS); hidden when there are none. */
+export function MyOrders({ userId, admin = false }: { userId?: string | undefined; admin?: boolean }) {
+  const q = useServiceOrders(userId, admin);
   const rows = q.data ?? [];
   if (!rows.length && !admin) return null;
   return (
@@ -43,7 +47,18 @@ export function MyOrders({ userId, admin = false }: { userId?: string | undefine
       {admin && !rows.length && !q.isLoading && <p className="surface-card p-4 text-sm text-muted-foreground">No orders yet.</p>}
       <ul className="space-y-3">
         {rows.map((o) => (
-          <li key={o.id} className="surface-card grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 p-4">
+          <li key={o.id}><ServiceOrderCard order={o} admin={admin} /></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Shared order display and receipt; customer history and admin actions use the same record. */
+export function ServiceOrderCard({ order: o, admin = false }: { order: OrderRow; admin?: boolean }) {
+  const [receipt, setReceipt] = useState<OrderRow | null>(null);
+  return (
+    <article className="surface-card grid h-full grid-cols-[minmax(0,1fr)_auto] items-start gap-3 p-4">
             <div className="min-w-0">
               <div className="truncate font-bold">{o.service_name} · {o.package_label}</div>
               <div className="mt-0.5 text-xs text-muted-foreground">{o.order_number} · {dateLabel(o.preferred_date)} · {winLabel(o.preferred_window)}</div>
@@ -53,11 +68,8 @@ export function MyOrders({ userId, admin = false }: { userId?: string | undefine
             <div className="flex flex-col items-end gap-2">
               <b className="text-primary">{formatCents(o.total_cents)}</b>
               {admin && <AdminOrderActions orderId={o.id} status={o.status} paymentStatus={o.payment_status} />}
-              <button type="button" onClick={() => setReceipt(o)} className="inline-flex items-center gap-1 text-xs font-semibold text-primary"><Receipt className="h-3.5 w-3.5" />Receipt</button>
+              <Button variant="ghost" size="sm" onClick={() => setReceipt(o)} className="gap-1 text-xs font-semibold text-primary"><Receipt className="h-3.5 w-3.5" />Receipt</Button>
             </div>
-          </li>
-        ))}
-      </ul>
       {receipt && (
         <BookingReceipt
           onClose={() => setReceipt(null)}
@@ -70,7 +82,7 @@ export function MyOrders({ userId, admin = false }: { userId?: string | undefine
           }}
         />
       )}
-    </section>
+    </article>
   );
 }
 

@@ -11,19 +11,13 @@ import { CONTACT_EMAIL } from "@/lib/brand";
 import { CardStep } from "./CardStep";
 import { BookingReceipt } from "./BookingReceipt";
 import { initialsOf } from "./AccountFrame";
+import { ServiceOrderCard, useServiceOrders, type OrderRow } from "./MyOrders";
+import { BOOKING_HISTORY_TABS as TABS, filterHistory, inHistoryTab, type BookingHistoryTab as TabId } from "@/lib/booking-history";
+import { Button } from "@/components/ui/button";
 
-const TABS = [
-  { id: "all", label: "All bookings" },
-  { id: "upcoming", label: "Upcoming" },
-  { id: "in_progress", label: "In progress" },
-  { id: "completed", label: "Completed" },
-  { id: "cancelled", label: "Cancelled" },
-] as const;
-type TabId = (typeof TABS)[number]["id"];
-
-const UPCOMING = new Set(["pending", "confirmed", "pending_match"]);
-const inTab = (b: Booking, t: TabId) =>
-  t === "all" ? true : t === "upcoming" ? UPCOMING.has(b.status) : b.status === t;
+type HistoryItem = { status: string; date: string; time: string; searchText: string } & (
+  { kind: "booking"; row: Booking } | { kind: "order"; row: OrderRow }
+);
 
 const STATUS: Record<string, [string, string]> = {
   pending: ["Requested", "bg-[#fff4dc] text-[#8a5a00]"],
@@ -59,33 +53,31 @@ const fmtTime = (t: string) => {
 /** Booking history matched 1:1 to the GetPros web app (/bookings). */
 export function BookingHistory({ userId }: { userId: string | undefined }) {
   const sync = useServerFn(syncMyPayments);
-  const { data, isLoading, error, refetch } = useQuery({
+  const orders = useServiceOrders(userId);
+  const bookings = useQuery({
     queryKey: ["bookings", "customer", userId],
     queryFn: async () => {
       await sync().catch(() => null);
-      return fetchCustomerBookings(userId as string);
+      if (!userId) return [];
+      return fetchCustomerBookings(userId);
     },
     enabled: Boolean(userId),
   });
+  const isLoading = bookings.isLoading || orders.isLoading;
+  const error = bookings.error || orders.error;
+  const refetch = () => Promise.all([bookings.refetch(), orders.refetch()]);
   const [tab, setTab] = useState<TabId>("all");
   const [search, setSearch] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [sort, setSort] = useState<"desc" | "asc">("desc");
 
-  const all = useMemo(() => data ?? [], [data]);
-  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t.id, all.filter((b) => inTab(b, t.id)).length])) as Record<TabId, number>, [all]);
-  const items = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return all
-      .filter((b) => inTab(b, tab))
-      .filter((b) => !q || `${b.service} ${b.provider_name_snapshot ?? ""} ${b.id}`.toLowerCase().includes(q))
-      .filter((b) => (!from || b.scheduled_date >= from) && (!to || b.scheduled_date <= to))
-      .sort((a, b) => {
-        const d = `${a.scheduled_date} ${a.scheduled_time}`.localeCompare(`${b.scheduled_date} ${b.scheduled_time}`);
-        return sort === "asc" ? d : -d;
-      });
-  }, [all, tab, search, from, to, sort]);
+  const all = useMemo<HistoryItem[]>(() => [
+    ...(bookings.data ?? []).map((b): HistoryItem => ({ kind: "booking", row: b, status: b.status, date: b.scheduled_date, time: b.scheduled_time, searchText: `${b.service} ${b.provider_name_snapshot ?? ""} ${b.id}` })),
+    ...(orders.data ?? []).map((o): HistoryItem => ({ kind: "order", row: o, status: o.status, date: o.preferred_date, time: o.preferred_window, searchText: `${o.service_name} ${o.package_label} ${o.order_number} ${o.id}` })),
+  ], [bookings.data, orders.data]);
+  const counts = useMemo(() => Object.fromEntries(TABS.map((t) => [t.id, all.filter((b) => inHistoryTab(b.status, t.id)).length])) as Record<TabId, number>, [all]);
+  const items = useMemo(() => filterHistory(all, { tab, search, from, to, sort }), [all, tab, search, from, to, sort]);
 
   const filtering = !!(search || from || to || sort !== "desc");
   const reset = () => { setSearch(""); setFrom(""); setTo(""); setSort("desc"); setTab("all"); };
@@ -109,9 +101,9 @@ export function BookingHistory({ userId }: { userId: string | undefined }) {
       <div className="sticky top-16 z-20 -mx-4 border-y border-white/70 bg-[color-mix(in_srgb,var(--background)_78%,transparent)] px-4 py-2.5 backdrop-blur-xl lg:top-[72px] lg:mx-0 lg:rounded-[16px] lg:border lg:px-2.5">
         <div role="tablist" aria-label="Booking status" className="flex gap-2 overflow-x-auto py-0.5 [scrollbar-width:none]">
           {TABS.map((t) => (
-            <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="gp-chip">
+            <Button key={t.id} variant="ghost" role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="gp-chip shrink-0">
               {t.label}<span className="gp-chip-count">{counts[t.id] ?? 0}</span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -173,7 +165,9 @@ export function BookingHistory({ userId }: { userId: string | undefined }) {
           </div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-2">
-            {items.map((b) => <BookingCard key={b.id} booking={b} />)}
+            {items.map((item) => item.kind === "booking"
+              ? <BookingCard key={`booking-${item.row.id}`} booking={item.row} />
+              : <ServiceOrderCard key={`order-${item.row.id}`} order={item.row} />)}
           </div>
         )}
       </div>

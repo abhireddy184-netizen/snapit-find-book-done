@@ -8,3 +8,4 @@
 
 - [x] Current scoped request: consolidate customer/Pro login and signup pages and Join links; preserve admin and existing auth.
 - [x] Current scoped request: add speak-to-analyze input on /snap; recorded spoken audio transcribed through the existing service and analyzed, with cancel/permission fallback and mobile checks.
+- [x] Current scoped request: combine bookings and orders under All bookings, Completed, Upcoming, Cancelled; 4 filter tests passed, signed-in existing order/receipt and 320–1280px layouts verified; preview only.

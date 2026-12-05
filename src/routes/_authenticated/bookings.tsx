@@ -3,13 +3,16 @@ import { AppShell } from "@/components/getpros/AppShell";
 import { AccountFrame } from "@/components/getpros/AccountFrame";
 import { BookingHistory } from "@/components/getpros/BookingHistory";
 import { useAuth } from "@/lib/auth";
-import { MyOrders } from "@/components/getpros/MyOrders";
 
 export const Route = createFileRoute("/_authenticated/bookings")({
   head: () => ({
     meta: [
       { title: "My bookings — GetPros.ai" },
       { name: "description", content: "Track upcoming and past GetPros bookings, receipts and payments." },
+      { property: "og:title", content: "My bookings — GetPros.ai" },
+      { property: "og:description", content: "View your GetPros bookings and orders in one history." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -21,7 +24,6 @@ function BookingsPage() {
   return (
     <AppShell>
       <AccountFrame title="My bookings">
-        <MyOrders userId={user?.id} />
         <BookingHistory userId={user?.id} />
       </AccountFrame>
     </AppShell>
