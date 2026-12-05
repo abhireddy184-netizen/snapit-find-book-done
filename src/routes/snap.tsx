@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
 import { GpaMark } from "@/components/getpros/GpaMark";
+import { ProblemVoiceInput } from "@/components/getpros/ProblemVoiceInput";
 import { analyzeSnap, type SnapAnalysis } from "@/lib/snap-analyze.functions";
 import { getCategoryBySlug } from "@/lib/catalog";
 import { detectServiceIntentInText, matchServiceIntent, rankServices } from "@/lib/search-intent";
@@ -106,6 +107,7 @@ function SnapPage() {
   const [note, setNote] = useState("");
   const [describeMode, setDescribeMode] = useState(incomingRequest.length > 0);
   const [describeText, setDescribeText] = useState(incomingRequest);
+  const [voiceBusy, setVoiceBusy] = useState(false);
   const [textOnly, setTextOnly] = useState(false);
 
   const [analysis, setAnalysis] = useState<SnapAnalysis | null>(null);
@@ -521,15 +523,18 @@ function SnapPage() {
             <textarea
               id="gp-describe"
               value={describeText}
+              disabled={voiceBusy}
+              dir="auto"
               onChange={(e) => setDescribeText(e.target.value)}
               rows={4}
               placeholder="e.g. Water is pooling under the kitchen sink and the cabinet floor is soft."
               className="gp-input mt-2 min-h-[110px] resize-y py-3"
             />
+            <ProblemVoiceInput value={describeText} onChange={setDescribeText} onBusyChange={setVoiceBusy} disabled={loading} />
             <button
               type="button"
               onClick={() => void runTextAnalysis()}
-              disabled={describeText.trim().length < 4 || loading}
+              disabled={describeText.trim().length < 4 || loading || voiceBusy}
               className="gp-btn gp-btn-cta gp-btn-lg mt-4 w-full"
             >
               <Sparkles className="h-[18px] w-[18px]" /> Find the right pro
