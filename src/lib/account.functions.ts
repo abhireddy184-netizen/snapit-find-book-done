@@ -49,7 +49,9 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       await supabaseAdmin
         .from("bookings")
         .delete()
-        .or(`customer_id.eq.${userId},provider_id.eq.${userId}`)
+        // Only the user's own customer bookings; bookings where they were the Pro stay
+        // with the customer (provider_id is cleared when the account is removed).
+        .eq("customer_id", userId)
         .not("payment_status", "in", "(authorized,captured,partially_refunded)");
 
       await supabaseAdmin.from("service_requests").delete().eq("customer_id", userId);

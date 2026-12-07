@@ -137,8 +137,11 @@ export const confirmServiceOrder = createServerFn({ method: "POST" })
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: own } = await supabaseAdmin
-        .from("service_orders").select("customer_id").eq("id", data.orderId).maybeSingle();
+        .from("service_orders").select("customer_id, stripe_setup_intent_id").eq("id", data.orderId).maybeSingle();
       if (!own || own.customer_id !== context.userId) return { ok: false, message: "We couldn't find that order." };
+      if (!own.stripe_setup_intent_id || own.stripe_setup_intent_id !== data.setupIntentId) {
+        return { ok: false, message: "Your card wasn't confirmed. Please try again." };
+      }
       const { getStripe } = await import("./stripe.server");
       const si = await getStripe().setupIntents.retrieve(data.setupIntentId);
       const pm = typeof si.payment_method === "string" ? si.payment_method : si.payment_method?.id;

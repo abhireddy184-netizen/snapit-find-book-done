@@ -100,9 +100,10 @@ export const confirmCardSaved = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getStripe } = await import("./stripe.server");
-    const si = await getStripe().setupIntents.retrieve(data.setupIntentId);
     const { data: b } = await supabaseAdmin.from("bookings").select("customer_id").eq("id", data.bookingId).maybeSingle();
-    if (!b || b.customer_id !== context.userId || si.metadata?.["booking_id"] !== data.bookingId || si.status !== "succeeded") {
+    if (!b || b.customer_id !== context.userId) return { ok: false };
+    const si = await getStripe().setupIntents.retrieve(data.setupIntentId);
+    if (si.metadata?.["booking_id"] !== data.bookingId || si.status !== "succeeded") {
       return { ok: false };
     }
     const pm = typeof si.payment_method === "string" ? si.payment_method : si.payment_method?.id;
