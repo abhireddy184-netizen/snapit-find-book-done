@@ -200,8 +200,14 @@ export const chargeOrder = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ orderId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }): Promise<{ ok: true } | { ok: false; message: string }> => {
     const { data: isSuper } = await context.supabase.rpc("is_super_admin");
-    if (isSuper !== true) return { ok: false, message: "Only the Super Admin can charge cards." };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { auditPaymentAction } = await import("./admin-audit.server");
+    if (isSuper !== true) {
+      await auditPaymentAction(supabaseAdmin, context.userId, "payment_action_denied", { kind: "card_charge", order_id: data.orderId });
+      return { ok: false, message: "Only the Super Admin can charge cards." };
+    }
     const { chargeCompletedOrder } = await import("./orders.server");
-    return chargeCompletedOrder(supabaseAdmin, data.orderId);
+    const result = await chargeCompletedOrder(supabaseAdmin, data.orderId);
+    await auditPaymentAction(supabaseAdmin, context.userId, result.ok ? "card_charged" : "card_charge_failed", { order_id: data.orderId });
+    return result;
   });

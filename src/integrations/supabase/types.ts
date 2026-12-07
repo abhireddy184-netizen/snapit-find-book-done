@@ -1827,6 +1827,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      audit_action_is_restricted: {
+        Args: { _action: string }
+        Returns: boolean
+      }
       can_read_booked_job_media: { Args: { _name: string }; Returns: boolean }
       can_remove_provider_document_file: {
         Args: { _name: string }

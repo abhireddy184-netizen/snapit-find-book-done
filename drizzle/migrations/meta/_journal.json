@@ -274,6 +274,20 @@
       "when": 1796674531001,
       "tag": "0038_super_admin_and_admin_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1796675501002,
+      "tag": "0039_admin_activity_log_scope",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1796675524981,
+      "tag": "0040_restrict_payment_denials_in_log",
+      "breakpoints": true
     }
   ]
 }

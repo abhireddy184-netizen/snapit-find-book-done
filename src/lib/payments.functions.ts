@@ -155,8 +155,12 @@ export const adminRefundBooking = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }): Promise<{ ok: true; refunded: number } | { ok: false; message: string }> => {
     const { data: isSuper } = await context.supabase.rpc("is_super_admin");
-    if (isSuper !== true) return { ok: false, message: "Only the Super Admin can issue refunds." };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { auditPaymentAction } = await import("./admin-audit.server");
+    if (isSuper !== true) {
+      await auditPaymentAction(supabaseAdmin, context.userId, "payment_action_denied", { kind: "refund", booking_id: data.bookingId });
+      return { ok: false, message: "Only the Super Admin can issue refunds." };
+    }
     const { data: pay } = await supabaseAdmin
       .from("payments")
       .select("id, payment_intent_id, amount_cents, connected_account_id")
@@ -191,9 +195,11 @@ export const adminRefundBooking = createServerFn({ method: "POST" })
         .from("bookings")
         .update({ payment_status: amount >= pay.amount_cents ? "refunded" : "partially_refunded" })
         .eq("id", data.bookingId);
+      await auditPaymentAction(supabaseAdmin, context.userId, "refund_issued", { booking_id: data.bookingId, amount_cents: amount });
       return { ok: true, refunded: amount };
     } catch (err) {
       console.error("[payments] refund failed:", err instanceof Error ? err.message : err);
+      await auditPaymentAction(supabaseAdmin, context.userId, "refund_failed", { booking_id: data.bookingId });
       return { ok: false, message: "Stripe couldn't process that refund." };
     }
   });

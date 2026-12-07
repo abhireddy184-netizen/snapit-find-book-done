@@ -24,6 +24,14 @@ const ACTION_LABELS: Record<string, string> = {
   provider_verification: "Changed Pro verification",
   service_price_approved: "Approved a Pro price",
   service_price_rejected: "Rejected a Pro price",
+  provider_document_review: "Reviewed a Pro document",
+  provider_document_access: "Opened a Pro document",
+  refund_issued: "Issued a refund",
+  refund_failed: "Refund failed",
+  card_charged: "Charged a card",
+  card_charge_failed: "Card charge failed",
+  payment_action_denied: "Blocked payment attempt",
+  admin_removed: "Removed an admin",
 };
 
 /** Admin settings: team management (Super Admin only) and the shared activity log. */

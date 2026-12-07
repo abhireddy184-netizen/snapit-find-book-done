@@ -1,3 +1,4 @@
+import { useIsSuperAdmin } from "@/components/getpros/AdminTeam";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { assignOrderPro, chargeOrder, listAssignablePros } from "@/lib/orders.functions";
@@ -92,6 +93,7 @@ function AdminOrderActions({ orderId, status, paymentStatus }: { orderId: string
   const list = useServerFn(listAssignablePros);
   const assign = useServerFn(assignOrderPro);
   const charge = useServerFn(chargeOrder);
+  const isSuper = useIsSuperAdmin();
   const [pro, setPro] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const pros = useQuery({ queryKey: ["assignable-pros"], queryFn: () => list(), enabled: status === "placed" || status === "matched" });
@@ -111,7 +113,7 @@ function AdminOrderActions({ orderId, status, paymentStatus }: { orderId: string
         </select>
         <button type="button" disabled={!pro || assignM.isPending} onClick={() => assignM.mutate()} className="gp-btn gp-btn-secondary gp-btn-sm">Assign</button>
       </div>
-      {status === "matched" && paymentStatus !== "captured" && (
+      {isSuper && status === "matched" && paymentStatus !== "captured" && (
         <button type="button" disabled={chargeM.isPending} onClick={() => chargeM.mutate()} className="gp-btn gp-btn-brand gp-btn-sm">Job done — charge card</button>
       )}
       {msg && <span role="status" className="text-[11px] text-muted-foreground">{msg}</span>}
