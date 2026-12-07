@@ -4,3 +4,4 @@
 - Paid AI requires a current server-validated session; public support uses FAQ only and never trusts client assistant roles; why: guest help cannot spend credits or forge assistant history.
 - AI requests reserve user, IP and global short/day/month quotas atomically in launch_rate_limits and fail closed; why: concurrency and database outages cannot bypass usage ceilings.
 - Provider payment quotes use only admin-approved provider_services prices; proposed prices never authorize charges; why: provider edits must not change customer totals.
+- Admin tiers: is_admin() = any admin; is_super_admin() = owner (super_admins). Admin invites/removal, refunds and card charges check is_super_admin server-side; invites claimed by claim_admin_invitation on /admin/login with a confirmed email; why: one shared dashboard, money and team control stay with the owner.
