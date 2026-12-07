@@ -1,6 +1,6 @@
 export const PRO_WELCOME_STORAGE_KEY = "getpros:pro-welcome-dismissed-at";
 export const PRO_WELCOME_DISMISSAL_MS = 24 * 60 * 60 * 1000;
-export const PRO_WELCOME_DELAY_MS = 2_000;
+export const PRO_WELCOME_DELAY_MS = 1_500;
 
 type WelcomeEligibility = {
   pathname: string;
