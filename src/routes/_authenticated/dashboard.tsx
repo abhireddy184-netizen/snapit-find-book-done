@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { approveAndPay, confirmCardSaved, startBookingPayment, syncMyPayments } from "@/lib/payments.functions";
@@ -46,7 +46,9 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function DashboardRoute() {
   const { tab } = Route.useSearch();
-  return <CustomerPortalGate><Dashboard initialTab={tab ?? "jobs"} /></CustomerPortalGate>;
+  // Only Pros have a dashboard; customers use Bookings and Profile. Saved/Messages stay reachable.
+  if (tab !== "saved" && tab !== "messages") return <CustomerPortalGate><Navigate to="/bookings" replace /></CustomerPortalGate>;
+  return <CustomerPortalGate><Dashboard initialTab={tab} /></CustomerPortalGate>;
 }
 
 const tabs = [
@@ -90,9 +92,6 @@ export function Dashboard({ initialTab = "jobs" }: { initialTab?: string }) {
               {user?.email && <p className="truncate text-[13.5px] text-white/75">{user.email}</p>}
             </div>
             <div className="flex w-full gap-2 sm:w-auto">
-              {(profile?.role === "provider" || profile?.is_provider) && (
-                <Link to="/provider-dashboard" className="gp-btn flex-1 border-white/35 bg-white/15 text-white backdrop-blur-md hover:bg-white/25 sm:flex-none">Pro dashboard</Link>
-              )}
               <Link to="/services" className="gp-btn gp-btn-cta flex-1 sm:flex-none">Book a service</Link>
             </div>
           </div>

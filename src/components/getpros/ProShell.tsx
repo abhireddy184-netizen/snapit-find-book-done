@@ -27,14 +27,10 @@ export function ProShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-xl">
         <div className="gp-wrap flex h-16 items-center gap-3 lg:h-[72px]">
           {user ? (
-            <Link to="/provider-dashboard" search={{ tab: undefined }} aria-label="GetPros Pro dashboard" className="flex min-w-0 items-center gap-3">
-              <Wordmark size={25} />
-              <span className="hidden rounded-full bg-secondary/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-secondary-strong sm:inline-flex">Partner</span>
-            </Link>
+            <span className="text-lg font-extrabold tracking-[-0.02em]">Dashboard</span>
           ) : (
             <Link to="/pro/register" search={{}} aria-label="GetPros Pro registration" className="flex min-w-0 items-center gap-3">
               <Wordmark size={25} />
-              <span className="hidden rounded-full bg-secondary/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-secondary-strong sm:inline-flex">Partner</span>
             </Link>
           )}
           <div className="ml-auto flex items-center gap-2">

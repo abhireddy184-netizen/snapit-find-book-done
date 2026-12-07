@@ -40,12 +40,12 @@ import {
 export const Route = createFileRoute("/_authenticated/provider-dashboard")({
   head: () => ({
     meta: [
-      { title: "Provider dashboard — GetPros.ai" },
+      { title: "Dashboard — GetPros.ai" },
       { name: "description", content: "Manage jobs, appointments, availability and your provider profile on GetPros." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Provider dashboard — GetPros.ai" },
+      { property: "og:title", content: "Dashboard — GetPros.ai" },
       { property: "og:description", content: "Manage your GetPros business in one place." },
-      { name: "twitter:title", content: "Provider dashboard — GetPros.ai" },
+      { name: "twitter:title", content: "Dashboard — GetPros.ai" },
       { name: "twitter:description", content: "Manage your GetPros business in one place." },
     ],
   }),
@@ -93,7 +93,6 @@ function ProviderDashboard() {
       <div className="grid gap-6 pb-[calc(84px+env(safe-area-inset-bottom))] pt-1 lg:grid-cols-[230px_minmax(0,1fr)] lg:pb-4 lg:pt-4">
         {/* Desktop side rail, matched to the GetPros Partner app */}
         <nav aria-label="Partner" className="gp-panel sticky top-24 hidden h-fit p-2 lg:block">
-          <div className="px-3 pb-2 pt-1 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Partner</div>
           {tabs.map((t) => {
             const Icon = t.icon;
             const on = tab === t.id;
@@ -110,14 +109,13 @@ function ProviderDashboard() {
           <section className="relative mb-5 overflow-hidden rounded-[24px] bg-[#061436] p-5 text-white md:p-7">
             <div className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(0,168,173,.55),transparent_65%)]" />
             <div className="relative">
-              <p className="text-[13px] font-semibold text-white/70">GetPros Partner</p>
               <h1 className="truncate text-[22px] font-extrabold tracking-[-0.02em] md:text-[28px]">{profile?.full_name || "Your business"}</h1>
               <p className="mt-1 text-[13.5px] text-white/75">Manage incoming job requests and your business profile.</p>
             </div>
           </section>
           <ResumeSetupCta userId={user?.id} />
           <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:hidden">
-            {tabs.map((t) => {
+            {tabs.filter((t) => !PHONE_TABS.includes(t)).map((t) => {
               const Icon = t.icon;
               return (
                 <button key={t.id} type="button" onClick={() => selectTab(t.id)} aria-pressed={tab === t.id} className="gp-chip">
