@@ -22,38 +22,17 @@ export async function saveEarlyAccess(input: {
   if (input.location.length < 2) throw new Error("Please enter your city or ZIP code.");
   if (!input.serviceInterest) throw new Error("Please choose the service you're interested in.");
 
-  // Same email + service already on the list → still stored as before, but not a new lead.
-  const { data: prior } = await supabaseAdmin
-    .from("early_access")
-    .select("id")
-    .eq("email_normalized", normalized)
-    .eq("service_interest", input.serviceInterest)
-    .eq("location", input.location)
-    .limit(1);
-  // Exact repeat (same email, service and area): nothing new to store.
-  if (prior && prior.length > 0 && source !== SOURCE) return { ok: true };
-  const isNew = !prior || prior.length === 0;
-
-  const { data, error } = await supabaseAdmin
-    .from("early_access")
-    .insert({
-      full_name: input.fullName,
-      email: input.email,
-      email_normalized: normalized,
-      location: input.location,
-      city: input.city,
-      state: input.state,
-      zip: input.zip,
-      service_interest: input.serviceInterest,
-      source,
-    })
-    .select("id, created_at")
-    .single();
-  if (error?.code === "23505") return { ok: true };
-  if (error || !data) {
-    console.error("[early-access] Insert failed:", error);
+  const { data: rows, error } = await supabaseAdmin.rpc("submit_early_access_entry", {
+    _full_name: input.fullName, _email: input.email, _location: input.location, _city: input.city ?? "",
+    _state: input.state ?? "", _zip: input.zip ?? "", _service_interest: input.serviceInterest, _source: source,
+  });
+  if (error) {
+    console.error("[early-access] Insert failed:", error.message);
     throw new Error("We couldn’t submit that just now. Please try again in a moment.");
   }
+  const data = rows?.[0];
+  if (!data?.id) return { ok: true };
+  const isNew = data.is_new;
 
   if (isNew) {
     await notifyNewLead({

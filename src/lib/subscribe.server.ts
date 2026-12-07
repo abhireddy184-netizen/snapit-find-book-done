@@ -22,52 +22,13 @@ export async function subscribeEmail(rawEmail: string, source: string, verifiedE
   const email = normalizeEmail(rawEmail);
   if (!isValidEmail(email)) throw new Error("Please enter a valid email address.");
 
-  const { data: existing, error: readError } = await supabaseAdmin
-    .from("subscribers")
-    .select("id, status, unsubscribe_token")
-    .eq("email_normalized", email)
-    .maybeSingle();
-  if (readError) throw new Error("We couldn't save your subscription. Please try again.");
-
-  let status: SubscribeOutcome["status"] = "subscribed";
-  let token: string;
-
-  if (existing) {
-    token = existing.unsubscribe_token as string;
-    if (existing.status === "active") {
-      status = "already_subscribed";
-    } else {
-      // A public email submission is not proof of renewed consent from its owner.
-      if (normalizeEmail(verifiedEmail ?? "") !== email) return { status: "subscribed", emailDelivery: "skipped" };
-      status = "resubscribed";
-      const { error } = await supabaseAdmin
-        .from("subscribers")
-        .update({ status: "active", consent_at: new Date().toISOString(), source })
-        .eq("id", existing.id);
-      if (error) throw new Error("We couldn't save your subscription. Please try again.");
-    }
-  } else {
-    const { data, error } = await supabaseAdmin
-      .from("subscribers")
-      .insert({ email, email_normalized: email, source })
-      .select("unsubscribe_token")
-      .single();
-    if (error?.code === "23505") return { status: "subscribed", emailDelivery: "skipped" };
-    if (error || !data) throw new Error("We couldn't save your subscription. Please try again.");
-    token = data.unsubscribe_token as string;
-  }
-
-  const emailDelivery =
-    status === "already_subscribed" ? "skipped" : await sendWelcomeEmail(email, existing?.id ?? email);
-
-  if (status !== "already_subscribed") {
-    await notifyNewLead({
-      leadType: "subscriber",
-      leadId: (existing?.id as string | undefined) ?? token,
-      email,
-      source,
-      reactivated: status === "resubscribed",
-    });
+  const verified = normalizeEmail(verifiedEmail ?? "") === email;
+  const { data: rows, error } = await supabaseAdmin.rpc("submit_subscriber", { _email: email, _source: source, _verified: verified });
+  if (error) throw new Error("We couldn't save your subscription. Please try again.");
+  const row = rows?.[0];
+  if (row && row.subscriber_id && (row.outcome === "subscribed" || row.outcome === "resubscribed")) {
+    await sendWelcomeEmail(email, row.outcome === "resubscribed" ? row.subscriber_id : email);
+    await notifyNewLead({ leadType: "subscriber", leadId: row.subscriber_id, email, source, reactivated: row.outcome === "resubscribed" });
   }
 
   // Public callers must not distinguish new, existing or previously opted-out addresses.

@@ -1926,9 +1926,34 @@ export type Database = {
         Returns: undefined
       }
       service_zone_for_zip: { Args: { _zip: string }; Returns: string }
+      submit_early_access_entry: {
+        Args: {
+          _city: string
+          _email: string
+          _full_name: string
+          _location: string
+          _service_interest: string
+          _source: string
+          _state: string
+          _zip: string
+        }
+        Returns: {
+          created_at: string
+          id: string
+          is_new: boolean
+        }[]
+      }
       submit_my_provider_setup: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      submit_subscriber: {
+        Args: { _email: string; _source: string; _verified: boolean }
+        Returns: {
+          outcome: string
+          subscriber_id: string
+          token: string
+        }[]
       }
       super_admin_invite_admin: {
         Args: { _email: string; _name: string }

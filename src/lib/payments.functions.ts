@@ -102,7 +102,12 @@ export const confirmCardSaved = createServerFn({ method: "POST" })
     const { getStripe } = await import("./stripe.server");
     const { data: b } = await supabaseAdmin.from("bookings").select("customer_id").eq("id", data.bookingId).maybeSingle();
     if (!b || b.customer_id !== context.userId) return { ok: false };
-    const si = await getStripe().setupIntents.retrieve(data.setupIntentId);
+    // Only look at setup intents that belong to this customer's own saved Stripe customer.
+    const { data: billing } = await supabaseAdmin.from("customer_billing").select("stripe_customer_id").eq("user_id", context.userId).maybeSingle();
+    if (!billing?.stripe_customer_id) return { ok: false };
+    const list = await getStripe().setupIntents.list({ customer: billing.stripe_customer_id, limit: 20 });
+    const si = list.data.find((x) => x.id === data.setupIntentId);
+    if (!si) return { ok: false };
     if (si.metadata?.["booking_id"] !== data.bookingId || si.status !== "succeeded") {
       return { ok: false };
     }
