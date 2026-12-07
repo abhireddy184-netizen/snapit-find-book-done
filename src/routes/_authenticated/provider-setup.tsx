@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { AppShell } from '@/components/getpros/AppShell';
+import { ProShell } from '@/components/getpros/ProShell';
 import { ProviderSetup } from '@/components/getpros/ProviderSetup';
 
 export const Route = createFileRoute('/_authenticated/provider-setup')({
@@ -10,5 +10,5 @@ export const Route = createFileRoute('/_authenticated/provider-setup')({
     { property: 'og:description', content: 'Resume your secure GetPros provider setup and submit for manual verification.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' }, { name: 'robots', content: 'noindex' },
   ] }),
-  component: () => <AppShell><ProviderSetup /></AppShell>,
+  component: () => <ProShell><ProviderSetup /></ProShell>,
 });

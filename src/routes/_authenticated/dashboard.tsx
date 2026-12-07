@@ -22,6 +22,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
+import { CustomerPortalGate } from "@/components/getpros/PortalGates";
 import { useAuth } from "@/lib/auth";
 import { fetchCustomerBookings, formatBookingDate, type Booking } from "@/lib/bookings";
 import { JOB_STATUS_FLOW, JOB_STATUS_STYLE, fetchJobs, jobStatusLabel, money, type Job, type JobStatus } from "@/lib/jobs";
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function DashboardRoute() {
   const { tab } = Route.useSearch();
-  return <Dashboard initialTab={tab ?? "jobs"} />;
+  return <CustomerPortalGate><Dashboard initialTab={tab ?? "jobs"} /></CustomerPortalGate>;
 }
 
 const tabs = [

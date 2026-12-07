@@ -18,6 +18,8 @@ import { CategoryGrid } from "@/components/getpros/CategoryGrid";
 
 import { catalog, formatPrice } from "@/lib/catalog";
 import { usePreferredLanguage } from "@/lib/language-preference";
+import { useAuth } from "@/lib/auth";
+import { isProAccount } from "@/lib/portal";
 import { serviceScene, categoryScene } from "@/lib/scenes";
 import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 
@@ -105,6 +107,8 @@ function popularServices() {
 }
 
 function Landing() {
+  const { user, profile } = useAuth();
+  const isPro = Boolean(user && isProAccount(profile));
   const popular = popularServices();
   return (
     <AppShell>
@@ -249,7 +253,11 @@ function Landing() {
           <p className="max-w-lg text-[14.5px] text-muted-foreground md:text-base">Top-rated pros appear here once they’re approved and have real reviews from completed jobs. We don’t show made-up ratings.</p>
           <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:gap-3">
             <Link to="/snap" className="gp-btn gp-btn-brand">Show GP the Problem</Link>
-            <Link to="/pro/register" search={{ }} className="gp-btn gp-btn-secondary">Are you a pro? Apply</Link>
+            {isPro ? (
+              <Link to="/provider-dashboard" search={{ tab: undefined }} className="gp-btn gp-btn-secondary">Open Pro dashboard</Link>
+            ) : (
+              <Link to="/pro/register" search={{ }} className="gp-btn gp-btn-secondary">Are you a pro? Apply</Link>
+            )}
           </div>
         </div>
       </section>
@@ -272,7 +280,7 @@ function Landing() {
       </section>
 
       {/* BECOME A PRO */}
-      <section id="become-a-pro" className={`${sec} scroll-mt-20`}>
+      {!isPro && <section id="become-a-pro" className={`${sec} scroll-mt-20`}>
         <div className="relative grid items-center gap-6 overflow-hidden rounded-[20px] bg-[#061436] p-5 text-white md:grid-cols-[1.1fr_1fr] md:gap-8 md:p-12">
           <div className="flex flex-col gap-4 md:gap-5">
             <span className="self-start rounded-full bg-[#b8f84e] px-2.5 py-1 text-[12.5px] font-extrabold text-[#061436]">FOR PROS</span>
@@ -289,7 +297,7 @@ function Landing() {
             <img src={teamAsset.url} alt="GetPros professionals" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* FAQ */}
       <section id="faq" className={`${sec} scroll-mt-20`}>

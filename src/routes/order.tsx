@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Check, CheckCircle2, ChevronRight, Loader2, MapPin, Receipt, ShieldCheck, CalendarDays, Clock } from "lucide-react";
@@ -6,6 +6,7 @@ import { AppShell } from "@/components/getpros/AppShell";
 import { CardStep } from "@/components/getpros/CardStep";
 import { BookingReceipt } from "@/components/getpros/BookingReceipt";
 import { useAuth } from "@/lib/auth";
+import { isProAccount } from "@/lib/portal";
 import { catalog, getService } from "@/lib/catalog";
 import { formatCents } from "@/lib/pricing";
 import { isPackageId, orderDates, orderEstimate, packagesFor, packagePriceDollars, TIME_WINDOWS, type PackageId, type TimeWindow } from "@/lib/order-packages";
@@ -13,7 +14,7 @@ import { startServiceOrder, confirmServiceOrder, type PlacedOrder } from "@/lib/
 import { listMyAddresses, locationFromZip, setActiveLocation, useActiveLocation, type SavedAddress } from "@/lib/customer-location";
 import { serviceScene, categoryScene } from "@/lib/scenes";
 import { supabase } from "@/integrations/supabase/client";
-import { EarlyAccessGate, LaunchModal, ProAccountNotice } from "@/components/getpros/LaunchModal";
+import { EarlyAccessGate, LaunchModal } from "@/components/getpros/LaunchModal";
 import { checkServiceAvailability } from "@/lib/launch.functions";
 import { useLaunchMode } from "@/lib/use-launch-mode";
 
@@ -68,7 +69,10 @@ function newKey() {
 
 function OrderGate() {
   const search = Route.useSearch();
+  const { user, profile, loading: authLoading } = useAuth();
   const launch = useLaunchMode();
+  if (user && (authLoading || !profile)) return <AppShell><Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-primary" aria-label="Loading your account" /></AppShell>;
+  if (user && isProAccount(profile)) return <Navigate to="/provider-dashboard" replace />;
   if (launch.loading) return <AppShell><Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-primary" aria-label="Checking early access status" /></AppShell>;
   if (launch.mode === "prelaunch") {
     const category = search.category ? catalog.find((c) => c.slug === search.category) : undefined;
@@ -292,10 +296,6 @@ function OrderPage() {
         )}
       </AppShell>
     );
-  }
-
-  if (user && profile?.role === "provider") {
-    return <AppShell><ProAccountNotice /></AppShell>;
   }
 
   /* ------------------------------ Service picker ------------------------------ */

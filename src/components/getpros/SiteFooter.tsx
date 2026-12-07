@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Logo } from "./Logo";
+import { useAuth } from "@/lib/auth";
+import { isProAccount } from "@/lib/portal";
 
 type FLink = { label: string; to: string; params?: Record<string, string>; search?: Record<string, unknown>; href?: string };
 
@@ -34,6 +36,10 @@ const COLS: Array<{ title: string; links: FLink[] }> = [
 
 /** Footer matched to the GetPros web app: midnight navy, wordmark + three link columns, legal strip. */
 export function Footer() {
+  const { user, profile } = useAuth();
+  const proLinks: FLink[] = user && isProAccount(profile)
+    ? [{ label: "Pro dashboard", to: "/provider-dashboard", search: { tab: undefined } }]
+    : COLS.find((column) => column.title === "Pros")?.links ?? [];
   return (
     <footer className="mt-8 bg-[#061436] text-white md:mt-20">
       <div className="gp-wrap grid grid-cols-3 gap-x-3 gap-y-5 py-7 sm:gap-x-6 md:grid-cols-[1.3fr_repeat(3,1fr)] md:gap-10 md:py-14">
@@ -48,7 +54,7 @@ export function Footer() {
           <nav key={c.title} aria-label={c.title} className="min-w-0">
             <h3 className="mb-2 text-[11.5px] font-bold uppercase tracking-wider text-[#2cd8d3] md:mb-3 md:text-sm">{c.title}</h3>
             <ul className="flex flex-col text-[13px] text-white/80 md:gap-2 md:text-sm">
-              {c.links.map((l) => (
+              {(c.title === "Pros" ? proLinks : c.links).map((l) => (
                 <li key={l.label}>
                   <Link
                     to={l.to as "/"}

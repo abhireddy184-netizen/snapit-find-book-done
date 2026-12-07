@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Bell, CheckCircle2, Loader2, Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
+import { isProAccount } from "@/lib/portal";
 import { joinLaunchWaitlist } from "@/lib/launch.functions";
 import { launchCopy, launchErrorText } from "@/lib/launch-copy";
 import { usePreferredLanguage } from "@/lib/language-preference";
@@ -101,7 +102,7 @@ export function LaunchModal({ open, onOpenChange, categorySlug, serviceSlug, ser
               <button type="submit" disabled={!emailOk || !zipOk || !consent || state === "busy"} className="gp-btn gp-btn-cta min-h-12 w-full disabled:opacity-50">
                 {state === "busy" ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Bell className="h-4 w-4" aria-hidden />} {t.notify}
               </button>
-              {profile?.role !== "provider" && (
+              {!isProAccount(profile) && (
                 <Link to="/pro/register" search={{ lang: language }} onClick={() => chooseLanguage(language)} className="gp-btn gp-btn-secondary min-h-12 w-full">{t.joinPro}</Link>
               )}
               <button type="button" onClick={() => onOpenChange(false)} className="min-h-11 w-full py-2 text-sm font-semibold text-muted-foreground hover:text-primary">{t.keepBrowsing}</button>
@@ -116,6 +117,7 @@ export function LaunchModal({ open, onOpenChange, categorySlug, serviceSlug, ser
 /** Direct /book and /order URLs never expose a booking form during prelaunch. */
 export function EarlyAccessGate(props: { categorySlug: string; serviceSlug?: string; serviceLabel?: string; zip?: string }) {
   const [open, setOpen] = useState(true);
+  const { user, profile } = useAuth();
   return (
     <div className="mx-auto max-w-lg py-5 md:py-10">
       <div className="gp-panel p-6 text-center md:p-8">
@@ -127,7 +129,11 @@ export function EarlyAccessGate(props: { categorySlug: string; serviceSlug?: str
           <button type="button" onClick={() => setOpen(true)} className="gp-btn gp-btn-cta min-h-12">Notify Me When Available</button>
           <Link to="/services" className="gp-btn gp-btn-secondary min-h-12">Browse services</Link>
         </div>
-        <Link to="/pro/register" search={{ }} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary">Join as a Pro</Link>
+        {user && isProAccount(profile) ? (
+          <Link to="/provider-dashboard" search={{ tab: undefined }} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary">Open Pro dashboard</Link>
+        ) : (
+          <Link to="/pro/register" search={{ }} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary">Join as a Pro</Link>
+        )}
       </div>
       <LaunchModal {...props} open={open} onOpenChange={setOpen} />
     </div>

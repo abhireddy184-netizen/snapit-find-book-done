@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { GpaMark } from "@/components/getpros/GpaMark";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,14 +18,16 @@ import {
 } from "@/lib/pro-signup-copy";
 import { cn } from "@/lib/utils";
 import { usePreferredLanguage } from "@/lib/language-preference";
+import { isProAccount } from "@/lib/portal";
 import { Logo } from "./Logo";
-import { AppShell } from "./AppShell";
+import { ProShell } from "./ProShell";
 import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 import { Button } from "@/components/ui/button";
 
 /** Passwordless Pro entry. Email ownership is verified before any private setup access. */
 export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | undefined }) {
   const { user, profile, loading } = useAuth();
+  const navigate = useNavigate();
   const ensureWelcome = useServerFn(ensureProviderOnboardingEmail);
   // Language is display-only: switching never touches the entered values below.
   const { language: lang, chooseLanguage } = usePreferredLanguage(initialLanguage);
@@ -42,10 +44,10 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
     if (loading || !user || !profile) return;
     // Signed-in visitors never register twice: /provider-setup routes by status
     // (customer -> apply, new/pending -> setup/status, approved -> dashboard).
-    if (profile.role === "provider" || profile.is_provider)
+    if (isProAccount(profile))
       void ensureWelcome({ data: undefined }).catch(() => {});
-    window.location.replace("/provider-setup");
-  }, [loading, user, profile, ensureWelcome]);
+    void navigate({ to: "/provider-setup", replace: true });
+  }, [loading, user, profile, ensureWelcome, navigate]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -66,7 +68,7 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
           setError({ key: "codeInvalid" });
           return;
         }
-        window.location.assign("/provider-setup");
+        await navigate({ to: "/provider-setup", replace: true });
       } else {
         const { error: authError } = await supabase.auth.signInWithOtp({
           email: email.trim(),
@@ -102,7 +104,7 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
   }
 
   return (
-    <AppShell>
+    <ProShell>
     <div lang={lang} className="grid items-stretch gap-8 py-2 md:py-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
       <aside className="relative hidden min-h-[560px] overflow-hidden rounded-[24px] lg:block">
         <img src={teamAsset.url} alt="" className="gp-kenburns absolute inset-0 h-full w-full object-cover" />
@@ -164,7 +166,7 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {t.tagline}
           </div>
         </div>
-        {user && profile?.role !== "provider" ? (
+        {user && !isProAccount(profile) ? (
           <div className="mt-6 border-y border-border py-6">
             <p>{t.customerAccount}</p>
             <Button className="mt-4 min-h-11" onClick={() => void supabase.auth.signOut()}>
@@ -318,7 +320,7 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
       </main>
       </div>
     </div>
-    </AppShell>
+    </ProShell>
   );
 }
 

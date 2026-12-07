@@ -4,6 +4,7 @@ import { AccountFrame } from "@/components/getpros/AccountFrame";
 import { ProfileHub, EditProfile } from "@/components/getpros/ProfileHub";
 import { DeleteAccountButton } from "./dashboard";
 import { SavedAddresses } from "@/components/getpros/SavedAddresses";
+import { CustomerPortalGate } from "@/components/getpros/PortalGates";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   validateSearch: (search: Record<string, unknown>): { edit?: number; addresses?: number } => ({
@@ -23,14 +24,16 @@ export const Route = createFileRoute("/_authenticated/profile")({
 function ProfilePage() {
   const { edit, addresses } = Route.useSearch();
   return (
-    <AppShell>
-      {addresses ? (
-        <AccountFrame title="Saved addresses"><SavedAddresses /></AccountFrame>
-      ) : edit ? (
-        <AccountFrame title="Personal details"><EditProfile /></AccountFrame>
-      ) : (
-        <AccountFrame title="My profile" hub><ProfileHub extra={<DeleteAccountButton />} /></AccountFrame>
-      )}
-    </AppShell>
+    <CustomerPortalGate>
+      <AppShell>
+        {addresses ? (
+          <AccountFrame title="Saved addresses"><SavedAddresses /></AccountFrame>
+        ) : edit ? (
+          <AccountFrame title="Personal details"><EditProfile /></AccountFrame>
+        ) : (
+          <AccountFrame title="My profile" hub><ProfileHub extra={<DeleteAccountButton />} /></AccountFrame>
+        )}
+      </AppShell>
+    </CustomerPortalGate>
   );
 }

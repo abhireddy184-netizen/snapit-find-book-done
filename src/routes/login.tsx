@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthForm } from "@/components/getpros/AuthForm";
 import { safeInternalPath } from "@/lib/security-inputs";
+import { isProAccount } from "@/lib/portal";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { redirect?: string; next?: string; confirmed?: "1" } => ({
@@ -36,9 +37,9 @@ function LoginPage() {
     let active = true;
     void supabase.auth.getUser().then(async ({ data }) => {
       if (!active || !data.user) return;
-      const { data: p } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+      const { data: p } = await supabase.from("profiles").select("role, is_provider").eq("id", data.user.id).maybeSingle();
       if (!active) return;
-      void navigate({ to: p?.role === "provider" ? "/provider-dashboard" : "/dashboard", replace: true });
+      void navigate({ to: isProAccount(p) ? "/provider-dashboard" : "/dashboard", replace: true });
     });
     return () => { active = false; };
   }, [confirmed, navigate]);

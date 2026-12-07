@@ -5,6 +5,8 @@ import { GpaMark } from "./GpaMark";
 import { LaunchModal } from "./LaunchModal";
 import { catalog } from "@/lib/catalog";
 import { usePreferredLanguage } from "@/lib/language-preference";
+import { useAuth } from "@/lib/auth";
+import { isProAccount } from "@/lib/portal";
 
 import cleaningAsset from "@/assets/scenes/hero-cleaning-hd.webp.asset.json";
 import plumbingAsset from "@/assets/scenes/hero-plumbing-hd.webp.asset.json";
@@ -95,6 +97,8 @@ export function HomeHeroCarousel() {
   const [paused, setPaused] = useState(false);
   const [launchOpen, setLaunchOpen] = useState(false);
   const { language } = usePreferredLanguage();
+  const { user, profile } = useAuth();
+  const isPro = Boolean(user && isProAccount(profile));
   const copy = HERO_COPY[language];
   const touch = useRef<number | null>(null);
   const n = SLIDES.length;
@@ -185,23 +189,29 @@ export function HomeHeroCarousel() {
                   </p>
                   {s.offer && <OfferHighlight language={language} />}
                   <div className="mt-1 flex flex-wrap gap-2.5 md:gap-3">
-                    {s.ctas.map((c, j) => (
+                    {s.ctas.map((c, j) => {
+                      const isProEntry = c.to === "/pro/register";
+                      if (isPro && isProEntry && c.label !== PRO_CTA.label) return null;
+                      const destination = isPro && isProEntry ? "/provider-dashboard" : c.to;
+                      const label = isPro && isProEntry ? (language === "es" ? "Panel Pro" : "Pro dashboard") : c.label;
+                      return (
                       <Link
                         key={c.label}
-                        to={c.to as "/"}
+                        to={destination as "/"}
+                        {...(isPro && isProEntry ? { search: { tab: undefined } } : c.search ? { search: c.search as never } : {})}
                         {...(c.params ? { params: c.params as never } : {})}
-                        {...(c.search ? { search: c.search as never } : {})}
                         tabIndex={k === i ? 0 : -1}
                         className={`${j === 0 ? "inline-flex" : "hidden sm:inline-flex"} ${c.label === PRO_CTA.label ? "min-h-[52px] px-6 text-[15.5px]" : "min-h-12 px-5 text-sm"} items-center gap-2 rounded-full font-bold transition-transform hover:scale-[1.01] md:min-h-[52px] md:px-7 md:text-base ${ctaCls[c.kind]}`}
                         style={c.kind === "cta" ? { background: "linear-gradient(120deg, #2453c9 0%, #0a7fc0 50%, #00a8ad 100%)" } : undefined}
                       >
                         {c.icon === "cam" && <Camera className="h-[18px] w-[18px]" />}
-                        {c.label === PRO_CTA.label && language === "es" ? "Únete como Pro" : c.label}
+                        {isPro && isProEntry ? label : c.label === PRO_CTA.label && language === "es" ? "Únete como Pro" : label}
                         {c.icon === "arrow" && <ArrowRight className="h-[17px] w-[17px]" />}
                       </Link>
-                    ))}
+                      );
+                    })}
                   </div>
-                  {isFirst && (
+                  {isFirst && !isPro && (
                     <button
                       type="button"
                       lang={language}

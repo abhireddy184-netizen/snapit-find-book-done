@@ -3,10 +3,12 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { CalendarDays, User, Wrench, Check, X, Loader2, MapPin, LogOut, ShieldAlert, Inbox, ShieldCheck, Clock3, BadgeCheck, Trash2, FileText, ArrowRight, AlertCircle, Wallet } from "lucide-react";
+import { CalendarDays, User, Wrench, Check, X, Loader2, MapPin, LogOut, ShieldAlert, Inbox, ShieldCheck, Clock3, BadgeCheck, Trash2, FileText, ArrowRight, AlertCircle, Wallet, MessageCircle } from "lucide-react";
 import { isProviderSetupIncomplete } from "@/lib/provider-setup-rules";
 import { ProviderDocuments } from "@/components/getpros/ProviderDocuments";
-import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
+import { Avatar, GradientButton } from "@/components/getpros/AppShell";
+import { ProShell } from "@/components/getpros/ProShell";
+import { ProPortalGate } from "@/components/getpros/PortalGates";
 import { Wordmark } from "@/components/getpros/Logo";
 
 import { useAuth } from "@/lib/auth";
@@ -50,14 +52,19 @@ export const Route = createFileRoute("/_authenticated/provider-dashboard")({
   validateSearch: (search: Record<string, unknown>): { tab?: string } => ({
     tab: typeof search["tab"] === "string" && TAB_IDS.includes(search["tab"] as string) ? (search["tab"] as string) : undefined,
   }),
-  component: ProviderDashboard,
+  component: ProviderDashboardRoute,
 });
 
-const TAB_IDS = ["requests", "schedule", "work", "earnings", "profile", "documents"];
+const TAB_IDS = ["requests", "schedule", "messages", "work", "earnings", "profile", "documents"];
+
+function ProviderDashboardRoute() {
+  return <ProPortalGate><ProviderDashboard /></ProPortalGate>;
+}
 
 const tabs = [
   { id: "requests", label: "Find Jobs", icon: Wrench },
   { id: "schedule", label: "My Jobs", icon: CalendarDays },
+  { id: "messages", label: "Messages", icon: MessageCircle },
   { id: "work", label: "Manage Jobs", icon: Clock3 },
   { id: "earnings", label: "My Earnings", icon: Wallet },
   { id: "profile", label: "Pro Profile", icon: User },
@@ -66,20 +73,23 @@ const tabs = [
 
 function ProviderDashboard() {
   const { tab: initialTab } = Route.useSearch();
+  const navigate = useNavigate();
   const [tab, setTab] = useState(initialTab ?? "requests");
-  useEffect(() => {
-    if (initialTab) setTab(initialTab);
-  }, [initialTab]);
+  useEffect(() => setTab(initialTab ?? "requests"), [initialTab]);
+  const selectTab = (next: string) => {
+    setTab(next);
+    void navigate({ to: "/provider-dashboard", search: { tab: next === "requests" ? undefined : next } });
+  };
   const { user, profile } = useAuth();
   const ensureOnboarding = useServerFn(ensureProviderOnboardingEmail);
   useEffect(() => {
     // Verified pro with an incomplete profile gets one "complete your profile" email (server dedupes).
     if (user?.id) void ensureOnboarding({ data: undefined }).catch(() => {});
   }, [user?.id, ensureOnboarding]);
-  const { signOut } = useAuth();
-  const PHONE_TABS = tabs.filter((t) => ["requests", "schedule", "earnings", "profile"].includes(t.id));
+  const PHONE_TABS = tabs.filter((t) => ["requests", "schedule", "messages", "earnings", "profile"].includes(t.id));
+  const phoneLabel = (id: string) => ({ requests: "Find", schedule: "Jobs", messages: "Messages", earnings: "Earnings", profile: "Profile" })[id] ?? id;
   return (
-    <AppShell hideBottomNav>
+    <ProShell>
       <div className="grid gap-6 pb-[calc(84px+env(safe-area-inset-bottom))] pt-1 lg:grid-cols-[230px_minmax(0,1fr)] lg:pb-4 lg:pt-4">
         {/* Desktop side rail, matched to the GetPros Partner app */}
         <nav aria-label="Partner" className="gp-panel sticky top-24 hidden h-fit p-2 lg:block">
@@ -88,16 +98,12 @@ function ProviderDashboard() {
             const Icon = t.icon;
             const on = tab === t.id;
             return (
-              <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={on ? "page" : undefined}
+              <button key={t.id} type="button" onClick={() => selectTab(t.id)} aria-current={on ? "page" : undefined}
                 className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-[12px] px-3 text-left text-[14.5px] font-semibold transition-colors ${on ? "gp-bg-brand text-white" : "hover:bg-muted"}`}>
                 <Icon className={`h-[17px] w-[17px] ${on ? "" : "text-secondary-strong"}`} />{t.label}
               </button>
             );
           })}
-          <button type="button" onClick={() => void signOut().then(() => window.location.replace("/pro/login"))}
-            className="mt-1 flex min-h-[44px] w-full items-center gap-2.5 rounded-[12px] border-t border-border px-3 text-[14.5px] font-semibold text-[#b2382e] hover:bg-[#fdecea]">
-            <LogOut className="h-[17px] w-[17px]" />Log out
-          </button>
         </nav>
 
         <main className="min-w-0">
@@ -109,21 +115,12 @@ function ProviderDashboard() {
               <p className="mt-1 text-[13.5px] text-white/75">Manage incoming job requests and your business profile.</p>
             </div>
           </section>
-          {(profile?.role === "provider" || profile?.is_provider) && <ResumeSetupCta userId={user?.id} />}
-          {profile && profile.role !== "provider" && (
-            <div className="mb-4 flex items-start gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-700 dark:text-amber-400">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
-                Your account is registered as a customer. You can still set up a business profile below, or head to your{" "}
-                <Link to="/dashboard" className="font-semibold underline">customer dashboard</Link>.
-              </span>
-            </div>
-          )}
+          <ResumeSetupCta userId={user?.id} />
           <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:hidden">
             {tabs.map((t) => {
               const Icon = t.icon;
               return (
-                <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-pressed={tab === t.id} className="gp-chip">
+                <button key={t.id} type="button" onClick={() => selectTab(t.id)} aria-pressed={tab === t.id} className="gp-chip">
                   <Icon className="h-[15px] w-[15px]" />{t.label}
                 </button>
               );
@@ -132,6 +129,7 @@ function ProviderDashboard() {
           <h2 className="mb-4 hidden text-[26px] font-extrabold tracking-[-0.02em] lg:block">{tabs.find((t) => t.id === tab)?.label}</h2>
           {tab === "requests" && <Requests userId={user?.id} />}
           {tab === "schedule" && <Schedule userId={user?.id} />}
+          {tab === "messages" && <EmptyJobs title="No messages yet" body="Customer messages will appear here when messaging is available for a confirmed job." />}
           {tab === "work" && <ProviderWorkSettings userId={user?.id} />}
           {tab === "earnings" && <PayoutSetup />}
           {tab === "profile" && <BusinessProfile />}
@@ -140,20 +138,20 @@ function ProviderDashboard() {
       </div>
 
       {/* Phone tabs, matched to the Partner app */}
-      <nav aria-label="Partner tabs" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-border bg-card/95 px-1 pt-1.5 backdrop-blur-md lg:hidden" style={{ paddingBottom: "calc(6px + env(safe-area-inset-bottom))", boxShadow: "0 -10px 28px -18px rgba(25,35,53,.3)" }}>
+      <nav aria-label="Partner tabs" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card/95 px-1 pt-1.5 backdrop-blur-md lg:hidden" style={{ paddingBottom: "calc(6px + env(safe-area-inset-bottom))", boxShadow: "0 -10px 28px -18px rgba(25,35,53,.3)" }}>
         {PHONE_TABS.map((t) => {
           const Icon = t.icon;
           const on = tab === t.id;
           return (
-            <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-current={on ? "page" : undefined}
+            <button key={t.id} type="button" onClick={() => selectTab(t.id)} aria-current={on ? "page" : undefined}
               className={`relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold ${on ? "text-primary" : "text-muted-foreground"}`}>
               <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${on ? "bg-[color-mix(in_srgb,var(--secondary)_14%,white)]" : ""}`}><Icon className="h-5 w-5" /></span>
-              <span className="max-w-full truncate px-1">{t.label.split(" ")[0]}</span>
+              <span className="max-w-full truncate px-1">{phoneLabel(t.id)}</span>
             </button>
           );
         })}
       </nav>
-    </AppShell>
+    </ProShell>
   );
 }
 
@@ -636,8 +634,10 @@ function BusinessProfile() {
         <div className="flex flex-wrap gap-2">
           <button
             onClick={async () => {
+              await queryClient.cancelQueries();
+              queryClient.clear();
               await signOut();
-              await navigate({ to: "/", replace: true });
+              await navigate({ to: "/pro/login", replace: true });
             }}
             className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
           >

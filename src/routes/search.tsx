@@ -12,6 +12,8 @@ import { useResolvedLocation } from "@/lib/us-zip";
 import { useActiveLocation } from "@/lib/customer-location";
 import { LaunchModal } from "@/components/getpros/LaunchModal";
 import { Bell } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { isProAccount } from "@/lib/portal";
 
 type SearchParams = { q: string; loc: string; pros?: number };
 
@@ -356,6 +358,8 @@ function ComingSoonNotify({ service, location, place }: {
   place: { zip: string; city: string; state: string } | null;
 }) {
   const [open, setOpen] = useState(false);
+  const { user, profile } = useAuth();
+  const isPro = Boolean(user && isProAccount(profile));
   const hit = service.trim() ? searchServices(service, 1)[0] : undefined;
   const zip = place?.zip ?? (/^\d{5}$/.test(location.trim()) ? location.trim() : undefined);
   return (
@@ -366,7 +370,11 @@ function ComingSoonNotify({ service, location, place }: {
       <button type="button" onClick={() => setOpen(true)} className="gp-btn gp-btn-cta mt-5 min-h-12 w-full sm:w-auto">Notify Me When Available</button>
       <div className="mt-4 flex flex-wrap justify-center gap-3 text-xs">
         <Link to="/snap" className="inline-flex min-h-11 items-center font-bold text-primary">Try the GP demo <ArrowRight className="ml-1 h-3.5 w-3.5" /></Link>
-        <Link to="/pro/register" search={{ }} className="inline-flex min-h-11 items-center font-bold text-primary">Join as a Pro</Link>
+        {isPro ? (
+          <Link to="/provider-dashboard" search={{ tab: undefined }} className="inline-flex min-h-11 items-center font-bold text-primary">Open Pro dashboard</Link>
+        ) : (
+          <Link to="/pro/register" search={{ }} className="inline-flex min-h-11 items-center font-bold text-primary">Join as a Pro</Link>
+        )}
       </div>
       <LaunchModal
         open={open}

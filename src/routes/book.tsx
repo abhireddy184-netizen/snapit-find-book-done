@@ -1,10 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, MapPin, Loader2, ShieldCheck, AlertTriangle } from "lucide-react";
 import { AppShell, Avatar, GradientButton } from "@/components/getpros/AppShell";
-import { EarlyAccessGate, ProAccountNotice } from "@/components/getpros/LaunchModal";
+import { EarlyAccessGate } from "@/components/getpros/LaunchModal";
 import { useLaunchMode } from "@/lib/use-launch-mode";
 import { useAuth } from "@/lib/auth";
+import { isProAccount } from "@/lib/portal";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { notifyNewBooking } from "@/lib/booking-notify.functions";
@@ -76,10 +77,11 @@ const steps = ["Service", "Details", "Address", "Schedule", "Review"];
 
 /** Pro accounts keep their own dashboard; customer direct URLs fail closed during prelaunch. */
 function BookGate() {
-  const { user, profile } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const search = Route.useSearch();
   const launch = useLaunchMode();
-  if (user && profile?.role === "provider") return <AppShell><ProAccountNotice /></AppShell>;
+  if (user && (authLoading || !profile)) return <AppShell><Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-primary" aria-label="Loading your account" /></AppShell>;
+  if (user && isProAccount(profile)) return <Navigate to="/provider-dashboard" replace />;
   if (launch.loading) return <AppShell><Loader2 className="mx-auto my-16 h-6 w-6 animate-spin text-primary" aria-label="Checking early access status" /></AppShell>;
   if (launch.mode === "prelaunch") {
     const category = search.category ? getCategoryBySlug(search.category) : undefined;

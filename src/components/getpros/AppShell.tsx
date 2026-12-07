@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Home, Search, CalendarDays, User, Camera, ShieldAlert, LogOut, LayoutDashboard, Menu, LayoutGrid, ArrowRight, Wrench, Wallet, Briefcase } from "lucide-react";
+import { Home, Search, CalendarDays, User, Camera, ShieldAlert, LogOut, LayoutDashboard, Menu, LayoutGrid, ArrowRight, Wrench, Wallet, Briefcase, MessageCircle } from "lucide-react";
 import { Logo } from "./Logo";
 import { GpaMark } from "./GpaMark";
 import { Footer } from "./SiteFooter";
@@ -9,6 +9,7 @@ import { FloatingProCta } from "./FloatingProCta";
 import { LocationGate } from "./LocationPicker";
 import { ThemeToggle } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
+import { isProAccount } from "@/lib/portal";
 import { setPreferredLanguage, usePreferredLanguage } from "@/lib/language-preference";
 import {
   Sheet,
@@ -67,7 +68,7 @@ const NAV: Array<{ to: string; params?: Record<string, string>; label: string; m
 function TopBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, profile } = useAuth();
-  const isPro = !!user && profile?.role === "provider";
+  const isPro = !!user && isProAccount(profile);
   const showProEntry = !isPro && !PRO_ENTRY_HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => setSearchOpen(false), [pathname]);
@@ -173,7 +174,8 @@ function AuthNav() {
   if (loading) return <div className="h-9 w-24 animate-pulse rounded-full bg-muted" />;
 
   if (user) {
-    const dashboardTo = profile?.role === "provider" ? "/provider-dashboard" : "/dashboard";
+    const dashboardTo = isProAccount(profile) ? "/provider-dashboard" : "/dashboard";
+    const isPro = isProAccount(profile);
     const initials = (profile?.full_name || user.email || "?")
       .split(" ")
       .map((w) => w[0])
@@ -182,7 +184,7 @@ function AuthNav() {
       .toUpperCase();
     return (
       <>
-        <Link
+        {!isPro && <Link
           to={dashboardTo}
           aria-label="Your dashboard"
           className="inline-flex min-h-11 items-center gap-2 rounded-full px-1.5 md:px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted"
@@ -193,7 +195,7 @@ function AuthNav() {
           <span className="hidden md:inline">
             <LayoutDashboard className="mr-1 inline h-3.5 w-3.5" /> Dashboard
           </span>
-        </Link>
+        </Link>}
         <button
           onClick={() => void signOut().then(() => { window.location.replace("/"); })}
           aria-label="Log out"
@@ -220,6 +222,7 @@ function AuthNav() {
 const PRO_LINKS = [
   { tab: "requests", label: "Find Jobs", icon: Wrench },
   { tab: "schedule", label: "My Jobs", icon: CalendarDays },
+  { tab: "messages", label: "Messages", icon: MessageCircle },
   { tab: "work", label: "Manage Jobs", icon: Briefcase },
   { tab: "earnings", label: "My Earnings", icon: Wallet },
   { tab: "profile", label: "Pro Profile", icon: User },
@@ -228,8 +231,8 @@ const PRO_LINKS = [
 function MobileMenu() {
   const { user, profile, signOut } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const dashboardTo = profile?.role === "provider" ? "/provider-dashboard" : "/dashboard";
-  const isPro = !!user && profile?.role === "provider";
+  const dashboardTo = isProAccount(profile) ? "/provider-dashboard" : "/dashboard";
+  const isPro = !!user && isProAccount(profile);
   const { language, chooseLanguage } = usePreferredLanguage();
   const row = "flex min-h-[48px] items-center justify-between rounded-[12px] px-3 font-semibold";
   return (
@@ -243,8 +246,8 @@ function MobileMenu() {
         <SheetHeader className="flex-row items-center justify-between space-y-0 pr-10">
           <SheetTitle asChild><div><Logo /></div></SheetTitle>
         </SheetHeader>
-        <HeaderSearch />
-        <nav aria-label="Menu" className="flex flex-col">
+        {!isPro && <HeaderSearch />}
+        {!isPro && <nav aria-label="Menu" className="flex flex-col">
           {NAV.map((n) => (
             <SheetClose asChild key={n.label}>
               <Link to={n.to as "/"} {...(n.params ? { params: n.params as never } : {})} className={cn(row, n.match(pathname) && "bg-muted text-primary")}>
@@ -258,7 +261,7 @@ function MobileMenu() {
           <SheetClose asChild>
             <Link to="/emergency" className={cn(row, "text-destructive")}><span className="inline-flex items-center gap-2"><ShieldAlert className="h-4 w-4" /> Emergency</span><ArrowRight className="h-4 w-4" /></Link>
           </SheetClose>
-        </nav>
+        </nav>}
         <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4 pb-[env(safe-area-inset-bottom)]">
           {isPro ? (
             <nav aria-label="Pro" className="flex flex-col">
@@ -278,7 +281,7 @@ function MobileMenu() {
           {user ? (
             <>
               <SheetClose asChild>
-                <Link to={dashboardTo} className="gp-btn gp-btn-secondary"><LayoutDashboard className="h-4 w-4" /> My account</Link>
+                <Link to={dashboardTo} className="gp-btn gp-btn-secondary"><LayoutDashboard className="h-4 w-4" /> {isPro ? "Pro dashboard" : "My account"}</Link>
               </SheetClose>
               <button type="button" onClick={() => void signOut().then(() => { window.location.replace("/"); })} className="gp-btn text-muted-foreground hover:bg-muted">
                 <LogOut className="h-4 w-4" /> Sign out
@@ -354,14 +357,14 @@ function FloatingProCtaWithKeyboard() {
 
 function BottomNav() {
   const { user, profile } = useAuth();
-  if (user && profile?.role === "provider") return <ProBottomNav />;
+  if (user && isProAccount(profile)) return <ProBottomNav />;
   return <CustomerBottomNav />;
 }
 
 /** Pro accounts get Pro tabs, never the customer booking tabs. */
 function ProBottomNav() {
   const keyboardOpen = useKeyboardOpen();
-  const items = [{ tab: undefined, label: "Dashboard", icon: LayoutDashboard }, ...PRO_LINKS.filter((l) => l.tab !== "work")];
+  const items = [{ tab: undefined, label: "Dashboard", icon: LayoutDashboard }, ...PRO_LINKS.filter((l) => ["requests", "schedule", "messages", "profile"].includes(l.tab))];
   return (
     <nav
       aria-label="Main"

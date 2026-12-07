@@ -4,6 +4,7 @@ import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Wordmark } from "./Logo";
 import { useAuth } from "@/lib/auth";
+import { isProAccount } from "@/lib/portal";
 import { setPreferredLanguage } from "@/lib/language-preference";
 import {
   PRO_WELCOME_DELAY_MS,
@@ -44,7 +45,7 @@ export function ProWelcomeModal() {
     }
     const eligible = shouldShowProWelcome({
       pathname: window.location.pathname,
-      isProvider: Boolean(user && profile?.role === "provider"),
+      isProvider: Boolean(user && isProAccount(profile)),
       now: Date.now(),
       dismissedAt: storedDismissal(),
     });

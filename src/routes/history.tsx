@@ -1,10 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/getpros/AppShell";
 import { Camera, Trash2, Sparkles, Clock, DollarSign, ArrowRight } from "lucide-react";
 import { loadHistory, removeHistoryEntry, clearHistory, formatRelative, type SnapHistoryEntry } from "@/lib/snap-history";
 import { categories } from "@/lib/demo-data";
 import { useHistoryScope } from "@/lib/use-history-scope";
+import { useAuth } from "@/lib/auth";
+import { isProAccount } from "@/lib/portal";
 
 export const Route = createFileRoute("/history")({
   head: () => ({
@@ -25,6 +27,7 @@ function HistoryPage() {
   const [entries, setEntries] = useState<SnapHistoryEntry[]>([]);
   const [ready, setReady] = useState(false);
   const scope = useHistoryScope();
+  const { user, profile, loading } = useAuth();
 
   useEffect(() => {
     setEntries(loadHistory(scope));
@@ -41,6 +44,9 @@ function HistoryPage() {
     clearHistory(scope);
     setEntries([]);
   };
+
+  if (user && (loading || !profile)) return null;
+  if (user && isProAccount(profile)) return <Navigate to="/provider-dashboard" replace />;
 
   return (
     <AppShell>

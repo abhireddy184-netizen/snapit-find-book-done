@@ -6,6 +6,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { User, Mail, Lock, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Logo } from "./Logo";
 import { AppShell } from "./AppShell";
+import { ProShell } from "./ProShell";
+import { isProAccount } from "@/lib/portal";
 import { supabase } from "@/integrations/supabase/client";
 import { PasswordChecklist } from "./PasswordChecklist";
 import { passwordError } from "@/lib/password-policy";
@@ -101,8 +103,8 @@ export function AuthForm({
 
 
   async function goAfterAuth(userId: string) {
-    const { data } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
-    const isPro = data?.role === "provider";
+    const { data } = await supabase.from("profiles").select("role, is_provider").eq("id", userId).maybeSingle();
+    const isPro = isProAccount(data);
     // Each login only admits its own kind of account; the wrong one is signed out with a pointer.
     if (mode === "login") {
       let allowed = audience === "customer" ? !isPro : audience === "pro" ? isPro : false;
@@ -227,8 +229,9 @@ export function AuthForm({
     }
   }
 
+  const Shell = audience === "pro" ? ProShell : AppShell;
   return (
-    <AppShell>
+    <Shell>
       <div className="grid items-stretch gap-8 py-2 md:py-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
         <aside className="relative hidden min-h-[560px] overflow-hidden rounded-[24px] lg:block">
           <img src={audience === "pro" ? proPhoto : teamAsset.url} alt="" className="gp-kenburns absolute inset-0 h-full w-full object-cover" />
@@ -419,7 +422,7 @@ export function AuthForm({
           </div>
         </div>
       </div>
-    </AppShell>
+    </Shell>
   );
 }
 
