@@ -154,8 +154,8 @@ export const adminRefundBooking = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }): Promise<{ ok: true; refunded: number } | { ok: false; message: string }> => {
-    const { data: isAdmin } = await context.supabase.rpc("is_admin");
-    if (!isAdmin) return { ok: false, message: "Admins only." };
+    const { data: isSuper } = await context.supabase.rpc("is_super_admin");
+    if (isSuper !== true) return { ok: false, message: "Only the Super Admin can issue refunds." };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: pay } = await supabaseAdmin
       .from("payments")

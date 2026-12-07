@@ -39,6 +39,43 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_user_id: string | null
+          created_at: string
+          display_name: string | null
+          email_normalized: string
+          id: string
+          invited_by: string
+          revoked_at: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          created_at?: string
+          display_name?: string | null
+          email_normalized: string
+          id?: string
+          invited_by: string
+          revoked_at?: string | null
+          title?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_user_id?: string | null
+          created_at?: string
+          display_name?: string | null
+          email_normalized?: string
+          id?: string
+          invited_by?: string
+          revoked_at?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           auto_capture_at: string | null
@@ -1680,6 +1717,22 @@ export type Database = {
         }
         Relationships: []
       }
+      super_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       us_zip3_zones: {
         Row: {
           time_zone: string
@@ -1779,6 +1832,10 @@ export type Database = {
         Args: { _name: string }
         Returns: boolean
       }
+      claim_admin_invitation: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       claim_provider_email: {
         Args: { _kind: string; _user_id: string }
         Returns: {
@@ -1846,6 +1903,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       proconnect_sync_leads: { Args: Record<PropertyKey, never>; Returns: Json }
       provider_busy_intervals: {
         Args: { _from: string; _provider_id: string; _to: string }
@@ -1867,6 +1925,28 @@ export type Database = {
       submit_my_provider_setup: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      super_admin_invite_admin: {
+        Args: { _email: string; _name: string }
+        Returns: string
+      }
+      super_admin_list_admins: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+          is_super: boolean
+          since: string
+          user_id: string
+        }[]
+      }
+      super_admin_remove_admin: {
+        Args: { _user_id: string }
+        Returns: undefined
+      }
+      super_admin_revoke_invitation: {
+        Args: { _id: string }
+        Returns: undefined
       }
     }
     Enums: {

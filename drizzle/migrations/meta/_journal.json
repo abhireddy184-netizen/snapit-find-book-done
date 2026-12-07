@@ -267,6 +267,13 @@
       "when": 1796486703100,
       "tag": "0037_security_job_and_quote_truth",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796674531001,
+      "tag": "0038_super_admin_and_admin_invites",
+      "breakpoints": true
     }
   ]
 }

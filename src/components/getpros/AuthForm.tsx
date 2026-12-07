@@ -109,6 +109,8 @@ export function AuthForm({
     if (mode === "login") {
       let allowed = audience === "customer" ? !isPro : audience === "pro" ? isPro : false;
       if (audience === "admin") {
+        // An invited admin becomes an admin on first sign-in with the confirmed invited email.
+        await supabase.rpc("claim_admin_invitation");
         const { data: isAdmin } = await supabase.rpc("is_admin");
         allowed = Boolean(isAdmin);
       }

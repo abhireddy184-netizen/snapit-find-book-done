@@ -13,6 +13,7 @@ import { adminRefundBooking } from "@/lib/payments.functions";
 import { adminSetProviderVerification } from "@/lib/provider-verification.functions";
 import { formatCents } from "@/lib/pricing";
 import { MyOrders } from "@/components/getpros/MyOrders";
+import { AdminTeam, useIsSuperAdmin } from "@/components/getpros/AdminTeam";
 
 export const Route = createFileRoute("/_authenticated/admin/providers")({
   head: () => ({
@@ -37,6 +38,7 @@ function AdminProviders() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const setVerification = useServerFn(adminSetProviderVerification);
+  const isSuper = useIsSuperAdmin();
 
   const isAdmin = useQuery({
     queryKey: ["is-admin", user?.id],
@@ -92,10 +94,11 @@ function AdminProviders() {
       <AdminFrame><div className="py-0">
         <AdminHeader title="Approve pros" subtitle="New pros can't be booked until you approve them here." />
         {error && <p className="mt-3 rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
-        <RefundBox />
+        {isSuper && <RefundBox />}
         <div className="mt-6"><MyOrders admin /></div>
         <div className="mt-6"><LaunchControls /></div>
         <div className="mt-6"><LaunchDemand /></div>
+        <div className="mt-6"><AdminTeam isSuper={isSuper} /></div>
         {list.isLoading && <Center><Loader2 className="h-5 w-5 animate-spin" /></Center>}
 
         <h2 className="mt-6 text-sm font-bold uppercase tracking-wider text-muted-foreground">Waiting for approval ({waiting.length})</h2>

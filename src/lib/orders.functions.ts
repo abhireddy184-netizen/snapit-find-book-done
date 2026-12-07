@@ -199,8 +199,8 @@ export const chargeOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ orderId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }): Promise<{ ok: true } | { ok: false; message: string }> => {
-    const { data: isAdmin } = await context.supabase.rpc("is_admin");
-    if (isAdmin !== true) return { ok: false, message: "Only admins can charge orders." };
+    const { data: isSuper } = await context.supabase.rpc("is_super_admin");
+    if (isSuper !== true) return { ok: false, message: "Only the Super Admin can charge cards." };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { chargeCompletedOrder } = await import("./orders.server");
     return chargeCompletedOrder(supabaseAdmin, data.orderId);
