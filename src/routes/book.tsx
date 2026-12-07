@@ -12,7 +12,8 @@ import { BOOKING_DRAFT_KEY } from "@/lib/bookings";
 import { confirmCardSaved, getBookingQuote, startBookingPayment } from "@/lib/payments.functions";
 import { computeBookingAmounts, formatCents } from "@/lib/pricing";
 import { CardStep } from "@/components/getpros/CardStep";
-import { catalog, getCategoryBySlug, type MasterCategory } from "@/lib/catalog";
+import { getCategoryBySlug } from "@/lib/catalog";
+import { resolveBookingCategory } from "@/lib/booking-category";
 import { fetchProviderByUserId, fetchSuggestedProviders, isBookable, type PublicProvider } from "@/lib/providers";
 import { BookingReceipt } from "@/components/getpros/BookingReceipt";
 import { formatLocation, listMyAddresses, setActiveLocation, fromSaved, useActiveLocation, type SavedAddress } from "@/lib/customer-location";
@@ -72,19 +73,6 @@ export const Route = createFileRoute("/book")({
 });
 
 const steps = ["Service", "Details", "Address", "Schedule", "Review"];
-
-/** Match a provider's stored category label to a catalog category. */
-function categoryFor(provider: PublicProvider | null, slug?: string): MasterCategory | null {
-  if (slug) {
-    const hit = getCategoryBySlug(slug);
-    if (hit) return hit;
-  }
-  const raw = provider?.service_category?.toLowerCase().trim();
-  if (!raw) return null;
-  return (
-    catalog.find((c) => c.slug === raw || c.providerCategory === raw || c.name.toLowerCase() === raw) ?? null
-  );
-}
 
 /** Pro accounts keep their own dashboard; customer direct URLs fail closed during prelaunch. */
 function BookGate() {
@@ -218,20 +206,21 @@ function BookPage() {
     return () => { cancelled = true; };
   }, [providerState, suggestSlug]);
 
+  const category = resolveBookingCategory(provider?.service_category, categoryParam ?? jobCategory ?? draftCategory);
+  const serviceOptions = category?.services.map((s) => s.name) ?? [];
+  const availabilityCategorySlug = category?.slug ?? suggestSlug;
+
   // Customers receive only available starts, never another person's private busy ranges.
   useEffect(() => {
-    if (!provider || !user || !location || !suggestSlug) { setAvailableDays([]); return; }
+    if (!provider || !user || !location || !availabilityCategorySlug) { setAvailableDays([]); return; }
     let cancelled = false;
     setScheduleLoading(true);
-    void available({ data: { providerId: provider.user_id, zip: location.zip, categorySlug: suggestSlug } })
+    void available({ data: { providerId: provider.user_id, zip: location.zip, categorySlug: availabilityCategorySlug } })
       .then((days) => { if (!cancelled) setAvailableDays(days); })
       .catch(() => { if (!cancelled) setAvailableDays([]); })
       .finally(() => { if (!cancelled) setScheduleLoading(false); });
     return () => { cancelled = true; };
-  }, [provider, user, location, suggestSlug, available]);
-
-  const category = categoryFor(provider, categoryParam ?? jobCategory ?? draftCategory);
-  const serviceOptions = category?.services.map((s) => s.name) ?? [];
+  }, [provider, user, location, availabilityCategorySlug, available]);
 
   // Price and payout readiness come from the server; bookings are blocked until the pro can be paid.
   const categorySlug = category?.slug;
