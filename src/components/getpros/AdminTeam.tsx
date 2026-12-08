@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, ShieldCheck, UserPlus, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
+import { useServerFn } from "@tanstack/react-start";
+import { inviteAdmin, resendAdminInvite } from "@/lib/admin-invite.functions";
 
 /** True only for the Super Admin; the backend re-checks on every privileged action. */
 export function useIsSuperAdmin(): boolean {
@@ -14,6 +16,8 @@ export function useIsSuperAdmin(): boolean {
   });
   return q.data === true;
 }
+
+const EMAIL_STATUS: Record<string, string> = { not_sent: "email not sent", sending: "sending email…", sent: "email sent", failed: "email failed", suppressed: "email blocked by recipient" };
 
 const ACTION_LABELS: Record<string, string> = {
   admin_invited: "Invited an admin",
@@ -47,7 +51,7 @@ export function AdminTeam({ isSuper }: { isSuper: boolean }) {
     queryFn: async () => {
       const [a, i] = await Promise.all([
         supabase.rpc("super_admin_list_admins"),
-        supabase.from("admin_invitations").select("id, email_normalized, display_name, created_at").is("accepted_at", null).is("revoked_at", null).order("created_at", { ascending: false }),
+        supabase.from("admin_invitations").select("id, email_normalized, display_name, created_at, email_status, email_last_sent_at, email_send_count, email_last_error").is("accepted_at", null).is("revoked_at", null).order("created_at", { ascending: false }),
       ]);
       if (a.error) throw a.error;
       return { admins: a.data ?? [], invites: i.data ?? [] };
@@ -64,12 +68,26 @@ export function AdminTeam({ isSuper }: { isSuper: boolean }) {
 
   const refresh = () => { qc.invalidateQueries({ queryKey: ["admin-team"] }); qc.invalidateQueries({ queryKey: ["admin-activity"] }); };
 
+  const inviteFn = useServerFn(inviteAdmin);
+  const resendFn = useServerFn(resendAdminInvite);
   const invite = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("super_admin_invite_admin", { _email: email, _name: name });
-      if (error) throw new Error(error.message);
+      const r = await inviteFn({ data: { email, name } });
+      if (!r.ok) throw new Error(r.message);
+      return r;
     },
-    onSuccess: () => { setMsg({ ok: true, text: `Invite saved. Ask ${email.trim()} to create an account with this email, confirm it, then sign in at getpros.ai/admin/login.` }); setEmail(""); setName(""); refresh(); },
+    onSuccess: (r) => {
+      const to = email.trim();
+      setMsg(r.status === "sent"
+        ? { ok: true, text: `Invitation emailed to ${to}. They'll create an account with this email, confirm it, then sign in at getpros.ai/admin/login.` }
+        : { ok: false, text: `Invite saved, but the email wasn't sent: ${r.message ?? "unknown error"}` });
+      setEmail(""); setName(""); refresh();
+    },
+    onError: (e: Error) => setMsg({ ok: false, text: e.message }),
+  });
+  const resend = useMutation({
+    mutationFn: async (id: string) => resendFn({ data: { id } }),
+    onSuccess: (r) => { setMsg(r.ok ? { ok: true, text: "Invitation email sent again." } : { ok: false, text: r.message ?? "We couldn't resend the invitation." }); refresh(); },
     onError: (e: Error) => setMsg({ ok: false, text: e.message }),
   });
   const cancel = useMutation({
@@ -115,8 +133,19 @@ export function AdminTeam({ isSuper }: { isSuper: boolean }) {
             ))}
             {(admins.data?.invites ?? []).map((i) => (
               <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm">
-                <span className="min-w-0 truncate">{i.display_name ? <strong>{i.display_name} </strong> : null}<span className="text-muted-foreground">{i.email_normalized} — invite pending</span></span>
-                <button type="button" aria-label={`Cancel invite for ${i.email_normalized}`} onClick={() => cancel.mutate(i.id)} className="text-muted-foreground"><X className="h-4 w-4" /></button>
+                <span className="min-w-0 truncate">{i.display_name ? <strong>{i.display_name} </strong> : null}<span className="text-muted-foreground">{i.email_normalized}</span>
+                  <span className={`block text-xs ${i.email_status === "sent" ? "text-primary" : i.email_status === "not_sent" || i.email_status === "sending" ? "text-muted-foreground" : "text-destructive"}`}>
+                    Invite pending · {EMAIL_STATUS[i.email_status] ?? i.email_status}
+                    {i.email_last_sent_at && i.email_status !== "not_sent" ? ` · ${new Date(i.email_last_sent_at).toLocaleString()}` : ""}
+                    {i.email_send_count > 1 ? ` · sent ${i.email_send_count}×` : ""}
+                    {i.email_last_error && i.email_status !== "sent" ? ` · ${i.email_last_error}` : ""}
+                  </span></span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <button type="button" disabled={resend.isPending} onClick={() => resend.mutate(i.id)} className="text-xs font-semibold text-primary">
+                    {resend.isPending && resend.variables === i.id ? "Sending…" : "Resend invitation"}
+                  </button>
+                  <button type="button" aria-label={`Cancel invite for ${i.email_normalized}`} onClick={() => cancel.mutate(i.id)} className="text-muted-foreground"><X className="h-4 w-4" /></button>
+                </span>
               </li>
             ))}
           </ul>

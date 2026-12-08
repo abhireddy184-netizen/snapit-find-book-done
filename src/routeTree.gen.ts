@@ -40,6 +40,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedProviderDashboardRouteImport } from './routes/_authenticated/provider-dashboard'
 import { Route as AuthenticatedProviderSetupRouteImport } from './routes/_authenticated/provider-setup'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as AdminRegisterRouteImport } from './routes/admin.register'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as ProLoginRouteImport } from './routes/pro.login'
 import { Route as ProRegisterRouteImport } from './routes/pro.register'
@@ -217,6 +218,11 @@ const AdminLoginRoute = AdminLoginRouteImport.update({
   path: '/admin/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRegisterRoute = AdminRegisterRouteImport.update({
+  id: '/admin/register',
+  path: '/admin/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
   path: '/auth/callback',
@@ -355,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/provider-dashboard': typeof AuthenticatedProviderDashboardRoute
   '/provider-setup': typeof AuthenticatedProviderSetupRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/register': typeof AdminRegisterRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/pro/login': typeof ProLoginRoute
   '/pro/register': typeof ProRegisterRoute
@@ -405,6 +412,7 @@ export interface FileRoutesByTo {
   '/provider-dashboard': typeof AuthenticatedProviderDashboardRoute
   '/provider-setup': typeof AuthenticatedProviderSetupRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/register': typeof AdminRegisterRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/pro/login': typeof ProLoginRoute
   '/pro/register': typeof ProRegisterRoute
@@ -459,6 +467,7 @@ export interface FileRoutesById {
   '/_authenticated/provider-dashboard': typeof AuthenticatedProviderDashboardRoute
   '/_authenticated/provider-setup': typeof AuthenticatedProviderSetupRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/register': typeof AdminRegisterRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/pro/login': typeof ProLoginRoute
   '/pro/register': typeof ProRegisterRoute
@@ -513,6 +522,7 @@ export interface FileRouteTypes {
     | '/provider-dashboard'
     | '/provider-setup'
     | '/admin/login'
+    | '/admin/register'
     | '/auth/callback'
     | '/pro/login'
     | '/pro/register'
@@ -563,6 +573,7 @@ export interface FileRouteTypes {
     | '/provider-dashboard'
     | '/provider-setup'
     | '/admin/login'
+    | '/admin/register'
     | '/auth/callback'
     | '/pro/login'
     | '/pro/register'
@@ -616,6 +627,7 @@ export interface FileRouteTypes {
     | '/_authenticated/provider-dashboard'
     | '/_authenticated/provider-setup'
     | '/admin/login'
+    | '/admin/register'
     | '/auth/callback'
     | '/pro/login'
     | '/pro/register'
@@ -664,6 +676,7 @@ export interface RootRouteChildren {
   TrustSafetyRoute: typeof TrustSafetyRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminRegisterRoute: typeof AdminRegisterRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   ProLoginRoute: typeof ProLoginRoute
   ProRegisterRoute: typeof ProRegisterRoute
@@ -896,6 +909,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/register': {
+      id: '/admin/register'
+      path: '/admin/register'
+      fullPath: '/admin/register'
+      preLoaderRoute: typeof AdminRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
@@ -1124,6 +1144,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrustSafetyRoute: TrustSafetyRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminRegisterRoute: AdminRegisterRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   ProLoginRoute: ProLoginRoute,
   ProRegisterRoute: ProRegisterRoute,

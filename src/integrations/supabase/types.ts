@@ -45,7 +45,11 @@ export type Database = {
           accepted_user_id: string | null
           created_at: string
           display_name: string | null
+          email_last_error: string | null
+          email_last_sent_at: string | null
           email_normalized: string
+          email_send_count: number
+          email_status: string
           id: string
           invited_by: string
           revoked_at: string | null
@@ -57,7 +61,11 @@ export type Database = {
           accepted_user_id?: string | null
           created_at?: string
           display_name?: string | null
+          email_last_error?: string | null
+          email_last_sent_at?: string | null
           email_normalized: string
+          email_send_count?: number
+          email_status?: string
           id?: string
           invited_by: string
           revoked_at?: string | null
@@ -68,7 +76,11 @@ export type Database = {
           accepted_user_id?: string | null
           created_at?: string
           display_name?: string | null
+          email_last_error?: string | null
+          email_last_sent_at?: string | null
           email_normalized?: string
+          email_send_count?: number
+          email_status?: string
           id?: string
           invited_by?: string
           revoked_at?: string | null

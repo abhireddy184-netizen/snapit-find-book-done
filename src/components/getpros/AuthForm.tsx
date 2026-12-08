@@ -72,6 +72,11 @@ export function AuthForm({
     else formRef.current?.requestSubmit();
   }, [waitingCheck, breach]);
   useEffect(() => {
+    if (audience !== "admin" || mode !== "register") return;
+    const e = new URLSearchParams(window.location.search).get("email");
+    if (e && /^\S+@\S+\.\S+$/.test(e)) setEmail(e);
+  }, [audience, mode]);
+  useEffect(() => {
     if (mode !== "register") return;
     const c = new URLSearchParams(window.location.search).get("conflict");
     if (c === "customer" || c === "provider") setConflict(c);
@@ -193,7 +198,7 @@ export function AuthForm({
           email,
           password,
           options: {
-            emailRedirectTo: `${SITE_URL}/login?confirmed=1`,
+            emailRedirectTo: audience === "admin" ? `${SITE_URL}/admin/login?confirmed=1` : `${SITE_URL}/login?confirmed=1`,
             data: { full_name: fullName.trim(), role },
           },
         });

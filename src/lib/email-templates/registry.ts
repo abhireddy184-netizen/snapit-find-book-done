@@ -25,6 +25,7 @@ export interface TemplateEntry {
  * Import and register new templates here after creating them in this directory.
  */
 import { template as launchAvailableTemplate } from './launch-available'
+import { template as adminInvitationTemplate } from './admin-invitation'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   welcome: welcomeTemplate,
@@ -38,4 +39,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'provider-documents-received': providerDocumentsReceivedTemplate,
   'provider-setup-submitted': providerSetupSubmittedTemplate,
   'launch-available': launchAvailableTemplate,
+  'admin-invitation': adminInvitationTemplate,
 }
