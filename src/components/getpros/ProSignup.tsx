@@ -23,6 +23,7 @@ import { Logo } from "./Logo";
 import { ProShell } from "./ProShell";
 import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 import { Button } from "@/components/ui/button";
+import { trackProRegistration } from "@/lib/meta-pixel";
 
 /** Passwordless Pro entry. Email ownership is verified before any private setup access. */
 export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | undefined }) {
@@ -59,7 +60,7 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
     setBusy(true);
     try {
       if (sent) {
-        const { error: verifyError } = await supabase.auth.verifyOtp({
+        const { data: verified, error: verifyError } = await supabase.auth.verifyOtp({
           email: email.trim(),
           token: code.trim(),
           type: "email",
@@ -68,6 +69,7 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
           setError({ key: "codeInvalid" });
           return;
         }
+        if (verified.user) await trackProRegistration(verified.user.id).catch(() => {});
         await navigate({ to: "/provider-setup", replace: true });
       } else {
         const { error: authError } = await supabase.auth.signInWithOtp({

@@ -1,4 +1,5 @@
 # Roadmap — GetPros implementation master plan
+- [x] Current scoped request: regional privacy banner, Meta Pixel and single successful Pro verification Lead event; 17 focused tests, phone/tablet/desktop consent checks and actual PageView request passed; unpublished. Real signup/Lead delivery and Meta receipt remain unverified without a safe email test path and connected Meta account.
 - [x] Security hardening: starting-version deep scan, current basic/dependency scans, database/endpoint review and evidence report
 - [x] Security hardening: provider verification INSERT/UPDATE, role/privacy/registration/notification protections; disposable-account API checks passed
 - [x] Security hardening: authenticated paid AI, payload validation, user-only support history, approved fail-closed atomic usage limits; photo/voice runtime checks passed

@@ -1,6 +1,7 @@
 - Onboarding email delivery uses atomic expiring leases, per-claim fencing tokens and stable provider idempotency keys; preview development disables transactional delivery; why: concurrent workers and crash recovery cannot produce duplicate accepted messages or test sends.
 - Setup input validation lives in a browser-safe schema and privileged saving in a server-only helper called by authenticated server functions; why: test the ownership boundary without mocking generated RPC transport.
 - Photo scanning streams vision output with no artificial deadline; why: slow successful scans must not be discarded.
+- Meta Pixel uses shared advertising consent and safe public-page allowlists; Lead runs only after successful Pro OTP verification, without matching data; why: no private URLs, unverified signups or duplicate callbacks become ad events.
 - Paid AI requires a current server-validated session; public support uses FAQ only and never trusts client assistant roles; why: guest help cannot spend credits or forge assistant history.
 - AI requests reserve user, IP and global short/day/month quotas atomically in launch_rate_limits and fail closed; why: concurrency and database outages cannot bypass usage ceilings.
 - Provider payment quotes use only admin-approved provider_services prices; proposed prices never authorize charges; why: provider edits must not change customer totals.

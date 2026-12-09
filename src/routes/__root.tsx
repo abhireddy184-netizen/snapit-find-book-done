@@ -32,6 +32,8 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThemeProvider, themeInitScript } from "../lib/theme";
 import { AuthProvider } from "../lib/auth";
+import { TrackingConsent } from "../components/getpros/TrackingConsent";
+import { consentDefaults } from "../lib/consent-defaults";
 
 function NotFoundComponent() {
   return (
@@ -97,6 +99,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
+    scripts: [{ children: consentDefaults, defer: true }],
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -156,7 +159,8 @@ function RootShell({ children }: { children: ReactNode }) {
         <CanonicalTags />
       </head>
       <body>
-        {children}
+        <div id="gp-page-content">{children}</div>
+        <TrackingConsent />
         <Scripts />
       </body>
     </html>
