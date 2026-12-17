@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Briefcase, LogOut } from "lucide-react";
 import type { ReactNode } from "react";
-import { Wordmark } from "./Logo";
+import { Logo } from "./Logo";
 import { useAuth } from "@/lib/auth";
 
 /** Pro-only chrome: no customer search, service navigation, booking tabs or recruitment modal. */
@@ -29,9 +29,7 @@ export function ProShell({ children }: { children: ReactNode }) {
           {user ? (
             <span className="text-lg font-extrabold tracking-[-0.02em]">Dashboard</span>
           ) : (
-            <Link to="/pro/register" search={{}} aria-label="GetPros Pro registration" className="flex min-w-0 items-center gap-3">
-              <Wordmark size={25} />
-            </Link>
+            <Logo size={25} />
           )}
           <div className="ml-auto flex items-center gap-2">
             {user ? (

@@ -68,8 +68,10 @@ const NAV: Array<{ to: string; params?: Record<string, string>; label: string; m
 function TopBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, profile } = useAuth();
+  const { language } = usePreferredLanguage();
   const isPro = !!user && isProAccount(profile);
   const showProEntry = !isPro && !PRO_ENTRY_HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const joinLabel = language === "es" ? "Únete como Pro" : "Join as a Pro";
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => setSearchOpen(false), [pathname]);
   return (
@@ -125,6 +127,18 @@ function TopBar() {
               Join as a Pro
             </Link>
           ) : null}
+          {showProEntry && !user && (
+            <Link
+              to="/pro/register"
+              search={{ lang: language }}
+              onClick={() => setPreferredLanguage(language)}
+              data-analytics-id="provider_signup_cta"
+              data-analytics-location="mobile_header"
+              className="gp-btn gp-btn-cta gp-btn-sm inline-flex min-h-11 shrink-0 px-3 text-[13px] md:hidden"
+            >
+              {joinLabel}
+            </Link>
+          )}
           <MobileMenu />
         </div>
       </div>
@@ -234,9 +248,10 @@ function MobileMenu() {
   const dashboardTo = isProAccount(profile) ? "/provider-dashboard" : "/dashboard";
   const isPro = !!user && isProAccount(profile);
   const { language, chooseLanguage } = usePreferredLanguage();
+  const [open, setOpen] = useState(false);
   const row = "flex min-h-[48px] items-center justify-between rounded-[12px] px-3 font-semibold";
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <button type="button" aria-label="Open menu" className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card xl:hidden">
           <Menu className="h-5 w-5" />
@@ -244,7 +259,7 @@ function MobileMenu() {
       </SheetTrigger>
       <SheetContent side="right" className="flex w-[min(360px,88vw)] flex-col gap-4 overflow-y-auto p-4">
         <SheetHeader className="flex-row items-center justify-between space-y-0 pr-10">
-          <SheetTitle asChild><div><Logo /></div></SheetTitle>
+          <SheetTitle asChild><div><Logo onClick={() => setOpen(false)} /></div></SheetTitle>
         </SheetHeader>
         {!isPro && <HeaderSearch />}
         {!isPro && <nav aria-label="Menu" className="flex flex-col">
@@ -274,9 +289,26 @@ function MobileMenu() {
               ))}
             </nav>
           ) : (
-            <SheetClose asChild>
-              <Link to="/snap" className="gp-btn gp-btn-brand"><Camera className="h-4 w-4" /> Show GP the Problem</Link>
-            </SheetClose>
+            <>
+              {!user && (
+                <SheetClose asChild>
+                  <Link
+                    to="/pro/register"
+                    search={{ lang: language }}
+                    onClick={() => setPreferredLanguage(language)}
+                    data-analytics-id="provider_signup_cta"
+                    data-analytics-location="mobile_menu"
+                    className="gp-btn gp-btn-cta"
+                  >
+                    <Briefcase className="h-4 w-4" aria-hidden />
+                    {language === "es" ? "Únete como Pro" : "Join as a Pro"}
+                  </Link>
+                </SheetClose>
+              )}
+              <SheetClose asChild>
+                <Link to="/snap" className="gp-btn gp-btn-brand"><Camera className="h-4 w-4" /> Show GP the Problem</Link>
+              </SheetClose>
+            </>
           )}
           {user ? (
             <>
@@ -293,14 +325,9 @@ function MobileMenu() {
                 <Link to="/login" search={{ redirect: undefined }} className="gp-btn gp-btn-secondary">Sign in</Link>
               </SheetClose>
               <SheetClose asChild>
-                <Link to="/register" search={{ redirect: undefined, role: undefined }} className="gp-btn gp-btn-cta">Sign up</Link>
+                <Link to="/register" search={{ redirect: undefined, role: undefined }} className="gp-btn gp-btn-secondary">Sign up</Link>
               </SheetClose>
             </div>
-          )}
-          {!user && (
-            <SheetClose asChild>
-              <Link to="/pro/register" className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-dashed border-border text-sm font-semibold text-secondary-strong hover:bg-muted">Join as a Pro</Link>
-            </SheetClose>
           )}
           <div className="flex min-h-11 items-center justify-between rounded-xl bg-muted/60 px-3">
             <span className="text-sm font-semibold">Language</span>
