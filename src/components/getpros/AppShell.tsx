@@ -248,9 +248,10 @@ function MobileMenu() {
   const dashboardTo = isProAccount(profile) ? "/provider-dashboard" : "/dashboard";
   const isPro = !!user && isProAccount(profile);
   const { language, chooseLanguage } = usePreferredLanguage();
+  const [open, setOpen] = useState(false);
   const row = "flex min-h-[48px] items-center justify-between rounded-[12px] px-3 font-semibold";
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <button type="button" aria-label="Open menu" className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card xl:hidden">
           <Menu className="h-5 w-5" />
@@ -258,7 +259,7 @@ function MobileMenu() {
       </SheetTrigger>
       <SheetContent side="right" className="flex w-[min(360px,88vw)] flex-col gap-4 overflow-y-auto p-4">
         <SheetHeader className="flex-row items-center justify-between space-y-0 pr-10">
-          <SheetTitle asChild><div><Logo /></div></SheetTitle>
+          <SheetTitle asChild><div><Logo onClick={() => setOpen(false)} /></div></SheetTitle>
         </SheetHeader>
         {!isPro && <HeaderSearch />}
         {!isPro && <nav aria-label="Menu" className="flex flex-col">

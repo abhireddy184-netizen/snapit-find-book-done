@@ -1,4 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import type { MouseEvent } from "react";
+import { homeLogoClick } from "@/lib/home-logo";
 
 /**
  * GetPros.ai typographic wordmark — pure text/CSS, no image dependency.
@@ -44,15 +46,34 @@ export function Logo({
   showTagline = false,
   /** Extra wordmark classes, e.g. a larger mobile size in the header. */
   wordmarkClassName = "",
+  /** Overrides the default wordmark size without changing the link behavior. */
+  size,
+  className = "",
+  onClick,
 }: {
   wordmarkClassName?: string;
   compact?: boolean;
   onColor?: boolean;
   showTagline?: boolean;
+  size?: number;
+  className?: string;
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <Link to="/" className="flex min-w-0 items-center" aria-label="GetPros.ai home">
-      <Wordmark size={compact ? 19 : 22} onColor={onColor} className={`sm:text-[24px] ${wordmarkClassName}`} />
+    <Link
+      to="/"
+      resetScroll
+      onClick={(event) => {
+        onClick?.(event);
+        const reduced =
+          typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        homeLogoClick(pathname, event, (options) => window.scrollTo(options), reduced);
+      }}
+      className={`flex min-w-0 items-center ${className}`}
+      aria-label="GetPros.ai home"
+    >
+      <Wordmark size={size ?? (compact ? 19 : 22)} onColor={onColor} className={`sm:text-[24px] ${wordmarkClassName}`} />
       {showTagline && (
         <span
           className={`ml-3 hidden truncate text-xs font-medium sm:block ${onColor ? "text-white/80" : "text-muted-foreground"}`}
