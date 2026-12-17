@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "run_id": "01a2857e-d7c0-7ac5-ba2b-0d78af269c48",
+  "refreshed_at": "2026-12-17T19:35:38.27104124Z",
+  "nudged_at": "2026-12-17T19:13:48.617Z",
+  "period": "December 10–17, 2026",
+  "window": {
+    "from": "2026-12-10",
+    "to": "2026-12-17",
+    "visits": 79
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "contact-pros-who-started-setup",
+      "lane": "reach",
+      "title": "Personally contact the pros who started setup",
+      "status": "open",
+      "problem": "Customers can't book a pro until local pros finish their setup",
+      "cause": "Customer booking only opens where an approved pro has finished their profile, payouts and working hours.",
+      "kind": "change",
+      "source": "growth",
+      "cta": "Call pros who started setup",
+      "change": "Ask each what stopped them and help them finish payouts and hours, so their area can open",
+      "message": "I want to personally contact the pros who started Pro sign-up or setup but haven't finished.\nPlease list them from my admin pages with what each one still needs (profile review, payouts, working hours), and draft a short friendly text I can send each one.\nCustomer booking only opens where a pro is approved, payout-ready and has hours set.\nThis is step contact-pros-who-started-setup in .lovable/north-star/next-steps.json.",
+      "context": "Dec 10–17, 2026: 79 visits, none left out as automated. 7 visits opened /pro/register, 6 opened /provider-setup, 3 opened /provider-dashboard. In the code, an order is accepted only when a verified pro who accepts bookings, has payouts enabled and has working hours serves that category within range of the ZIP; otherwise the customer sees the early-access waitlist. The marketing plan lists the owner personally contacting pros who stalled in setup as still to do. Skill: marketing."
+    },
+    {
+      "id": "restore-customer-jobs-list",
+      "lane": "polish",
+      "title": "Let customers reopen the jobs they snapped",
+      "status": "open",
+      "problem": "Customers can't get back to the jobs they snapped",
+      "cause": "\"Back to dashboard\" and \"Jobs & requests\" both open My bookings, so a customer can't find or follow a job they snapped.",
+      "kind": "change",
+      "source": "project-monitoring",
+      "cta": "Show customers their jobs",
+      "change": "Make \"Jobs & requests\" open the list of snapped jobs, so customers can follow each job's status",
+      "message": "Customers who snap a problem and turn it into a job can't find that job again: \"Back to dashboard\" and \"Jobs & requests\" always send them to My bookings.\nPlease make those links open the customer's list of snapped jobs again, with each job's status, while keeping My bookings as it is.\nThis is step restore-customer-jobs-list in .lovable/north-star/next-steps.json.",
+      "finding_id": "6ec9013f-3efb-5723-b600-c1b1deb2b9a6",
+      "context": "Dec 10–17, 2026: 4 visits opened /dashboard and 3 opened /snap; none left out as automated. QA review: opening /dashboard without the saved or messages tab always redirects customers to /bookings, so the Jobs list in the account area can't be reached, and the job page's back links point to /dashboard."
+    }
+  ]
+}
