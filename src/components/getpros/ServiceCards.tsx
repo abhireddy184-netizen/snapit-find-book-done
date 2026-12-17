@@ -1,14 +1,16 @@
 import { Link } from "@tanstack/react-router";
-import { Clock } from "lucide-react";
+import { Bell, Clock } from "lucide-react";
 import { formatPrice, type MasterCategory, type SubService } from "@/lib/catalog";
+import { setPreferredLanguage, usePreferredLanguage } from "@/lib/language-preference";
 import { categoryScene, serviceScene } from "@/lib/scenes";
+import { cn } from "@/lib/utils";
 
 /** Starting price as "$95" (first part of the range). */
 export const fromPrice = (sv: SubService) => formatPrice(sv.priceLow, sv.priceLow).split(/[–-]/)[0]!.trim();
 export const serviceImg = (cat: MasterCategory, sv: SubService) => serviceScene(cat.slug, sv.slug) ?? categoryScene(cat.slug);
 export const durLabel = (sv: SubService) => sv.unit ?? "1–3 hrs";
 
-/** Glass service card matched 1:1 to the GetPros web app (photo top, details, Book Now bottom-right). */
+/** Glass service card matched to the GetPros web app (photo top, details, coming-soon and pro actions). */
 export function ServiceCard({ cat, sv, priority }: { cat: MasterCategory; sv: SubService; priority?: boolean }) {
   const Icon = cat.icon;
   const img = serviceImg(cat, sv);
@@ -34,18 +36,62 @@ export function ServiceCard({ cat, sv, priority }: { cat: MasterCategory; sv: Su
           <Link to="/services/$category/$service" params={{ category: cat.slug, service: sv.slug }} className="after:absolute after:inset-0 after:z-[1] after:content-[''] focus-visible:outline-none">{sv.name}</Link>
         </h3>
         <p className="line-clamp-2 text-[13.5px] leading-relaxed text-muted-foreground">{sv.blurb}</p>
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-border/70 pt-3.5">
+        <div className="mt-auto flex flex-col gap-3 border-t border-border/70 pt-3.5">
           <div className="leading-tight">
             <span className="block text-[11px] font-semibold uppercase tracking-[.08em] text-muted-foreground">Starting at</span>
             <b className="text-[20px] font-extrabold text-primary">{fromPrice(sv)}<span className="text-muted-foreground">*</span></b>
             <span className="ml-1 text-[12.5px] text-muted-foreground">up to {formatPrice(sv.priceHigh, sv.priceHigh).split(/[–-]/).pop()!.trim()}</span>
           </div>
-          <Link to="/order" search={{ category: cat.slug, service: sv.slug }} className="gp-btn gp-btn-cta gp-btn-sm relative z-[2] min-h-[40px] px-4" aria-label={`Book ${sv.name}`}>
-            Book Now
-          </Link>
+          <ServiceBookingActions category={cat.slug} service={sv.slug} serviceName={sv.name} />
         </div>
       </div>
     </article>
+  );
+}
+
+/** Customer waitlist stays on /order. The pro link sits beside it. */
+export function ServiceBookingActions({
+  category,
+  service,
+  serviceName,
+  prominent = false,
+}: {
+  category: string;
+  service: string;
+  serviceName: string;
+  prominent?: boolean;
+}) {
+  const { language } = usePreferredLanguage();
+  const es = language === "es";
+  const notify = es ? "Avísame (Próximamente)" : "Notify Me (Coming Soon)";
+  const offer = es ? "¿Ofreces este servicio? Únete como Pro" : "Offer this service? Join as a Pro";
+  const btn = cn(
+    "relative z-[2] h-auto min-h-11 w-full whitespace-normal px-2.5 py-2 text-center leading-snug",
+    prominent ? "text-[15px]" : "text-[12.5px] sm:text-[13px]",
+  );
+  return (
+    <div className="relative z-[2] grid grid-cols-2 gap-2">
+      <Link
+        to="/order"
+        search={{ category, service }}
+        className={cn("gp-btn gp-btn-cta min-w-0", btn)}
+        aria-label={es ? `Avísame cuando ${serviceName} esté disponible (próximamente)` : `Notify me when ${serviceName} is available (coming soon)`}
+      >
+        <Bell className="h-4 w-4 shrink-0" aria-hidden />
+        <span className="min-w-0">{notify}</span>
+      </Link>
+      <Link
+        to="/pro/register"
+        search={{ lang: language }}
+        onClick={() => setPreferredLanguage(language)}
+        data-analytics-id="provider_signup_cta"
+        data-analytics-location="service_card"
+        className={cn("gp-btn gp-btn-secondary", btn)}
+        aria-label={es ? `¿Ofreces ${serviceName}? Únete como Pro` : `Offer ${serviceName}? Join as a Pro`}
+      >
+        <span>{offer}</span>
+      </Link>
+    </div>
   );
 }
 

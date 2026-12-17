@@ -1,9 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Camera, CheckCircle2, ShieldCheck, Clock, CalendarDays } from "lucide-react";
+import { Camera, CheckCircle2, ShieldCheck, Clock } from "lucide-react";
 import { AppShell } from "@/components/getpros/AppShell";
 import { getService, formatPrice } from "@/lib/catalog";
 import { serviceScene, categoryScene } from "@/lib/scenes";
-import { ServiceCard } from "@/components/getpros/ServiceCards";
+import { ServiceBookingActions, ServiceCard } from "@/components/getpros/ServiceCards";
 import { packagesFor, packagePriceDollars } from "@/lib/order-packages";
 
 export const Route = createFileRoute("/services/$category/$service")({
@@ -70,7 +70,7 @@ function ServicePage() {
 
   return (
     <AppShell>
-      <div className="pb-24 pt-1 md:pb-0 md:pt-4">
+      <div className="pb-52 pt-1 md:pb-0 md:pt-4">
         <nav aria-label="Breadcrumb" className="mb-4 hidden text-sm text-muted-foreground sm:block md:mb-5">
           <Link to="/" className="hover:text-primary">Home</Link> / <Link to="/services" className="hover:text-primary">Services</Link> /{" "}
           <Link to="/services/$category" params={{ category: category.slug }} className="hover:text-primary">{category.name}</Link> / <span>{service.name}</span>
@@ -109,7 +109,7 @@ function ServicePage() {
           <aside className="gp-panel hidden flex-col gap-4 p-6 md:flex lg:sticky lg:top-28">
             <div className="text-sm text-muted-foreground">Typical price</div>
             <div className="text-3xl font-extrabold">{formatPrice(service.priceLow, service.priceHigh)}</div>
-            <Link to="/order" search={orderSearch} className="gp-btn gp-btn-cta gp-btn-lg"><CalendarDays className="h-[18px] w-[18px]" />Book Now</Link>
+            <ServiceBookingActions category={category.slug} service={service.slug} serviceName={service.name} prominent />
             <Link to="/snap" className="gp-btn gp-btn-secondary"><Camera className="h-[17px] w-[17px]" />Not sure? Show GP</Link>
             <ul className="flex flex-col gap-2 border-t border-border pt-4 text-sm">
               {["Verified, approved pros only", "Price breakdown before you pay", "Free cancellation 24h+ before"].map((t) => (
@@ -126,12 +126,12 @@ function ServicePage() {
         )}
       </div>
       {/* Phone action bar, above the tab bar */}
-      <div className="fixed inset-x-0 z-30 flex items-center gap-3 border-t border-border bg-card/95 px-4 py-2.5 backdrop-blur-md md:hidden" style={{ bottom: "calc(66px + env(safe-area-inset-bottom))" }}>
-        <div className="min-w-0 flex-1 leading-tight">
-          <span className="block text-[12px] text-muted-foreground">Typical price</span>
+      <div className="fixed inset-x-0 z-30 flex flex-col gap-2 border-t border-border bg-card/95 py-2.5 pl-3 pr-[4.75rem] backdrop-blur-md md:hidden" style={{ bottom: "calc(66px + env(safe-area-inset-bottom))" }}>
+        <div className="flex items-baseline justify-between gap-3 leading-tight">
+          <span className="text-[12px] text-muted-foreground">Typical price</span>
           <b className="text-[17px]">{formatPrice(service.priceLow, service.priceHigh)}</b>
         </div>
-        <Link to="/order" search={orderSearch} className="gp-btn gp-btn-cta"><CalendarDays className="h-[17px] w-[17px]" />Book Now</Link>
+        <ServiceBookingActions category={category.slug} service={service.slug} serviceName={service.name} />
       </div>
     </AppShell>
   );

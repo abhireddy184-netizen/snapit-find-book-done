@@ -19,6 +19,7 @@ export type SignupCopy = {
   langGroupLabel: string;
   langNames: Record<SignupLang, string>;
   tagline: string;
+  offerDeadline: string;
   title: string;
   customerAccount: string;
   signOut: string;
@@ -45,7 +46,9 @@ export type SignupCopy = {
   alreadyPro: string;
   resume: string;
   required: string;
+  nameShort: string;
   invalidEmail: string;
+  invalidPhone: string;
   consentRequired: string;
   errors: Record<SignupErrorKey, string>;
 };
@@ -54,12 +57,13 @@ export const SIGNUP_COPY: Record<SignupLang, SignupCopy> = {
   en: {
     langGroupLabel: "Form language",
     langNames: { en: "English", es: "Español" },
-    tagline: "Keep 100% on your first 3 jobs. Keep 85% after that.",
+    tagline: "Keep 100% of your first 3 jobs through Dec 31, 2026, then 85%. No lead fees.",
+    offerDeadline: "Founding Pro offer ends Dec 31, 2026",
     title: "Join GetPros as a Pro",
     customerAccount:
       "Your signed-in account is a customer account. Sign out and use your Pro account to continue.",
     signOut: "Sign out",
-    introStart: "Start with your contact details. Your services and private documents come next.",
+    introStart: "Start with your contact details. Next: pick your services and service area — takes about 3 minutes.",
     introSent:
       "Open the secure sign-in link sent to your email. If your email includes a code, enter it below.",
     nameLabel: "Name",
@@ -83,7 +87,9 @@ export const SIGNUP_COPY: Record<SignupLang, SignupCopy> = {
     alreadyPro: "Already a Pro?",
     resume: "Resume your setup",
     required: "Please fill out this field.",
+    nameShort: "Enter your full name.",
     invalidEmail: "Enter a valid email address.",
+    invalidPhone: "Enter a valid phone number.",
     consentRequired: "Please accept the Terms of Service and Privacy Policy to continue.",
     errors: {
       missingContact:
@@ -98,13 +104,14 @@ export const SIGNUP_COPY: Record<SignupLang, SignupCopy> = {
   es: {
     langGroupLabel: "Idioma del formulario",
     langNames: { en: "English", es: "Español" },
-    tagline: "Quédate con el 100% de tus primeros 3 trabajos. Después, el 85%.",
+    tagline: "Quédate con el 100% de tus primeros 3 trabajos hasta el 31 de diciembre de 2026; después, el 85%. Sin cargos por contactos.",
+    offerDeadline: "La oferta de Pro fundador termina el 31 de diciembre de 2026",
     title: "Únete a GetPros como Pro",
     customerAccount:
       "Iniciaste sesión con una cuenta de cliente. Cierra sesión y usa tu cuenta de Pro para continuar.",
     signOut: "Cerrar sesión",
     introStart:
-      "Empieza con tus datos de contacto. Después agregarás tus servicios y tus documentos privados.",
+      "Empieza con tus datos de contacto. Siguiente: elige tus servicios y tu zona de servicio — toma unos 3 minutos.",
     introSent:
       "Abre el enlace seguro de inicio de sesión que enviamos a tu correo. Si el correo incluye un código, escríbelo abajo.",
     nameLabel: "Nombre",
@@ -128,7 +135,9 @@ export const SIGNUP_COPY: Record<SignupLang, SignupCopy> = {
     alreadyPro: "¿Ya eres Pro?",
     resume: "Continúa con tu registro",
     required: "Completa este campo.",
+    nameShort: "Escribe tu nombre completo.",
     invalidEmail: "Escribe un correo electrónico válido.",
+    invalidPhone: "Escribe un número de teléfono válido.",
     consentRequired: "Acepta los Términos del servicio y la Política de privacidad para continuar.",
     errors: {
       missingContact:
@@ -156,6 +165,28 @@ export function isContactComplete(input: {
     input.phone.replace(/\D/g, "").length >= 10 &&
     input.consent
   );
+}
+
+export type ContactField = "name" | "email" | "phone" | "consent";
+
+/** Inline message for each missing or invalid contact field. Empty when the contact can be submitted. */
+export function contactFieldErrors(
+  input: { name: string; email: string; phone: string; consent: boolean },
+  lang: SignupLang,
+): Partial<Record<ContactField, string>> {
+  const t = SIGNUP_COPY[lang];
+  const errors: Partial<Record<ContactField, string>> = {};
+  const name = input.name.trim();
+  if (!name) errors.name = t.required;
+  else if (name.length < 2) errors.name = t.nameShort;
+  const email = input.email.trim();
+  if (!email) errors.email = t.required;
+  else if (!/^\S+@\S+\.\S+$/.test(email)) errors.email = t.invalidEmail;
+  const digits = input.phone.replace(/\D/g, "");
+  if (!input.phone.trim()) errors.phone = t.required;
+  else if (digits.length < 10) errors.phone = t.invalidPhone;
+  if (!input.consent) errors.consent = t.consentRequired;
+  return errors;
 }
 
 /** A form error: a translatable key, or a raw service message (shown as-is in English). */

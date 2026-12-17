@@ -68,8 +68,10 @@ const NAV: Array<{ to: string; params?: Record<string, string>; label: string; m
 function TopBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, profile } = useAuth();
+  const { language } = usePreferredLanguage();
   const isPro = !!user && isProAccount(profile);
   const showProEntry = !isPro && !PRO_ENTRY_HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const joinLabel = language === "es" ? "Únete como Pro" : "Join as a Pro";
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => setSearchOpen(false), [pathname]);
   return (
@@ -125,6 +127,18 @@ function TopBar() {
               Join as a Pro
             </Link>
           ) : null}
+          {showProEntry && !user && (
+            <Link
+              to="/pro/register"
+              search={{ lang: language }}
+              onClick={() => setPreferredLanguage(language)}
+              data-analytics-id="provider_signup_cta"
+              data-analytics-location="mobile_header"
+              className="gp-btn gp-btn-cta gp-btn-sm inline-flex min-h-11 shrink-0 px-3 text-[13px] md:hidden"
+            >
+              {joinLabel}
+            </Link>
+          )}
           <MobileMenu />
         </div>
       </div>
@@ -274,9 +288,26 @@ function MobileMenu() {
               ))}
             </nav>
           ) : (
-            <SheetClose asChild>
-              <Link to="/snap" className="gp-btn gp-btn-brand"><Camera className="h-4 w-4" /> Show GP the Problem</Link>
-            </SheetClose>
+            <>
+              {!user && (
+                <SheetClose asChild>
+                  <Link
+                    to="/pro/register"
+                    search={{ lang: language }}
+                    onClick={() => setPreferredLanguage(language)}
+                    data-analytics-id="provider_signup_cta"
+                    data-analytics-location="mobile_menu"
+                    className="gp-btn gp-btn-cta"
+                  >
+                    <Briefcase className="h-4 w-4" aria-hidden />
+                    {language === "es" ? "Únete como Pro" : "Join as a Pro"}
+                  </Link>
+                </SheetClose>
+              )}
+              <SheetClose asChild>
+                <Link to="/snap" className="gp-btn gp-btn-brand"><Camera className="h-4 w-4" /> Show GP the Problem</Link>
+              </SheetClose>
+            </>
           )}
           {user ? (
             <>
@@ -293,14 +324,9 @@ function MobileMenu() {
                 <Link to="/login" search={{ redirect: undefined }} className="gp-btn gp-btn-secondary">Sign in</Link>
               </SheetClose>
               <SheetClose asChild>
-                <Link to="/register" search={{ redirect: undefined, role: undefined }} className="gp-btn gp-btn-cta">Sign up</Link>
+                <Link to="/register" search={{ redirect: undefined, role: undefined }} className="gp-btn gp-btn-secondary">Sign up</Link>
               </SheetClose>
             </div>
-          )}
-          {!user && (
-            <SheetClose asChild>
-              <Link to="/pro/register" className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-dashed border-border text-sm font-semibold text-secondary-strong hover:bg-muted">Join as a Pro</Link>
-            </SheetClose>
           )}
           <div className="flex min-h-11 items-center justify-between rounded-xl bg-muted/60 px-3">
             <span className="text-sm font-semibold">Language</span>

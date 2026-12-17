@@ -10,6 +10,7 @@ import { ensureProviderOnboardingEmail } from "@/lib/provider-profile.functions"
 import {
   SIGNUP_COPY,
   SIGNUP_LANGS,
+  contactFieldErrors,
   isContactComplete,
   signupErrorText,
   toSignupError,
@@ -41,6 +42,8 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<SignupError>(null);
+  const [showFieldErrors, setShowFieldErrors] = useState(false);
+  const [codeError, setCodeError] = useState(false);
   useEffect(() => {
     if (loading || !user || !profile) return;
     // Signed-in visitors never register twice: /provider-setup routes by status
@@ -53,8 +56,17 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!sent && !isContactComplete({ name, email, phone, consent })) {
-      setError({ key: "missingContact" });
+    if (!sent) {
+      const fields = contactFieldErrors({ name, email, phone, consent }, lang);
+      const firstInvalid = (["name", "email", "phone", "consent"] as const).find((key) => fields[key]);
+      if (firstInvalid || !isContactComplete({ name, email, phone, consent })) {
+        setShowFieldErrors(true);
+        document.getElementById(firstInvalid ? `pro-${firstInvalid}` : "pro-name")?.focus();
+        return;
+      }
+    } else if (!code.trim()) {
+      setCodeError(true);
+      document.getElementById("pro-code")?.focus();
       return;
     }
     setBusy(true);
@@ -97,6 +109,7 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
   }
 
   const errorText = signupErrorText(error, lang);
+  const fieldErrors = showFieldErrors && !sent ? contactFieldErrors({ name, email, phone, consent }, lang) : {};
 
   function selectLanguage(next: SignupLang) {
     chooseLanguage(next);
@@ -164,6 +177,9 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
             <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/75">GetPros Partners</span>
           </div>
           <h1 className="mt-4 text-[clamp(1.6rem,6vw,2rem)] font-extrabold leading-tight tracking-tight">{t.title}</h1>
+          <p className="mt-3 inline-flex rounded-full bg-[#b8f84e] px-3 py-1 text-xs font-extrabold text-[#061436]">
+            {t.offerDeadline}
+          </p>
           <div className="mt-2 flex items-start gap-2 text-sm font-semibold text-[#6ff2ea]">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> {t.tagline}
           </div>
@@ -180,69 +196,83 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
             <p className="mt-3 text-sm text-muted-foreground">
               {sent ? t.introSent : t.introStart}
             </p>
-            <form onSubmit={submit} className="mt-7 space-y-5">
+            <form onSubmit={submit} noValidate className="mt-7 space-y-5">
               {!sent ? (
                 <>
                   <ContactField
+                    id="pro-name"
                     label={t.nameLabel}
                     placeholder={t.namePlaceholder}
-                    requiredMessage={t.required}
                     value={name}
                     onChange={setName}
                     autoComplete="name"
+                    error={fieldErrors.name}
                   />
                   <ContactField
+                    id="pro-email"
                     label={t.emailLabel}
                     placeholder={t.emailPlaceholder}
-                    requiredMessage={t.required}
-                    invalidMessage={t.invalidEmail}
                     value={email}
                     onChange={setEmail}
                     autoComplete="email"
                     type="email"
+                    error={fieldErrors.email}
                   />
                   <ContactField
+                    id="pro-phone"
                     label={t.phoneLabel}
                     placeholder={t.phonePlaceholder}
-                    requiredMessage={t.required}
                     value={phone}
                     onChange={setPhone}
                     autoComplete="tel"
                     type="tel"
+                    error={fieldErrors.phone}
                   />
-                  <label className="flex items-start gap-3 text-sm text-muted-foreground">
-                    <input
-                      type="checkbox"
-                      checked={consent}
-                      onChange={(e) => {
-                        e.currentTarget.setCustomValidity("");
-                        setConsent(e.target.checked);
-                      }}
-                      onInvalid={(e) => e.currentTarget.setCustomValidity(t.consentRequired)}
-                      required
-                      className="mt-1 h-4 w-4 shrink-0 accent-primary"
-                    />
-                    <span>
-                      {t.consentBefore}
-                      <Link to="/terms" className="font-semibold text-primary">
-                        {t.terms}
-                      </Link>
-                      {t.consentAnd}
-                      <Link to="/privacy" className="font-semibold text-primary">
-                        {t.privacy}
-                      </Link>
-                      {t.consentAfter}
-                    </span>
-                  </label>
+                  <div>
+                    <label className="flex items-start gap-3 text-sm text-muted-foreground">
+                      <input
+                        id="pro-consent"
+                        type="checkbox"
+                        checked={consent}
+                        onChange={(e) => setConsent(e.target.checked)}
+                        aria-invalid={fieldErrors.consent ? true : undefined}
+                        aria-describedby={fieldErrors.consent ? "pro-consent-error" : undefined}
+                        className={cn(
+                          "mt-1 h-4 w-4 shrink-0 accent-primary",
+                          fieldErrors.consent && "outline outline-2 outline-offset-2 outline-destructive",
+                        )}
+                      />
+                      <span>
+                        {t.consentBefore}
+                        <Link to="/terms" className="font-semibold text-primary">
+                          {t.terms}
+                        </Link>
+                        {t.consentAnd}
+                        <Link to="/privacy" className="font-semibold text-primary">
+                          {t.privacy}
+                        </Link>
+                        {t.consentAfter}
+                      </span>
+                    </label>
+                    {fieldErrors.consent && (
+                      <p id="pro-consent-error" role="alert" className="mt-1.5 text-sm text-destructive">
+                        {fieldErrors.consent}
+                      </p>
+                    )}
+                  </div>
                 </>
               ) : (
                 <ContactField
+                  id="pro-code"
                   label={t.codeLabel}
                   placeholder={t.codePlaceholder}
-                  requiredMessage={t.required}
                   value={code}
-                  onChange={setCode}
+                  onChange={(value) => {
+                    setCodeError(false);
+                    setCode(value);
+                  }}
                   autoComplete="one-time-code"
+                  error={codeError ? t.required : undefined}
                 />
               )}
               {errorText && (
@@ -327,47 +357,48 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
 }
 
 function ContactField({
+  id,
   label,
   value,
   onChange,
   autoComplete,
   placeholder,
-  requiredMessage,
-  invalidMessage,
+  error,
   type = "text",
 }: {
+  id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   autoComplete: string;
   placeholder: string;
-  requiredMessage: string;
-  invalidMessage?: string;
+  error?: string | undefined;
   type?: string;
 }) {
+  const errorId = `${id}-error`;
   return (
-    <label className="block text-sm font-semibold">
+    <label className="block text-sm font-semibold" htmlFor={id}>
       {label}
       <input
-        className="gp-input mt-2 font-normal placeholder:text-muted-foreground"
+        id={id}
+        className={cn(
+          "gp-input mt-2 font-normal placeholder:text-muted-foreground",
+          error && "border-destructive focus:border-destructive",
+        )}
         type={type}
         autoComplete={autoComplete}
         placeholder={placeholder}
         value={value}
-        onChange={(e) => {
-          // Clear the translated browser message so the browser re-checks the field.
-          e.currentTarget.setCustomValidity("");
-          onChange(e.target.value);
-        }}
-        onInvalid={(e) => {
-          const el = e.currentTarget;
-          el.setCustomValidity(
-            el.validity.valueMissing ? requiredMessage : (invalidMessage ?? requiredMessage),
-          );
-        }}
-        required
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
         maxLength={200}
       />
+      {error && (
+        <span id={errorId} role="alert" className="mt-1.5 block font-medium text-destructive">
+          {error}
+        </span>
+      )}
     </label>
   );
 }
