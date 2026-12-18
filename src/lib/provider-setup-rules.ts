@@ -1,4 +1,5 @@
 import { catalog } from './catalog';
+import { serviceRadiusError, serviceZipError } from './provider-setup-fields';
 
 export type SetupDraft = {
   full_name: string; phone: string; business_name: string; business_type: 'individual' | 'registered_business';
@@ -26,8 +27,8 @@ export function missingSetupItems(draft: SetupDraft, docs: Array<{ doc_type: str
   if (!listedValid || (!hasListed && other.length < 2)) missing.push('Services');
   if (opts.otherSelected && other.length < 2) missing.push('Describe your service (Other services)');
   if (!draft.service_area.trim()) missing.push('Service city');
-  if (!/^\d{5}$/.test(draft.service_zip)) missing.push('5-digit service ZIP');
-  if (!draft.service_radius_miles || draft.service_radius_miles < 1 || draft.service_radius_miles > 200) missing.push('Service radius (1–200 miles)');
+  if (serviceZipError(draft.service_zip)) missing.push('5-digit service ZIP');
+  if (serviceRadiusError(draft.service_radius_miles)) missing.push('Service radius (1–200 miles)');
   for (const type of requiredSetupDocuments(draft)) if (!docs.some(d => d.doc_type === type && ['pending', 'accepted'].includes(d.status))) missing.push(type.replaceAll('_', ' '));
   return missing;
 }

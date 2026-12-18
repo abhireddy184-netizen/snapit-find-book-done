@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link, Navigate } from "@tanstack/react-router";
@@ -14,6 +14,12 @@ import {
   missingSetupItems,
   type SetupDraft,
 } from "@/lib/provider-setup-rules";
+import {
+  SETUP_FIELD_ERRORS,
+  serviceRadiusError,
+  serviceZipError,
+  type SetupFieldErrorKey,
+} from "@/lib/provider-setup-fields";
 import { catalog } from "@/lib/catalog";
 import { useAuth } from "@/lib/auth";
 import { ProviderDocuments } from "./ProviderDocuments";
@@ -56,6 +62,9 @@ export function ProviderSetup() {
   const [error, setError] = useState("");
   const [missing, setMissing] = useState<string[]>([]);
   const [otherSelected, setOtherSelected] = useState(false);
+  // Service-area fields show their error once the pro leaves them, or after a Submit try.
+  const [touched, setTouched] = useState<{ zip: boolean; radius: boolean }>({ zip: false, radius: false });
+  const [triedSubmit, setTriedSubmit] = useState(false);
   const initializedFor = useRef<string | null>(null);
   useEffect(() => {
     const data = state.data;
@@ -101,6 +110,7 @@ export function ProviderSetup() {
     };
     try {
       if (final) {
+        setTriedSubmit(true);
         const items = missingSetupItems(payload, [], { otherSelected });
         if (items.length) {
           setMissing(items);
@@ -203,6 +213,13 @@ export function ProviderSetup() {
 
   const set = <K extends keyof SetupDraft>(key: K, value: SetupDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
+  // An empty field is fine in a draft, so it only gets an error after a Submit try.
+  const zipError =
+    (triedSubmit || (touched.zip && draft.service_zip !== "")) ? serviceZipError(draft.service_zip) : null;
+  const radiusError =
+    (triedSubmit || (touched.radius && draft.service_radius_miles != null))
+      ? serviceRadiusError(draft.service_radius_miles)
+      : null;
   return (
     <main className="mx-auto max-w-3xl pb-12 pt-6">
       <div className="flex items-center gap-2 text-sm font-semibold text-primary">
@@ -299,13 +316,20 @@ export function ProviderSetup() {
             <SetupInput
               label="5-digit US ZIP"
               value={draft.service_zip}
+              inputMode="numeric"
+              autoComplete="postal-code"
               onChange={(v) => set("service_zip", v.replace(/\D/g, "").slice(0, 5))}
+              onBlur={() => setTouched((t) => ({ ...t, zip: true }))}
+              error={zipError}
             />
             <SetupInput
               label="Service radius (miles)"
               type="number"
-              value={draft.service_radius_miles?.toString() || ""}
+              inputMode="numeric"
+              value={draft.service_radius_miles?.toString() ?? ""}
               onChange={(v) => set("service_radius_miles", v ? Number(v) : null)}
+              onBlur={() => setTouched((t) => ({ ...t, radius: true }))}
+              error={radiusError}
             />
           </div>
         </SetupSection>
@@ -460,23 +484,49 @@ function SetupInput({
   label,
   value,
   onChange,
+  onBlur,
   type = "text",
+  inputMode,
+  autoComplete,
+  error,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  onBlur?: () => void;
   type?: string;
+  inputMode?: "numeric" | "text";
+  autoComplete?: string;
+  /** Shown under the field in English with the US Spanish line below it. */
+  error?: SetupFieldErrorKey | null;
 }) {
+  const errorId = useId();
+  const copy = error ? SETUP_FIELD_ERRORS[error] : null;
   return (
     <label className="block text-sm font-semibold">
       {label}
       <input
         type={type}
         value={value}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
         onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
         maxLength={300}
-        className="mt-2 min-h-11 w-full rounded-md border border-input bg-background px-3 font-normal outline-none focus:ring-2 focus:ring-ring"
+        aria-invalid={copy ? true : undefined}
+        aria-describedby={copy ? errorId : undefined}
+        className={`mt-2 min-h-11 w-full rounded-md border bg-background px-3 font-normal outline-none focus:ring-2 focus:ring-ring ${
+          copy ? "border-destructive" : "border-input"
+        }`}
       />
+      {copy && (
+        <span id={errorId} aria-live="polite" className="mt-1.5 block text-xs font-normal text-destructive">
+          {copy.en}
+          <span lang="es" className="block">
+            {copy.es}
+          </span>
+        </span>
+      )}
     </label>
   );
 }
