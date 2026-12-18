@@ -244,12 +244,15 @@ export function ProSignup({ initialLanguage }: { initialLanguage?: SignupLang | 
                       />
                       <span>
                         {t.consentBefore}
-                        <Link to="/terms" className="font-semibold text-primary">
+                        {/* New tab so going back never empties the form. */}
+                        <Link to="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary">
                           {t.terms}
+                          <span className="sr-only">{t.opensNewTab}</span>
                         </Link>
                         {t.consentAnd}
-                        <Link to="/privacy" className="font-semibold text-primary">
+                        <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary">
                           {t.privacy}
+                          <span className="sr-only">{t.opensNewTab}</span>
                         </Link>
                         {t.consentAfter}
                       </span>

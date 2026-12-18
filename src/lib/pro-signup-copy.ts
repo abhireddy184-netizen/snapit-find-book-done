@@ -36,6 +36,8 @@ export type SignupCopy = {
   consentAnd: string;
   privacy: string;
   consentAfter: string;
+  /** Screen-reader note on the Terms and Privacy links, which open in a new tab so the form keeps its entries. */
+  opensNewTab: string;
   codeLabel: string;
   codePlaceholder: string;
   continue: string;
@@ -77,6 +79,7 @@ export const SIGNUP_COPY: Record<SignupLang, SignupCopy> = {
     consentAnd: " and ",
     privacy: "Privacy Policy",
     consentAfter: ".",
+    opensNewTab: " (opens in a new tab)",
     codeLabel: "Email code (if included)",
     codePlaceholder: "6-digit code",
     continue: "Continue",
@@ -125,6 +128,7 @@ export const SIGNUP_COPY: Record<SignupLang, SignupCopy> = {
     consentAnd: " y la ",
     privacy: "Política de privacidad",
     consentAfter: ".",
+    opensNewTab: " (se abre en una pestaña nueva)",
     codeLabel: "Código del correo (si lo incluye)",
     codePlaceholder: "Código de 6 dígitos",
     continue: "Continuar",
