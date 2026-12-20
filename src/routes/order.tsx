@@ -15,7 +15,7 @@ import { listMyAddresses, locationFromZip, setActiveLocation, useActiveLocation,
 import { serviceScene, categoryScene } from "@/lib/scenes";
 import { supabase } from "@/integrations/supabase/client";
 import { EarlyAccessGate, LaunchModal } from "@/components/getpros/LaunchModal";
-import { checkServiceAvailability } from "@/lib/launch.functions";
+import { checkServiceAvailability, getLaunchMode } from "@/lib/launch.functions";
 import { useLaunchMode } from "@/lib/use-launch-mode";
 
 type OrderSearch = { category?: string; service?: string; package?: string; job?: string };
@@ -95,7 +95,9 @@ function OrderPage() {
   const navigate = useNavigate();
   const { user, profile, loading: authLoading } = useAuth();
   const checkAvail = useServerFn(checkServiceAvailability);
-  const [avail, setAvail] = useState<"unknown" | "yes" | "no">("unknown");
+  const readLaunchMode = useServerFn(getLaunchMode);
+  // "signin": a guest outside prelaunch; pro availability is only checked for signed-in customers.
+  const [avail, setAvail] = useState<"unknown" | "yes" | "no" | "signin">("unknown");
   const [launchOpen, setLaunchOpen] = useState(false);
   const startOrder = useServerFn(startServiceOrder);
   const confirmOrder = useServerFn(confirmServiceOrder);
@@ -193,17 +195,24 @@ function OrderPage() {
     if (!hit || !/^\d{5}$/.test(zip)) { setAvail("unknown"); return; }
     let off = false;
     setAvail("unknown");
+    if (authLoading) return;
+    if (!user) {
+      readLaunchMode()
+        .then((r) => { if (off) return; if (r.mode === "prelaunch") { setAvail("no"); setLaunchOpen(true); } else setAvail("signin"); })
+        .catch(() => { if (!off) setAvail("no"); });
+      return () => { off = true; };
+    }
     checkAvail({ data: { categorySlug: hit.category.slug, zip, serviceSlug: hit.service.slug } })
       .then((r) => { if (off) return; setAvail(r.available ? "yes" : "no"); if (!r.available) setLaunchOpen(true); })
       .catch(() => { if (!off) setAvail("no"); });
     return () => { off = true; };
-  }, [hit?.category.slug, zip, checkAvail]);
+  }, [hit?.category.slug, zip, checkAvail, readLaunchMode, user?.id, authLoading]);
 
   const packages = hit ? packagesFor(hit.category.slug) : [];
   const estimate = hit && pkg ? orderEstimate(hit.category.slug, hit.service.slug, pkg) : null;
   const dates = useMemo(() => (today ? orderDates(today) : []), [today]);
   const zipOk = /^\d{5}$/.test(zip) && !!city;
-  const whereOk = street.trim().length >= 3 && zipOk && !!date && !!win && avail === "yes";
+  const whereOk = street.trim().length >= 3 && zipOk && !!date && !!win && (avail === "yes" || (avail === "signin" && !user));
 
   const goSignIn = () => {
     if (!hit || !pkg || !win) return;
@@ -504,6 +513,7 @@ function OrderPage() {
             <button type="button" onClick={() => setLaunchOpen(true)} className="font-semibold text-primary underline">Get notified</button>
           </div>
         )}
+        {avail === "signin" && zipOk && <p className="mt-3 text-xs text-muted-foreground">Sign in to check pros in your area.</p>}
         {avail === "unknown" && zipOk && <p className="mt-3 text-xs text-muted-foreground">Checking pros in your area…</p>}
       </div>
       <LaunchModal open={launchOpen} onOpenChange={setLaunchOpen} categorySlug={hit.category.slug} serviceSlug={hit.service.slug} serviceLabel={hit.service.name} zip={zip} />

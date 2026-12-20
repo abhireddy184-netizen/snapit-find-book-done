@@ -1868,19 +1868,6 @@ export type Database = {
         Args: { _key: string; _limit: number; _window_start: string }
         Returns: boolean
       }
-      customer_booking_launch_allowed:
-        | {
-            Args: { _category_slug: string; _service_address: string }
-            Returns: boolean
-          }
-        | {
-            Args: {
-              _category_slug: string
-              _service_address: string
-              _service_slug: string
-            }
-            Returns: boolean
-          }
       extract_service_zip: { Args: { _address: string }; Returns: string }
       get_my_provider_profile: {
         Args: Record<PropertyKey, never>

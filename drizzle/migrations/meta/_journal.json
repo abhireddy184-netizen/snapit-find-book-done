@@ -302,6 +302,13 @@
       "when": 1796748250931,
       "tag": "0042_admin_invite_email_status",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797728044728,
+      "tag": "0043_private_booking_launch_check",
+      "breakpoints": true
     }
   ]
 }

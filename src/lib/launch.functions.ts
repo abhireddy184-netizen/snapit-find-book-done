@@ -18,11 +18,17 @@ export const getLaunchMode = createServerFn({ method: "POST" }).handler(async ()
   }
 });
 
-/** Public: both launch activation and a real, payout-ready pro are required. */
+/**
+ * Signed-in customers only: both launch activation and a real, payout-ready pro are required.
+ * Guests learn nothing here; the order page shows them only the public launch mode.
+ */
 export const checkServiceAvailability = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ categorySlug: Slug, zip: Zip, serviceSlug: ServiceSlug }).parse(d))
-  .handler(async ({ data }): Promise<{ available: boolean }> => {
+  .handler(async ({ data, context }): Promise<{ available: boolean }> => {
     try {
+      const { data: me } = await context.supabase.from("profiles").select("role,is_provider").eq("id", context.userId).maybeSingle();
+      if (me?.role !== "customer" || me.is_provider) return { available: false };
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { isServiceAvailable } = await import("./launch.server");
       return { available: await isServiceAvailable(supabaseAdmin, data.categorySlug, data.zip, data.serviceSlug) };
