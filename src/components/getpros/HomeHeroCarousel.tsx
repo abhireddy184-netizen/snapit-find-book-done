@@ -3,10 +3,17 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, Camera, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { GpaMark } from "./GpaMark";
 import { LaunchModal } from "./LaunchModal";
+import { PromoFade } from "./PromoFade";
 import { catalog } from "@/lib/catalog";
-import { usePreferredLanguage } from "@/lib/language-preference";
 import { useAuth } from "@/lib/auth";
 import { isProAccount } from "@/lib/portal";
+import { usePromoLanguage } from "./PromoLanguage";
+import {
+  HERO_CTA_COPY,
+  HERO_OFFER_COPY,
+  HERO_SLIDE_COPY,
+  PROMO_UI_COPY,
+} from "@/lib/home-hero-copy";
 
 import cleaningAsset from "@/assets/scenes/hero-cleaning-hd.webp.asset.json";
 import plumbingAsset from "@/assets/scenes/hero-plumbing-hd.webp.asset.json";
@@ -16,56 +23,44 @@ import autoAsset from "@/assets/scenes/hero-auto-detailing-hd.webp.asset.json";
 import teamAsset from "@/assets/getpros-founding-pros-team.jpg.asset.json";
 import teamSlide1Asset from "@/assets/founding-pros-team-slide1.jpg.asset.json";
 
-type Cta = { label: string; to: string; params?: Record<string, string>; search?: Record<string, unknown>; kind: "cta" | "glass" | "accent"; icon?: "cam" | "arrow" };
-type Slide = { img: string; alt: string; eyebrow: string; title: string; accent: string; body: string; focus: string; mobileFocusCls?: string; ctas: Cta[]; offer?: boolean };
+type CtaKind = "cta" | "glass" | "accent";
+type Cta = {
+  copy: keyof typeof HERO_CTA_COPY;
+  to: string;
+  params?: Record<string, string>;
+  search?: Record<string, unknown>;
+  kind: CtaKind;
+  icon?: "cam" | "arrow";
+};
+type Slide = {
+  id: string;
+  img: string;
+  alt: string;
+  focus: string;
+  mobileFocusCls?: string;
+  ctas: Cta[];
+  offer?: boolean;
+};
 
-const PRO_CTA: Cta = { label: "Join as a Pro", to: "/pro/register", kind: "cta", icon: "arrow" };
+const PRO_CTA: Cta = { copy: "joinPro", to: "/pro/register", kind: "cta", icon: "arrow" };
 const SLIDES: Slide[] = [
-  { img: teamSlide1Asset.url, alt: "A team of skilled GetPros professionals", focus: "50% 35%", eyebrow: "Now welcoming pros across America", title: "Your Skills. Your Business.", accent: "Your Future.",
-    body: "Set your services, hours and service area.", offer: true,
-    ctas: [{ ...PRO_CTA, kind: "accent" }, { label: "Explore services", to: "/services", kind: "glass" }] },
-  { img: cleaningAsset.url, alt: "A cleaner tidying a bright home", focus: "60% 40%", eyebrow: "Cleaning · Early access", title: "A spotless home,", accent: "starting with the right Pro",
-    body: "Explore standard, deep and move-out cleaning services. Customer booking is not open yet.",
-    ctas: [PRO_CTA, { label: "Explore cleaning", to: "/services/$category", params: { category: "cleaning" }, kind: "glass" }] },
-  { img: plumbingAsset.url, alt: "A plumber repairing pipes under a sink", focus: "55% 45%", eyebrow: "Plumbing · Early access", title: "Leaks and clogs,", accent: "understood by GP",
-    body: "Try the photo demo for drains, faucets, water heaters and hidden leaks. No booking or payment is collected.",
-    ctas: [PRO_CTA, { label: "Try the GP demo", to: "/snap", kind: "glass", icon: "cam" }] },
-  { img: electricalAsset.url, alt: "An electrician installing a light fixture", focus: "60% 40%", eyebrow: "Electrical & HVAC · Early access", title: "Power and comfort,", accent: "built with skilled Pros",
-    body: "Explore outlets, lighting, panels, AC repair and tune-ups while we welcome qualified technicians.",
-    ctas: [PRO_CTA, { label: "Explore services", to: "/services", kind: "glass" }] },
-  { img: beautyAsset.url, alt: "A stylist blow-drying a client's hair at home", focus: "40% 35%", mobileFocusCls: "[object-position:30%_35%] md:[object-position:var(--hero-focus)]", eyebrow: "Beauty at home · Early access", title: "Salon services,", accent: "coming area by area",
-    body: "Browse haircuts, color, nails, makeup and massage services. Join the Pro network or explore the GP demo.",
-    ctas: [PRO_CTA, { label: "Explore beauty", to: "/services/$category", params: { category: "beauty-at-home" }, kind: "glass" }] },
-  { img: autoAsset.url, alt: "A detailer polishing a car in a driveway", focus: "55% 45%", eyebrow: "Auto & mobile · Early access", title: "Car care that", accent: "starts with local Pros",
-    body: "Explore detailing, oil changes, batteries and tires. Customer booking becomes available only after local activation.",
-    ctas: [PRO_CTA, { label: "Explore auto", to: "/services/$category", params: { category: "auto-mobile" }, kind: "glass" }] },
-  { img: teamAsset.url, alt: "A team of GetPros professionals", focus: "50% 35%", eyebrow: "Founding Pros offer", title: "Keep 100% of your", accent: "first 3 jobs",
-    body: "Then keep 85%. No lead fees, free sign-up. Ends December 31, 2026.",
-    ctas: [{ ...PRO_CTA, kind: "accent" }, { label: "Pro sign-up details", to: "/pro/register", kind: "glass" }] },
+  { id: "welcome-pros", img: teamSlide1Asset.url, alt: "A team of skilled GetPros professionals", focus: "50% 35%", offer: true,
+    ctas: [{ ...PRO_CTA, kind: "accent" }, { copy: "exploreServices", to: "/services", kind: "glass" }] },
+  { id: "cleaning", img: cleaningAsset.url, alt: "A cleaner tidying a bright home", focus: "60% 40%",
+    ctas: [PRO_CTA, { copy: "exploreCleaning", to: "/services/$category", params: { category: "cleaning" }, kind: "glass" }] },
+  { id: "plumbing", img: plumbingAsset.url, alt: "A plumber repairing pipes under a sink", focus: "55% 45%",
+    ctas: [PRO_CTA, { copy: "tryDemo", to: "/snap", kind: "glass", icon: "cam" }] },
+  { id: "electrical", img: electricalAsset.url, alt: "An electrician installing a light fixture", focus: "60% 40%",
+    ctas: [PRO_CTA, { copy: "exploreServices", to: "/services", kind: "glass" }] },
+  { id: "beauty", img: beautyAsset.url, alt: "A stylist blow-drying a client's hair at home", focus: "40% 35%", mobileFocusCls: "[object-position:30%_35%] md:[object-position:var(--hero-focus)]",
+    ctas: [PRO_CTA, { copy: "exploreBeauty", to: "/services/$category", params: { category: "beauty-at-home" }, kind: "glass" }] },
+  { id: "auto", img: autoAsset.url, alt: "A detailer polishing a car in a driveway", focus: "55% 45%",
+    ctas: [PRO_CTA, { copy: "exploreAuto", to: "/services/$category", params: { category: "auto-mobile" }, kind: "glass" }] },
+  { id: "founding-pros", img: teamAsset.url, alt: "A team of GetPros professionals", focus: "50% 35%",
+    ctas: [{ ...PRO_CTA, kind: "accent" }, { copy: "proSignupDetails", to: "/pro/register", kind: "glass" }] },
 ];
 
-const HERO_COPY = {
-  en: {
-    eyebrow: "Now welcoming pros across America",
-    titleLines: ["Your Skills.", "Your Business."],
-    accent: "Your Future.",
-    body: "Set your services, hours and service area.",
-    customer: "I need a service",
-    soon: "→ coming soon",
-    service: "Plumbing",
-  },
-  es: {
-    eyebrow: "Ahora aceptamos profesionales en EE. UU.",
-    titleLines: ["Tus habilidades.", "Tu negocio."],
-    accent: "Tu futuro.",
-    body: "Define tus servicios, horarios y área de servicio.",
-    customer: "Necesito un servicio",
-    soon: "→ próximamente",
-    service: "Plomería",
-  },
-} as const;
-
-const ctaCls: Record<Cta["kind"], string> = {
+const ctaCls: Record<CtaKind, string> = {
   cta: "text-white shadow-elevated",
   glass: "border border-white/40 bg-white/15 text-white backdrop-blur-md hover:bg-white/25",
   accent: "gp-cta-prism",
@@ -78,14 +73,26 @@ function OfferHighlight({ language }: { language: "en" | "es" }) {
       style={{ background: "rgba(111,242,234,.12)", border: "1px solid rgba(111,242,234,.22)" }}
     >
       <p className="text-[12.5px] font-bold leading-snug text-white md:text-[13.5px]">
-        {language === "en" ? (
-          <>Keep <span style={{ color: "#6ff2ea" }}>100%</span> of your first 3 jobs · No lead fees</>
-        ) : (
-          <>Conserva el <span style={{ color: "#6ff2ea" }}>100%</span> de tus primeros 3 trabajos · Sin cargos por contactos</>
-        )}
+        <PromoFade
+          language={language}
+          en={
+            <>
+              {HERO_OFFER_COPY.lead.en.before}
+              <span style={{ color: "#6ff2ea" }}>{HERO_OFFER_COPY.lead.en.highlight}</span>
+              {HERO_OFFER_COPY.lead.en.after}
+            </>
+          }
+          es={
+            <>
+              {HERO_OFFER_COPY.lead.es.before}
+              <span style={{ color: "#6ff2ea" }}>{HERO_OFFER_COPY.lead.es.highlight}</span>
+              {HERO_OFFER_COPY.lead.es.after}
+            </>
+          }
+        />
       </p>
       <p className="mt-1 text-[11.5px] leading-snug text-white/70">
-        {language === "en" ? "then 85%, valid through Dec 31, 2026" : "después 85%, válido hasta el 31 de dic. de 2026"}
+        <PromoFade language={language} en={HERO_OFFER_COPY.note.en} es={HERO_OFFER_COPY.note.es} />
       </p>
     </div>
   );
@@ -96,10 +103,10 @@ export function HomeHeroCarousel() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [launchOpen, setLaunchOpen] = useState(false);
-  const { language } = usePreferredLanguage();
+  const { language } = usePromoLanguage();
   const { user, profile } = useAuth();
   const isPro = Boolean(user && isProAccount(profile));
-  const copy = HERO_COPY[language];
+  const welcome = HERO_SLIDE_COPY[0]!;
   const touch = useRef<number | null>(null);
   const n = SLIDES.length;
   const go = (k: number) => setI(((k % n) + n) % n);
@@ -132,6 +139,7 @@ export function HomeHeroCarousel() {
       >
         <div className="relative h-[540px] sm:h-[500px] lg:h-[540px]" style={{ background: "#061436" }}>
           {SLIDES.map((s, k) => {
+            const copy = HERO_SLIDE_COPY[k]!;
             const isFirst = k === 0;
             const imgCls = isFirst
               ? "absolute inset-0 h-full w-full object-cover [object-position:45%_6%] md:[object-position:var(--hero-focus)]"
@@ -140,7 +148,7 @@ export function HomeHeroCarousel() {
                 : "absolute inset-0 h-full w-full object-cover [object-position:var(--hero-focus)]";
             return (
               <div
-                key={s.title}
+                key={s.id}
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${k + 1} of ${n}`}
@@ -171,41 +179,59 @@ export function HomeHeroCarousel() {
                     ) : (
                       <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-white/20"><Sparkles className="h-3 w-3" /></span>
                     )}
-                    {isFirst ? copy.eyebrow : s.eyebrow}
+                    <PromoFade language={language} en={copy.eyebrow.en} es={copy.eyebrow.es} inline />
                   </span>
                   {isFirst ? (
                     <h1 lang={language} className="text-[32px] font-extrabold leading-[1.03] tracking-[-0.035em] text-white [text-shadow:0_2px_12px_rgba(0,0,0,.28)] md:text-[clamp(30px,6.6vw,58px)] md:leading-[1.05]">
-                      <span className="block md:inline">{copy.titleLines[0]}</span>{" "}
-                      <span className="block md:inline">{copy.titleLines[1]}</span>{" "}
-                      <span className="block md:inline" style={{ color: "#6ff2ea" }}>{copy.accent}</span>
+                      <PromoFade
+                        language={language}
+                        en={
+                          <>
+                            <span className="block md:inline">{copy.titleLines!.en[0]}</span>{" "}
+                            <span className="block md:inline">{copy.titleLines!.en[1]}</span>{" "}
+                            <span className="block md:inline" style={{ color: "#6ff2ea" }}>{copy.accent.en}</span>
+                          </>
+                        }
+                        es={
+                          <>
+                            <span className="block md:inline">{copy.titleLines!.es[0]}</span>{" "}
+                            <span className="block md:inline">{copy.titleLines!.es[1]}</span>{" "}
+                            <span className="block md:inline" style={{ color: "#6ff2ea" }}>{copy.accent.es}</span>
+                          </>
+                        }
+                      />
                     </h1>
                   ) : (
                     <h2 className="text-[clamp(28px,6.2vw,54px)] font-extrabold leading-[1.06] tracking-[-0.035em] text-white">
-                      {s.title} <span style={{ color: "#6ff2ea" }}>{s.accent}</span>
+                      <PromoFade
+                        language={language}
+                        en={<>{copy.title.en} <span style={{ color: "#6ff2ea" }}>{copy.accent.en}</span></>}
+                        es={<>{copy.title.es} <span style={{ color: "#6ff2ea" }}>{copy.accent.es}</span></>}
+                      />
                     </h2>
                   )}
                   <p className={`max-w-md text-white/85 ${isFirst ? "text-[13.5px] leading-snug md:text-[17px] md:leading-relaxed" : "text-[14.5px] leading-relaxed md:text-[17px]"}`}>
-                    {isFirst ? copy.body : s.body}
+                    <PromoFade language={language} en={copy.body.en} es={copy.body.es} />
                   </p>
                   {s.offer && <OfferHighlight language={language} />}
                   <div className="mt-1 flex flex-wrap gap-2.5 md:gap-3">
                     {s.ctas.map((c, j) => {
                       const isProEntry = c.to === "/pro/register";
-                      if (isPro && isProEntry && c.label !== PRO_CTA.label) return null;
+                      if (isPro && isProEntry && c.copy !== PRO_CTA.copy) return null;
                       const destination = isPro && isProEntry ? "/provider-dashboard" : c.to;
-                      const label = isPro && isProEntry ? (language === "es" ? "Panel Pro" : "Pro dashboard") : c.label;
+                      const labels = isPro && isProEntry ? PROMO_UI_COPY.proDashboard : HERO_CTA_COPY[c.copy];
                       return (
                       <Link
-                        key={c.label}
+                        key={c.copy}
                         to={destination as "/"}
-                        {...(isPro && isProEntry ? { search: { tab: undefined } } : c.search ? { search: c.search as never } : {})}
+                        {...(isPro && isProEntry ? { search: { tab: undefined } } : c.search ? { search: c.search as never } : isProEntry ? { search: { lang: language } } : {})}
                         {...(c.params ? { params: c.params as never } : {})}
                         tabIndex={k === i ? 0 : -1}
-                        className={`${j === 0 ? "inline-flex" : "hidden sm:inline-flex"} ${c.label === PRO_CTA.label ? "min-h-[52px] px-6 text-[15.5px]" : "min-h-12 px-5 text-sm"} items-center gap-2 rounded-full font-bold transition-transform hover:scale-[1.01] md:min-h-[52px] md:px-7 md:text-base ${ctaCls[c.kind]}`}
+                        className={`${j === 0 ? "inline-flex" : "hidden sm:inline-flex"} ${c.copy === PRO_CTA.copy ? "min-h-[52px] px-6 text-[15.5px]" : "min-h-12 px-5 text-sm"} items-center gap-2 rounded-full font-bold transition-transform hover:scale-[1.01] md:min-h-[52px] md:px-7 md:text-base ${ctaCls[c.kind]}`}
                         style={c.kind === "cta" ? { background: "linear-gradient(120deg, #2453c9 0%, #0a7fc0 50%, #00a8ad 100%)" } : undefined}
                       >
                         {c.icon === "cam" && <Camera className="h-[18px] w-[18px]" />}
-                        {isPro && isProEntry ? label : c.label === PRO_CTA.label && language === "es" ? "Únete como Pro" : label}
+                        <PromoFade language={language} en={labels.en} es={labels.es} inline />
                         {c.icon === "arrow" && <ArrowRight className="h-[17px] w-[17px]" />}
                       </Link>
                       );
@@ -219,7 +245,10 @@ export function HomeHeroCarousel() {
                       onClick={() => setLaunchOpen(true)}
                       className="inline-flex min-h-8 items-center self-start text-left text-[12.5px] font-semibold text-white/85 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6ff2ea]"
                     >
-                      {copy.customer} <span className="ml-1.5" style={{ color: "#6ff2ea" }}>{copy.soon}</span>
+                      <PromoFade language={language} en={welcome.customer!.en} es={welcome.customer!.es} inline />
+                      <span className="ml-1.5" style={{ color: "#6ff2ea" }}>
+                        <PromoFade language={language} en={welcome.soon!.en} es={welcome.soon!.es} inline />
+                      </span>
                     </button>
                   )}
                 </div>
@@ -232,7 +261,7 @@ export function HomeHeroCarousel() {
           <div className="absolute inset-x-0 bottom-[36px] flex items-center justify-center gap-1.5 md:bottom-12 md:justify-end md:pr-8 lg:pr-12">
             <button type="button" aria-label="Previous slide" onClick={() => go(i - 1)} className="grid h-7 w-7 place-items-center rounded-full text-white/80 md:hidden"><ChevronLeft className="h-4 w-4" /></button>
             {SLIDES.map((s, k) => (
-              <button key={s.title} type="button" aria-label={`Go to slide ${k + 1}`} aria-current={k === i} onClick={() => go(k)}
+              <button key={s.id} type="button" aria-label={`Go to slide ${k + 1}`} aria-current={k === i} onClick={() => go(k)}
                 className={`h-2 rounded-full transition-all ${k === i ? "w-6 bg-white" : "w-2 bg-white/50 hover:bg-white/80"}`} />
             ))}
             <button type="button" aria-label="Next slide" onClick={() => go(i + 1)} className="grid h-7 w-7 place-items-center rounded-full text-white/80 md:hidden"><ChevronRight className="h-4 w-4" /></button>
@@ -243,7 +272,7 @@ export function HomeHeroCarousel() {
         open={launchOpen}
         onOpenChange={setLaunchOpen}
         categorySlug={catalog[0]?.slug ?? "plumbing"}
-        serviceLabel={copy.service}
+        serviceLabel={welcome.service![language]}
       />
     </>
   );

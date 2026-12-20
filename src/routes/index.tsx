@@ -17,7 +17,9 @@ import { CategoryGrid } from "@/components/getpros/CategoryGrid";
 
 
 import { catalog, formatPrice } from "@/lib/catalog";
-import { usePreferredLanguage } from "@/lib/language-preference";
+import { PROMO_UI_COPY } from "@/lib/home-hero-copy";
+import { PromoFade } from "@/components/getpros/PromoFade";
+import { usePromoLanguage } from "@/components/getpros/PromoLanguage";
 import { useAuth } from "@/lib/auth";
 import { isProAccount } from "@/lib/portal";
 import { serviceScene, categoryScene } from "@/lib/scenes";
@@ -52,15 +54,22 @@ function LocationSelect() {
 
 function HeroSearch() {
   const [q, setQ] = useState("");
-  const { language } = usePreferredLanguage();
-  const searchLabel = language === "es" ? "Buscar un servicio" : "Search a service";
+  const { language } = usePromoLanguage();
+  const searchLabel = language === "es" ? PROMO_UI_COPY.searchPlaceholder.es : PROMO_UI_COPY.searchPlaceholder.en;
   return (
     <form role="search" lang={language} onSubmit={(e) => { e.preventDefault(); window.location.assign(q.trim() ? `/search?q=${encodeURIComponent(q.trim())}` : "/services"); }}
       className="gp-glass flex min-h-[60px] items-center gap-3 rounded-full py-2 pl-5 pr-2 shadow-[0_20px_40px_-24px_rgba(18,44,107,.55)]">
       <Search className="h-5 w-5 shrink-0 text-secondary-strong" />
       <label htmlFor="home-q" className="sr-only">{searchLabel}</label>
-      <input id="home-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={searchLabel} className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground" />
-      <button type="submit" aria-label={searchLabel} className="gp-btn gp-btn-cta h-11 w-11 shrink-0 !px-0 md:w-auto md:!px-6"><Search className="h-[18px] w-[18px]" /><span className="hidden md:inline">{language === "es" ? "Buscar" : "Search"}</span></button>
+      <div className="relative min-w-0 flex-1">
+        <input id="home-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder=" " aria-label={searchLabel} className="w-full bg-transparent text-[15px] outline-none" />
+        {!q && (
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-[15px] text-muted-foreground">
+            <PromoFade language={language} en={PROMO_UI_COPY.searchPlaceholder.en} es={PROMO_UI_COPY.searchPlaceholder.es} inline />
+          </span>
+        )}
+      </div>
+      <button type="submit" aria-label={searchLabel} className="gp-btn gp-btn-cta h-11 w-11 shrink-0 !px-0 md:w-auto md:!px-6"><Search className="h-[18px] w-[18px]" /><span className="hidden md:inline"><PromoFade language={language} en={PROMO_UI_COPY.searchAction.en} es={PROMO_UI_COPY.searchAction.es} inline /></span></button>
     </form>
   );
 }
