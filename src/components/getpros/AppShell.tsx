@@ -11,6 +11,10 @@ import { ThemeToggle } from "@/lib/theme";
 import { useAuth } from "@/lib/auth";
 import { isProAccount } from "@/lib/portal";
 import { setPreferredLanguage, usePreferredLanguage } from "@/lib/language-preference";
+import { isHomePath } from "@/lib/promo-language";
+import { PROMO_UI_COPY } from "@/lib/home-hero-copy";
+import { PromoFade } from "./PromoFade";
+import { PromoLanguageProvider, usePromoLanguage } from "./PromoLanguage";
 import {
   Sheet,
   SheetClose,
@@ -23,6 +27,7 @@ import { cn } from "@/lib/utils";
 
 export function AppShell({ children, hideBottomNav = false }: { children: ReactNode; hideBottomNav?: boolean }) {
   return (
+    <PromoLanguageProvider>
     <div className="gp-page-wash min-h-dvh text-foreground antialiased">
       <a
         href="#main"
@@ -47,6 +52,7 @@ export function AppShell({ children, hideBottomNav = false }: { children: ReactN
       <LocationGate />
 
     </div>
+    </PromoLanguageProvider>
   );
 }
 
@@ -68,10 +74,15 @@ const NAV: Array<{ to: string; params?: Record<string, string>; label: string; m
 function TopBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user, profile } = useAuth();
-  const { language } = usePreferredLanguage();
+  const { language: siteLanguage } = usePreferredLanguage();
+  const { language: promoLanguage } = usePromoLanguage();
+  const homepage = isHomePath(pathname);
+  const language = homepage ? promoLanguage : siteLanguage;
   const isPro = !!user && isProAccount(profile);
   const showProEntry = !isPro && !PRO_ENTRY_HIDDEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-  const joinLabel = language === "es" ? "Únete como Pro" : "Join as a Pro";
+  const joinLabel = homepage ? (
+    <PromoFade language={language} en={PROMO_UI_COPY.joinPro.en} es={PROMO_UI_COPY.joinPro.es} inline />
+  ) : language === "es" ? PROMO_UI_COPY.joinPro.es : PROMO_UI_COPY.joinPro.en;
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => setSearchOpen(false), [pathname]);
   return (
@@ -118,20 +129,18 @@ function TopBar() {
           ) : showProEntry ? (
             <Link
               to="/pro/register"
-              search={{ lang: "en" }}
-              onClick={() => setPreferredLanguage("en")}
+              search={{ lang: language }}
               data-analytics-id="provider_signup_cta"
               data-analytics-location="header"
               className={cn("gp-btn gp-btn-cta gp-btn-sm md:min-h-[44px] md:px-5", user ? "hidden lg:inline-flex" : "hidden md:inline-flex")}
             >
-              Join as a Pro
+              {joinLabel}
             </Link>
           ) : null}
           {showProEntry && !user && (
             <Link
               to="/pro/register"
               search={{ lang: language }}
-              onClick={() => setPreferredLanguage(language)}
               data-analytics-id="provider_signup_cta"
               data-analytics-location="mobile_header"
               className="gp-btn gp-btn-cta gp-btn-sm inline-flex min-h-11 shrink-0 px-3 text-[13px] md:hidden"
@@ -247,7 +256,9 @@ function MobileMenu() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const dashboardTo = isProAccount(profile) ? "/provider-dashboard" : "/dashboard";
   const isPro = !!user && isProAccount(profile);
-  const { language, chooseLanguage } = usePreferredLanguage();
+  const { language: siteLanguage, chooseLanguage } = usePreferredLanguage();
+  const { language: promoLanguage } = usePromoLanguage();
+  const language = isHomePath(pathname) ? promoLanguage : siteLanguage;
   const [open, setOpen] = useState(false);
   const row = "flex min-h-[48px] items-center justify-between rounded-[12px] px-3 font-semibold";
   return (
@@ -295,13 +306,14 @@ function MobileMenu() {
                   <Link
                     to="/pro/register"
                     search={{ lang: language }}
-                    onClick={() => setPreferredLanguage(language)}
                     data-analytics-id="provider_signup_cta"
                     data-analytics-location="mobile_menu"
                     className="gp-btn gp-btn-cta"
                   >
                     <Briefcase className="h-4 w-4" aria-hidden />
-                    {language === "es" ? "Únete como Pro" : "Join as a Pro"}
+                    {isHomePath(pathname) ? (
+                      <PromoFade language={language} en={PROMO_UI_COPY.joinPro.en} es={PROMO_UI_COPY.joinPro.es} inline />
+                    ) : language === "es" ? PROMO_UI_COPY.joinPro.es : PROMO_UI_COPY.joinPro.en}
                   </Link>
                 </SheetClose>
               )}
@@ -337,9 +349,9 @@ function MobileMenu() {
                   key={l}
                   type="button"
                   lang={l}
-                  aria-pressed={language === l}
+                  aria-pressed={siteLanguage === l}
                   onClick={() => chooseLanguage(l)}
-                  className={cn("min-h-8 rounded-full px-3", language === l ? "bg-secondary text-secondary-foreground" : "text-muted-foreground")}
+                  className={cn("min-h-8 rounded-full px-3", siteLanguage === l ? "bg-secondary text-secondary-foreground" : "text-muted-foreground")}
                 >
                   {l === "en" ? "English" : "Español"}
                 </button>

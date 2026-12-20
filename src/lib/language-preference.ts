@@ -9,15 +9,20 @@ export function normalizePreferredLanguage(value: unknown): PreferredLanguage | 
   return value === "es" ? "es" : value === "en" ? "en" : null;
 }
 
+/** Browser-only read of an explicit saved choice. Null means the visitor never picked a language. */
+export function readStoredLanguagePreference(): PreferredLanguage | null {
+  try {
+    return normalizePreferredLanguage(window.localStorage.getItem(LANGUAGE_PREFERENCE_KEY));
+  } catch {
+    return null;
+  }
+}
+
 /** Browser-only read: call from an effect, never during SSR or render. */
 export function readPreferredLanguage(requested?: unknown): PreferredLanguage {
   const explicit = normalizePreferredLanguage(requested);
   if (explicit) return explicit;
-  try {
-    return normalizePreferredLanguage(window.localStorage.getItem(LANGUAGE_PREFERENCE_KEY)) ?? "en";
-  } catch {
-    return "en";
-  }
+  return readStoredLanguagePreference() ?? "en";
 }
 
 /** Browser-only write: call from an event handler. */
